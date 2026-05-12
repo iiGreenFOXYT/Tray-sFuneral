@@ -1,0 +1,56 @@
+name: Build WinUI Application
+
+on:
+  push:
+    branches: [ master, main, develop ]
+  pull_request:
+    branches: [ master, main, develop ]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    
+    strategy:
+      matrix:
+        configuration: [Debug, Release]
+        platform: [x64, x86, ARM64]
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+    
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: '10.0.x'
+    
+    - name: Restore dependencies
+      run: dotnet restore
+    
+    - name: Build project
+      run: dotnet build --configuration ${{ matrix.configuration }} --no-restore
+    
+    - name: Upload build artifacts
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: build-${{ matrix.configuration }}-${{ matrix.platform }}
+        path: bin/
+        retention-days: 7
+
+  build-status:
+    name: Build Status Check
+    runs-on: windows-latest
+    needs: build
+    if: always()
+    
+    steps:
+    - name: Check build result
+      run: |
+        if ("${{ needs.build.result }}" -eq "success") {
+          Write-Host "✅ Build successful!"
+          exit 0
+        } else {
+          Write-Host "❌ Build failed!"
+          exit 1
+        }
