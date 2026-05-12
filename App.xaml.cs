@@ -1,0 +1,18 @@
+using Microsoft.UI.Xaml;
+
+namespace TraysFuneral;
+
+public partial class App : Application
+{
+    private MainWindow? _mainWindow;
+
+    public App()
+    {
+        InitializeComponent();
+    }
+
+    protected override void OnLaunched(LaunchActivatedEventArgs args)
+    {
+        _mainWindow = new MainWindow();
+    }
+}
