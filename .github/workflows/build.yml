@@ -13,7 +13,7 @@ jobs:
     strategy:
       matrix:
         configuration: [Debug, Release]
-        platform: [x64, x86, ARM64]
+        platform: [x64, x86, arm64]
     
     steps:
     - name: Checkout code
@@ -28,14 +28,14 @@ jobs:
       run: dotnet restore
     
     - name: Build project
-      run: dotnet build --configuration ${{ matrix.configuration }} --no-restore
+      run: dotnet build --configuration ${{ matrix.configuration }} --arch ${{ matrix.platform }} --no-restore --verbosity diagnostic
     
     - name: Upload build artifacts
       uses: actions/upload-artifact@v4
-      if: always()
+      if: success()
       with:
         name: build-${{ matrix.configuration }}-${{ matrix.platform }}
-        path: bin/
+        path: bin/${{ matrix.configuration }}/
         retention-days: 7
 
   build-status:
