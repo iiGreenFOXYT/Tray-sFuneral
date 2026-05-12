@@ -104,10 +104,18 @@ Manages startup registry entries:
 
 ## Building & Development
 
+> **Important:** This project uses WinUI 3. Building locally requires a Windows environment because the XAML compiler is Windows-only.
+
 ### Build
 ```bash
 dotnet build                          # Debug build
 dotnet build --configuration Release  # Release build
+```
+
+### Windows Local Build
+Use the provided PowerShell script on Windows:
+```powershell
+.uild-windows.ps1 -Configuration Release -Runtime win-x64
 ```
 
 ### Run
