@@ -77,13 +77,13 @@ public class ProcessControlService
     /// </summary>
     /// <param name="pid">The Process ID to restart</param>
     /// <param name="exePath">Full path to the executable to restart</param>
-    /// <returns>A task that completes when the restart operation is done</returns>
-    public async Task<bool> TryRestartProcessAsync(int pid, string exePath)
+    /// <returns>True if both kill and start operations succeeded, false otherwise</returns>
+    public bool TryRestartProcess(int pid, string exePath)
     {
         if (!TryKillProcess(pid))
             return false;
 
-        await Task.Delay(RestartDelayMs);
+        System.Threading.Thread.Sleep(RestartDelayMs);
         return TryStartProcess(exePath);
     }
 

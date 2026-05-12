@@ -26,14 +26,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Artifacts uploaded for 7-day retention
 
 - **Try/Result Pattern**: Service methods now return success/failure status
-  - `TryKillProcess()` instead of `KillProcess()` (old method obsolete)
-  - `TryStartProcess()` instead of `StartProcess()` (old method obsolete)
-  - `TryRestartProcessAsync()` for async restart operations
+  - `TryKillProcess()` instead of `KillProcess()` (old method marked obsolete)
+  - `TryStartProcess()` instead of `StartProcess()` (old method marked obsolete)
+  - `TryRestartProcess()` for process restart with result
   - `TrySetEnabled()` for startup management with error status
-
-- **Async/Await Support**: Added async methods for long-running operations
-  - `TryRestartProcessAsync()` for non-blocking restart operations
-  - Proper Task-based asynchronous patterns
 
 - **UI Loading States**: Added loading indicators
   - `IsLoading` property in ViewModels
@@ -57,6 +53,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Now returns boolean indicating success/failure
   - Distinguishes between "process already terminated" and actual kill failures
   - Better timeout handling
+  - `TryRestartProcess()` replaces async version for compatibility
 
 - **Startup Service**:
   - Individual try/catch blocks for each registry/folder access
@@ -70,7 +67,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - More detailed debug output
 
 - **ViewModels**:
-  - Operations now report success/failure counts
+  - Operations now report success/failure counts  
   - Better status text feedback
   - Loading indicator management
 
@@ -80,15 +77,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Consistent null-coalescing patterns
 
 ### Fixed
+- **Compilation Errors**: Removed duplicate/orphaned code in FlyoutViewModel
 - **Blank Catch Blocks**: All empty catch handlers now properly log exceptions
-- **AsyncSync Mismatch**: Fixed async/await patterns in ViewModels
+- **Framework Compatibility**: Removed async Task with RelayCommand (not directly supported)
 - **Resource Management**: Better handling of registry key disposal
 - **Error Visibility**: Debug output now captures all significant errors
 
 ### Deprecated
 - `ProcessControlService.KillProcess()` - Use `TryKillProcess()` instead
 - `ProcessControlService.StartProcess()` - Use `TryStartProcess()` instead
-- `ProcessControlService.RestartProcess()` - Use `TryRestartProcessAsync()` instead
 - `StartupService.SetEnabled()` - Use `TrySetEnabled()` instead
 
 ## [1.0.0] - Initial Release

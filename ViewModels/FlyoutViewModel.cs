@@ -155,90 +155,11 @@ public partial class FlyoutViewModel : ObservableObject
     }
 
     /// <summary>
-    /// Restarts the selected applications.
-    /// </summary>
-    [RelayCommand]
-    private async Task RestartSelectedAsync()
-    {
-        var selected = TrayApps.Where(a => a.IsSelected && a.IsRunning && !string.IsNullOrEmpty(a.ExePath)).ToList();
-        int successCount = 0;
-
-        foreach (var app in selected)
-        {
-            if (await _processService.TryRestartProcessAsync(app.Pid, app.ExePath))
-            {
-                successCount++;
-            }
-        }
-
-        Refresh();
-        StatusText = successCount > 0 
-            ? $"Restarted {successCount}/{selected.Count} app(s)" 
-            : "Failed to restart applications";
-    }
-
-    /// <summary>
     /// Navigates to the startup manager page.
     /// </summary>
     [RelayCommand]
     private void ShowStartupManager()
     {
         ShowStartupPage = true;
-    }
-} StartAll()
-    {
-        var stopped = TrayApps.Where(a => !a.IsRunning && !string.IsNullOrEmpty(a.ExePath)).ToList();
-        foreach (var app in stopped)
-        {
-            _processService.StartProcess(app.ExePath);
-        }
-
-        StatusText = $"Started {stopped.Count} app(s)";
-    }
-
-    [RelayCommand]
-    private void RestartSelected()
-    {
-        var selected = TrayApps.Where(a => a.IsSelected && a.IsRunning).ToList();
-        foreach (var app in selected)
-        {
-            _processService.RestartProcess(app.Pid, app.ExePath);
-        }
-
-        StatusText = $"Restarted {selected.Count} app(s)";
-    }
-
-    [RelayCommand]
-    private void ToggleApp(TrayApp? app)
-    {
-        if (app is null) return;
-        app.IsSelected = !app.IsSelected;
-    }
-
-    [RelayCommand]
-    private void KillApp(TrayApp? app)
-    {
-        if (app is null || !app.IsRunning) return;
-        _processService.KillProcess(app.Pid);
-        app.IsRunning = false;
-        RunningCount = TrayApps.Count(a => a.IsRunning);
-    }
-
-    [RelayCommand]
-    private void StartApp(TrayApp? app)
-    {
-        if (app is null || app.IsRunning || string.IsNullOrEmpty(app.ExePath)) return;
-        _processService.StartProcess(app.ExePath);
-    }
-
-    [RelayCommand]
-    private void OpenStartup()
-    {
-        ShowStartupPage = true;
-    }
-
-    public void CloseStartup()
-    {
-        ShowStartupPage = false;
     }
 }
