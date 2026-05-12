@@ -3,36 +3,99 @@ using TraysFuneral.Models;
 
 namespace TraysFuneral.Services;
 
+/// <summary>
+/// Service for managing Windows startup applications.
+/// Reads/writes to registry and startup folders.
+/// </summary>
 public class StartupService
 {
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string DisabledKey = @"Software\Microsoft\Windows\CurrentVersion\Run_TraysFuneralDisabled";
 
+    /// <summary>
+    /// Retrieves all startup entries from registry and startup folders.
+    /// </summary>
+    /// <returns>List of startup entries with deduplication</returns>
     public List<StartupEntry> GetStartupEntries()
     {
         var entries = new List<StartupEntry>();
         var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
-        entries.AddRange(GetRegistryEntries(Registry.CurrentUser, RunKey, "HKCU Run", true, seen));
-        entries.AddRange(GetRegistryEntries(Registry.LocalMachine, RunKey, "HKLM Run", true, seen));
-        entries.AddRange(GetRegistryEntries(Registry.CurrentUser, DisabledKey, "HKCU Disabled", false, seen));
+        try
+        {
+            entries.AddRange(GetRegistryEntries(Registry.CurrentUser, RunKey, "HKCU Run", true, seen));
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Error reading HKCU Run key: {ex.Message}");
+        }
 
-        entries.AddRange(GetFolderEntries(
-            Environment.GetFolderPath(Environment.SpecialFolder.Startup), "User Startup", true, seen));
+        try
+        {
+            entries.AddRange(GetRegistryEntries(Registry.LocalMachine, RunKey, "HKLM Run", true, seen));
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Error reading HKLM Run key: {ex.Message}");
+        }
 
-        entries.AddRange(GetFolderEntries(
-            Environment.GetFolderPath(Environment.SpecialFolder.CommonStartup), "Common Startup", true, seen));
+        try
+        {
+            entries.AddRange(GetRegistryEntries(Registry.CurrentUser, DisabledKey, "HKCU Disabled", false, seen));
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Error reading disabled key: {ex.Message}");
+        }
+
+        try
+        {
+            entries.AddRange(GetFolderEntries(
+                Environment.GetFolderPath(Environment.SpecialFolder.Startup), "User Startup", true, seen));
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Error reading user startup folder: {ex.Message}");
+        }
+
+        try
+        {
+            entries.AddRange(GetFolderEntries(
+                Environment.GetFolderPath(Environment.SpecialFolder.CommonStartup), "Common Startup", true, seen));
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Error reading common startup folder: {ex.Message}");
+        }
 
         return entries;
     }
 
-    public void SetEnabled(StartupEntry entry, bool enabled)
+    /// <summary>
+    /// Enables or disables a startup entry.
+    /// </summary>
+    /// <param name="entry">The startup entry to modify</param>
+    /// <param name="enabled">True to enable, false to disable</param>
+    /// <returns>True if successful, false otherwise</returns>
+    public bool TrySetEnabled(StartupEntry entry, bool enabled)
     {
-        if (enabled)
-            EnableEntry(entry);
-        else
-            DisableEntry(entry);
+        try
+        {
+            if (enabled)
+                EnableEntry(entry);
+            else
+                DisableEntry(entry);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Error setting startup entry {entry.Name}: {ex.Message}");
+            return false;
+        }
     }
+
+    [Obsolete("Use TrySetEnabled instead")]
+    public void SetEnabled(StartupEntry entry, bool enabled) => TrySetEnabled(entry, enabled);
 
     private void EnableEntry(StartupEntry entry)
     {
@@ -109,8 +172,13 @@ public class StartupService
                 });
             }
         }
-        catch
+        catch (UnauthorizedAccessException ex)
         {
+            System.Diagnostics.Debug.WriteLine($"Access denied reading {source}: {ex.Message}");
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Error reading registry entries from {source}: {ex.Message}");
         }
 
         return results;
@@ -127,22 +195,34 @@ public class StartupService
 
             foreach (var file in Directory.GetFiles(folderPath, "*.lnk"))
             {
-                var name = Path.GetFileNameWithoutExtension(file);
-                if (!seen.Add(name)) continue;
-
-                results.Add(new StartupEntry
+                try
                 {
-                    Name = name,
-                    ExePath = file,
-                    Source = source,
-                    IsEnabled = enabled,
-                    IsSelected = false,
-                    Arguments = null
-                });
+                    var name = Path.GetFileNameWithoutExtension(file);
+                    if (!seen.Add(name)) continue;
+
+                    results.Add(new StartupEntry
+                    {
+                        Name = name,
+                        ExePath = file,
+                        Source = source,
+                        IsEnabled = enabled,
+                        IsSelected = false,
+                        Arguments = null
+                    });
+                }
+                catch (Exception ex)
+                {
+                    System.Diagnostics.Debug.WriteLine($"Error processing startup file {file}: {ex.Message}");
+                }
             }
         }
-        catch
+        catch (UnauthorizedAccessException ex)
         {
+            System.Diagnostics.Debug.WriteLine($"Access denied reading {source} folder: {ex.Message}");
+        }
+        catch (Exception ex)
+        {
+            System.Diagnostics.Debug.WriteLine($"Error reading folder entries from {source}: {ex.Message}");
         }
 
         return results;
