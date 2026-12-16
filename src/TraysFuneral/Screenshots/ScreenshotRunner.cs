@@ -1,6 +1,7 @@
 using System.Runtime.InteropServices.WindowsRuntime;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Media.Imaging;
+using TraysFuneral.Core.ViewModels;
 using TraysFuneral.Platform;
 using TraysFuneral.Views;
 using Windows.Graphics.Imaging;
@@ -9,8 +10,9 @@ using Windows.Storage.Streams;
 namespace TraysFuneral.Screenshots;
 
 /// <summary>
-/// Opens the flyout with sample data, saves both pages as PNG files and exits.
-/// It never reads or changes the real tray or startup list.
+/// Opens the flyout with sample data, saves each screen as a PNG file and exits: the hub, a search, the hub with both
+/// switches on, the memory page, the startup page and the settings page. It never reads or changes the real tray,
+/// processes, startup list, settings or registry.
 /// </summary>
 internal static class ScreenshotRunner
 {
@@ -47,12 +49,27 @@ internal static class ScreenshotRunner
         try
         {
             Directory.CreateDirectory(request.Folder);
+            var shell = panel.ViewModel;
             await Task.Delay(SettleTime);
-            await SaveAsync(panel, Path.Combine(request.Folder, $"tray-{request.Suffix}.png"));
+            await SaveAsync(panel, request, "hub");
 
-            panel.ViewModel.ShowStartupPage = true;
+            // "st" finds an app and a tool in both languages: the Arabic tools carry English search words too.
+            shell.Tray.FilterText = "st";
             await Task.Delay(SettleTime);
-            await SaveAsync(panel, Path.Combine(request.Folder, $"startup-{request.Suffix}.png"));
+            await SaveAsync(panel, request, "search");
+            shell.Tray.FilterText = "";
+
+            foreach (var tool in shell.Tray.Tools.Where(t => t.IsSwitch).ToList())
+                await shell.Tray.RunToolCommand.ExecuteAsync(tool);
+            await Task.Delay(SettleTime);
+            await SaveAsync(panel, request, "tools");
+
+            foreach (var page in new[] { ShellPage.Memory, ShellPage.Startup, ShellPage.Settings })
+            {
+                shell.Navigate(page);
+                await Task.Delay(SettleTime);
+                await SaveAsync(panel, request, page.ToString().ToLowerInvariant());
+            }
         }
         catch (Exception ex)
         {
@@ -63,6 +80,9 @@ internal static class ScreenshotRunner
             Application.Current.Exit();
         }
     }
+
+    private static Task SaveAsync(Window window, ScreenshotRequest request, string screen)
+        => SaveAsync(window, Path.Combine(request.Folder, $"{screen}-{request.Suffix}.png"));
 
     private static async Task SaveAsync(Window window, string path)
     {

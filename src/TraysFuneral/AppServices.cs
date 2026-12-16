@@ -10,39 +10,127 @@ using TraysFuneral.Screenshots;
 namespace TraysFuneral;
 
 /// <summary>
-/// The composition root: the one place that picks an implementation for each interface.
+/// The composition root: the one place that picks an implementation for each interface. One instance lives as long
+/// as the app; each flyout gets fresh view models from <see cref="CreateShell"/>.
 /// </summary>
-public sealed class AppServices(ITrayAppService trayApps, IStartupService startup, ILocalizer text, IShellService shell)
+public sealed class AppServices
 {
+    private AppServices(
+        ILocalizer text,
+        ITrayAppService trayApps,
+        IStartupService startup,
+        IShellService shell,
+        MemoryService memory,
+        SettingsService settings,
+        INotifyIconStore iconSettings,
+        IKeepAwake keepAwake,
+        ISystemLauncher launcher,
+        ISelfStartup selfStartup)
+    {
+        Text = text;
+        TrayApps = trayApps;
+        Startup = startup;
+        Shell = shell;
+        Memory = memory;
+        Settings = settings;
+        ShowAllIcons = new ShowAllIconsService(iconSettings, settings);
+        KeepAwake = new KeepAwakeService(keepAwake);
+        Launcher = launcher;
+        SelfStartup = selfStartup;
+    }
+
     /// <summary>Gets the localizer the views share.</summary>
-    public ILocalizer Text { get; } = text;
+    public ILocalizer Text { get; }
+
+    /// <summary>Gets the tray apps service.</summary>
+    public ITrayAppService TrayApps { get; }
+
+    /// <summary>Gets the startup apps service.</summary>
+    public IStartupService Startup { get; }
+
+    /// <summary>Gets File Explorer.</summary>
+    public IShellService Shell { get; }
+
+    /// <summary>Gets the memory page's service.</summary>
+    public MemoryService Memory { get; }
+
+    /// <summary>Gets the saved settings.</summary>
+    public SettingsService Settings { get; }
+
+    /// <summary>Gets the "Show all icons" switch.</summary>
+    public ShowAllIconsService ShowAllIcons { get; }
+
+    /// <summary>Gets the "Keep awake" switch.</summary>
+    public KeepAwakeService KeepAwake { get; }
+
+    /// <summary>Gets the launcher for Windows tools.</summary>
+    public ISystemLauncher Launcher { get; }
+
+    /// <summary>Gets starting with Windows.</summary>
+    public ISelfStartup SelfStartup { get; }
+
+    /// <summary>Gets the global shortcut, once <see cref="UseHotkeys"/> has given it a window.</summary>
+    public HotkeyService? Hotkeys { get; private set; }
 
     /// <summary>Builds the services that talk to Windows.</summary>
     public static AppServices CreateDefault()
     {
         var guard = new ProcessGuard(CurrentSystem());
         var text = ResourceLocalizer.Default;
+        var processes = new WindowsProcessHost();
+        var shell = new WindowsTrayShell();
+        var icons = new UiaTrayIconSource(shell);
+        var iconSettings = new RegistryNotifyIconStore();
         return new AppServices(
-            new TrayAppService(new UiaTrayIconSource(), new WindowsProcessHost(), guard),
-            new StartupService(new RegistryStartupStore(), guard, text),
             text,
-            new ExplorerShellService());
+            new TrayAppService(icons, processes, guard, shell, iconSettings, icons),
+            new StartupService(new RegistryStartupStore(), guard, text),
+            new ExplorerShellService(),
+            new MemoryService(processes, guard),
+            new SettingsService(new LocalSettingsFile()),
+            iconSettings,
+            new ExecutionStateKeepAwake(),
+            new WindowsSystemLauncher(),
+            new WindowsSelfStartup());
     }
 
     /// <summary>Builds services with fixed sample data, for screenshots. Nothing on the PC is read or changed.</summary>
     internal static AppServices CreateSample()
     {
         var text = ResourceLocalizer.Default;
-        return new AppServices(new SampleTrayAppService(), new SampleStartupService(text), text, new SampleShellService());
+        var processes = new SampleProcessHost();
+        var services = new AppServices(
+            text,
+            new SampleTrayAppService(),
+            new SampleStartupService(text),
+            new SampleShellService(),
+            new MemoryService(processes, new ProcessGuard(SampleProcessHost.System)),
+            new SettingsService(new SampleSettingsFile()),
+            new SampleNotifyIconStore(),
+            new SampleKeepAwake(),
+            new SampleLauncher(),
+            new SampleSelfStartup());
+        services.UseHotkeys(new SampleHotkeyRegistrar());
+        return services;
+    }
+
+    /// <summary>Registers the saved global shortcut through <paramref name="registrar"/>.</summary>
+    /// <returns>False when another app already has it.</returns>
+    public bool UseHotkeys(IHotkeyRegistrar registrar)
+    {
+        Hotkeys = new HotkeyService(registrar, Settings);
+        return Hotkeys.RegisterSaved();
     }
 
     /// <summary>Builds the view model for one flyout window.</summary>
     public ShellViewModel CreateShell(IDialogService dialogs)
         => new(
-            new TrayAppsViewModel(trayApps, dialogs, Text, shell),
-            new StartupViewModel(startup, dialogs, Text, shell),
+            new TrayAppsViewModel(TrayApps, dialogs, Text, Shell, new HubServices(Settings, ShowAllIcons, KeepAwake, Launcher)),
+            new StartupViewModel(Startup, dialogs, Text, Shell),
             dialogs,
-            Text);
+            Text,
+            new MemoryViewModel(Memory, dialogs, Text, Shell),
+            Hotkeys is null ? null : new SettingsViewModel(Hotkeys, ShowAllIcons, SelfStartup, Launcher, Text));
 
     private static SystemContext CurrentSystem()
     {

@@ -17,10 +17,22 @@ public class SaqrIconsTests
     private static HashSet<string> GeneratedNames()
         => Regex.Matches(Generated, @"\[""([a-z0-9-]+)""\] = ""M").Select(m => m.Groups[1].Value).ToHashSet();
 
+    /// <summary>Icons named in the XAML, and the quick tools' icons, which the XAML binds to.</summary>
     private static HashSet<string> UsedNames()
-        => Directory.EnumerateFiles(AppFolder(), "*.xaml", SearchOption.AllDirectories)
-            .SelectMany(f => Regex.Matches(File.ReadAllText(f), @"<icons:SaqrIcon\b[^>]*\bIcon=""([^""]+)""").Select(m => m.Groups[1].Value))
-            .ToHashSet();
+    {
+        var xaml = Directory.EnumerateFiles(AppFolder(), "*.xaml", SearchOption.AllDirectories)
+            .SelectMany(f => Regex.Matches(File.ReadAllText(f), @"<icons:SaqrIcon\b[^>]*\bIcon=""([a-z0-9-]+)""").Select(m => m.Groups[1].Value));
+        var hub = File.ReadAllText(Path.Combine(AppFolder(), "..", "TraysFuneral.Core", "ViewModels", "TrayAppsViewModel.cs"));
+        var tools = Regex.Matches(hub, @"\(QuickToolId\.\w+, ""([a-z0-9-]+)""\)").Select(m => m.Groups[1].Value);
+        return [.. xaml, .. tools];
+    }
+
+    [Fact]
+    public void Every_quick_tool_has_an_icon()
+    {
+        var hub = File.ReadAllText(Path.Combine(AppFolder(), "..", "TraysFuneral.Core", "ViewModels", "TrayAppsViewModel.cs"));
+        Assert.Equal(Enum.GetValues<TraysFuneral.Core.Models.QuickToolId>().Length, Regex.Matches(hub, @"\(QuickToolId\.\w+, ""[a-z0-9-]+""\)").Count);
+    }
 
     [Fact]
     public void Every_icon_used_in_xaml_is_generated()

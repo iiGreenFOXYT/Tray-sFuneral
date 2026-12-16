@@ -1,3 +1,5 @@
+using System.Diagnostics;
+using System.Security;
 using TraysFuneral.Core.Abstractions;
 using TraysFuneral.Core.Models;
 using TraysFuneral.Core.Safety;
@@ -6,8 +8,16 @@ namespace TraysFuneral.Core.Services;
 
 /// <summary>
 /// <see cref="ITrayAppService"/> built on the notification area, the process list and <see cref="ProcessGuard"/>.
+/// <paramref name="shell"/>, <paramref name="iconSettings"/> and <paramref name="invoker"/> are optional: without the
+/// first two, owners come only from the icons' windows and from names; without the third, icons cannot be clicked.
 /// </summary>
-public sealed class TrayAppService(ITrayIconSource icons, IProcessHost processes, ProcessGuard guard) : ITrayAppService
+public sealed class TrayAppService(
+    ITrayIconSource icons,
+    IProcessHost processes,
+    ProcessGuard guard,
+    ITrayShell? shell = null,
+    INotifyIconStore? iconSettings = null,
+    ITrayIconInvoker? invoker = null) : ITrayAppService
 {
     /// <summary>Tooltips at or above this length are status text, not a name.</summary>
     private const int MaxTooltipNameLength = 100;
@@ -18,8 +28,8 @@ public sealed class TrayAppService(ITrayIconSource icons, IProcessHost processes
     /// <inheritdoc />
     public async Task<IReadOnlyList<TrayApp>> ScanAsync(CancellationToken cancellationToken = default)
     {
-        var found = await icons.ScanAsync(cancellationToken).ConfigureAwait(false);
-        return await Task.Run(() => ToApps(found), cancellationToken).ConfigureAwait(false);
+        var shown = await icons.ScanAsync(cancellationToken).ConfigureAwait(false);
+        return await Task.Run(() => ToApps(shown), cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc />
@@ -27,6 +37,9 @@ public sealed class TrayAppService(ITrayIconSource icons, IProcessHost processes
         => Task.Run(
             async () =>
             {
+                if (!app.CanControl)
+                    return false;
+
                 var current = processes.TryGetProcess(app.Pid);
                 if (current is null || !IsSameProcess(current, app))
                     return true; // The app has exited; its ID may now belong to another program.
@@ -43,7 +56,7 @@ public sealed class TrayAppService(ITrayIconSource icons, IProcessHost processes
         => Task.Run(
             () =>
             {
-                if (string.IsNullOrWhiteSpace(app.ExePath))
+                if (!app.CanControl || string.IsNullOrWhiteSpace(app.ExePath))
                     return false;
 
                 var started = processes.Start(app.ExePath);
@@ -60,7 +73,7 @@ public sealed class TrayAppService(ITrayIconSource icons, IProcessHost processes
     public async Task<RestartResult> RestartAsync(TrayApp app, CancellationToken cancellationToken = default)
     {
         // Without a program path it could not be started again, so it is not ended either.
-        if (string.IsNullOrWhiteSpace(app.ExePath) || !await EndAsync(app, cancellationToken).ConfigureAwait(false))
+        if (!app.CanControl || string.IsNullOrWhiteSpace(app.ExePath) || !await EndAsync(app, cancellationToken).ConfigureAwait(false))
             return RestartResult.NotEnded;
 
         return await StartAsync(app, cancellationToken).ConfigureAwait(false)
@@ -68,48 +81,130 @@ public sealed class TrayAppService(ITrayIconSource icons, IProcessHost processes
             : RestartResult.NotStarted;
     }
 
-    private List<TrayApp> ToApps(IReadOnlyList<TrayIcon> found)
+    /// <inheritdoc />
+    public Task<bool> ClickIconAsync(TrayApp app, TrayClick click, CancellationToken cancellationToken = default)
     {
-        var seen = new HashSet<int>();
+        if (invoker is null || !app.HasIcon || (app.IconRef is null && string.IsNullOrWhiteSpace(app.Tooltip)))
+            return Task.FromResult(false);
+
+        return invoker.ClickAsync(app.IconRef, app.Tooltip, click, cancellationToken);
+    }
+
+    private List<TrayApp> ToApps(IReadOnlyList<TrayIcon> shown)
+    {
+        var all = processes.ListProcesses();
+        var found = WithRecords(shown, all);
+
+        // Every process the user may touch, by program, for adding up memory.
+        var allowed = all.Where(p => p.ExePath is not null && guard.CanTouch(p)).ToList();
+        var byPath = allowed
+            .GroupBy(p => TrayIconResolver.NormalizePath(p.ExePath!), StringComparer.OrdinalIgnoreCase)
+            .ToDictionary(g => g.Key, g => g.ToList(), StringComparer.OrdinalIgnoreCase);
+        var descriptions = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
+        string? Describe(string path)
+        {
+            if (!descriptions.TryGetValue(path, out var description))
+                descriptions[path] = description = processes.GetFileDescription(path);
+            return description;
+        }
+
+        var seenPids = new HashSet<int>();
+        var seenNames = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var apps = new List<TrayApp>();
 
         foreach (var icon in found)
         {
-            if (icon.Pid <= 0 || !seen.Add(icon.Pid))
+            var owner = icon.Pid > 0
+                ? processes.TryGetProcess(icon.Pid)
+                : TrayIconResolver.FindOwnerByName(icon, all, Describe);
+
+            if (owner is null)
+            {
+                // An icon with no program found can still be clicked. An icon whose process has exited is skipped.
+                if (icon.Pid <= 0)
+                    AddUnidentified(icon, apps, seenNames);
+                continue;
+            }
+
+            // Windows components (explorer owns some tray buttons), services, other users' processes and this app
+            // are never listed, so they can never be ended.
+            if (owner is not { ExePath: { } exePath } || !guard.CanTouch(owner) || !seenPids.Add(owner.Pid))
                 continue;
 
-            // Windows components (explorer owns many tray buttons), services, other users'
-            // processes and this app are never listed, so they can never be ended.
-            var process = processes.TryGetProcess(icon.Pid);
-            if (process is not { ExePath: { } exePath } || !guard.CanTouch(process))
+            var name = NameFor(icon, owner, exePath, Describe);
+            if (ExclusionList.ShouldHide(name) || ExclusionList.ShouldHide(owner.Name))
                 continue;
 
-            var name = NameFor(icon, process, exePath);
-            if (ExclusionList.ShouldHide(name) || ExclusionList.ShouldHide(process.Name))
-                continue;
+            var group = byPath.GetValueOrDefault(TrayIconResolver.NormalizePath(exePath)) ?? [owner];
+            long? memory = group.Any(p => p.MemoryBytes is not null) ? group.Sum(p => p.MemoryBytes ?? 0) : null;
 
             apps.Add(new TrayApp
             {
-                Pid = process.Pid,
-                StartTime = process.StartTime,
-                ProcessName = process.Name,
+                Pid = owner.Pid,
+                StartTime = owner.StartTime,
+                ProcessName = owner.Name,
                 Name = name,
                 ExePath = exePath,
                 Tooltip = icon.Tooltip,
+                IconRef = icon.Ref,
                 IsRunning = true,
-                MemoryBytes = process.MemoryBytes,
+                MemoryBytes = memory,
+                ProcessCount = group.Count,
             });
         }
 
         return apps;
     }
 
-    private string NameFor(TrayIcon icon, ProcessSnapshot process, string exePath)
+    /// <summary>Adds the Windows 11 records' view when the shell can tell which window owns each icon.</summary>
+    private List<TrayIcon> WithRecords(IReadOnlyList<TrayIcon> shown, IReadOnlyList<ProcessSnapshot> all)
+    {
+        if (shell is null || iconSettings is null)
+            return [.. shown];
+
+        try
+        {
+            if (!iconSettings.HasPerIconSettings)
+                return [.. shown];
+
+            var records = iconSettings.ReadIcons();
+            if (records.Count == 0)
+                return [.. shown];
+
+            var fromRecords = TrayIconResolver.FromRecords(records, all, shell.ListWindows(), shell);
+            return TrayIconResolver.Merge(shown, fromRecords);
+        }
+        catch (Exception ex) when (ex is UnauthorizedAccessException or SecurityException or IOException)
+        {
+            Debug.WriteLine($"Could not read the notification area's settings: {ex.Message}");
+            return [.. shown];
+        }
+    }
+
+    private static void AddUnidentified(TrayIcon icon, List<TrayApp> apps, HashSet<string> seenNames)
+    {
+        var name = icon.Tooltip?.Trim();
+        if (string.IsNullOrEmpty(name) || name.Length >= MaxTooltipNameLength || ExclusionList.ShouldHide(name) || !seenNames.Add(name))
+            return;
+
+        apps.Add(new TrayApp
+        {
+            ProcessName = "",
+            Name = name,
+            ExePath = "",
+            Tooltip = icon.Tooltip,
+            IconRef = icon.Ref,
+            IsRunning = true,
+            CanControl = false,
+        });
+    }
+
+    private static string NameFor(TrayIcon icon, ProcessSnapshot process, string exePath, Func<string, string?> describe)
     {
         if (!string.IsNullOrWhiteSpace(icon.Tooltip) && icon.Tooltip.Length < MaxTooltipNameLength)
             return icon.Tooltip;
 
-        return processes.GetFileDescription(exePath) ?? process.Name;
+        return describe(exePath) ?? process.Name;
     }
 
     private static bool IsSameProcess(ProcessSnapshot current, TrayApp app)

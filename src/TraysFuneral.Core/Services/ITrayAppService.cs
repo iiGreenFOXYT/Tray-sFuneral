@@ -27,4 +27,11 @@ public interface ITrayAppService
     /// </summary>
     /// <returns>Whether it restarted, could not be ended, or ended and did not start.</returns>
     Task<RestartResult> RestartAsync(TrayApp app, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Clicks the app's own icon in the notification area, so the app does what it does when you click it there:
+    /// <see cref="TrayClick.Primary"/> usually opens its window, <see cref="TrayClick.Secondary"/> opens its menu.
+    /// </summary>
+    /// <returns>False when the icon could not be found or this build cannot click icons.</returns>
+    Task<bool> ClickIconAsync(TrayApp app, TrayClick click, CancellationToken cancellationToken = default);
 }

@@ -36,7 +36,7 @@ public class TrayAppServiceTests
         _host.Add(2003, "WhatsApp");
         _host.Add(TestSystem.AppPid, "TraysFuneral");
         _icons.Icons.AddRange([
-            new TrayIcon(0, "No window"),
+            new TrayIcon(0, "WhatsApp Beta"),
             new TrayIcon(2001, "Volume"),
             new TrayIcon(2002, "Other user"),
             new TrayIcon(2003, "WhatsApp"),

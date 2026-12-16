@@ -32,6 +32,8 @@ internal sealed class FakeProcessHost : IProcessHost
         return process;
     }
 
+    public IReadOnlyList<ProcessSnapshot> ListProcesses() => [.. Processes.Values];
+
     public ProcessSnapshot? TryGetProcess(int pid) => Processes.GetValueOrDefault(pid);
 
     public Task<bool> KillAsync(ProcessSnapshot target, TimeSpan timeout, CancellationToken cancellationToken)

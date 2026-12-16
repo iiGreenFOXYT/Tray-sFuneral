@@ -11,6 +11,35 @@ namespace TraysFuneral.Platform;
 public sealed class WindowsProcessHost : IProcessHost
 {
     /// <inheritdoc />
+    public IReadOnlyList<ProcessSnapshot> ListProcesses()
+    {
+        var processes = Process.GetProcesses();
+        var snapshots = new List<ProcessSnapshot>(processes.Length);
+        using var current = Process.GetCurrentProcess();
+        var session = current.SessionId;
+        foreach (var process in processes)
+        {
+            using (process)
+            {
+                try
+                {
+                    // Other sessions (services, other users) are never touched, so their paths are not read.
+                    var processSession = TryGetSessionId(process);
+                    snapshots.Add(processSession == session
+                        ? Snapshot(process)
+                        : new ProcessSnapshot(process.Id, process.ProcessName, processSession, null, null));
+                }
+                catch (InvalidOperationException)
+                {
+                    // Exited while we looked.
+                }
+            }
+        }
+
+        return snapshots;
+    }
+
+    /// <inheritdoc />
     public ProcessSnapshot? TryGetProcess(int pid)
     {
         try

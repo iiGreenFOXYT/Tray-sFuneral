@@ -48,4 +48,15 @@ public class StringUsageTests
         var missing = uids.Where(uid => !keys.Any(k => k.StartsWith(uid + ".", StringComparison.Ordinal))).ToList();
         Assert.True(missing.Count == 0, "No strings for x:Uid " + string.Join(", ", missing));
     }
+
+    [Fact]
+    public void Every_quick_tool_and_counted_string_has_its_keys()
+    {
+        var keys = Keys();
+        var needed = Enum.GetNames<TraysFuneral.Core.Models.QuickToolId>()
+            .SelectMany(id => new[] { $"Tool{id}", $"Tool{id}Help", $"Tool{id}Keywords" })
+            .Concat(new[] { "One", "Two", "Few", "Many" }.Select(form => "ProcessCount" + form));
+
+        Assert.Empty(needed.Except(keys));
+    }
 }

@@ -50,7 +50,7 @@
     <comment>Product name. Kept in Latin letters in every language.</comment>
   </data>
   <data name="AppDescription" xml:space="preserve">
-    <value>See the apps in your notification area, end the ones you don't need and start them again later. Choose which apps start with Windows.</value>
+    <value>Every app in your notification area in one list: open it, open its menu, end or restart it, and pin the ones you use. Show all icons on the taskbar, keep the PC awake, open common Windows tools, and choose which apps start with Windows.</value>
     <comment>Package description.</comment>
   </data>
   <data name="TrayMenuShow.Text" xml:space="preserve">
@@ -70,12 +70,6 @@
   </data>
   <data name="BackButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>Back</value>
-  </data>
-  <data name="StartupButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
-    <value>Startup apps</value>
-  </data>
-  <data name="StartupButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Startup apps</value>
   </data>
   <data name="RefreshButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
     <value>Refresh</value>
@@ -253,10 +247,10 @@
     <value>Startup apps</value>
   </data>
   <data name="TrayFilterBox.PlaceholderText" xml:space="preserve">
-    <value>Search apps</value>
+    <value>Search apps and tools</value>
   </data>
   <data name="TrayFilterBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Search apps in the notification area</value>
+    <value>Search apps and quick tools. Enter opens the first result.</value>
   </data>
   <data name="StartupFilterBox.PlaceholderText" xml:space="preserve">
     <value>Search startup apps</value>
@@ -311,5 +305,245 @@
   </data>
   <data name="FailedStartup.Text" xml:space="preserve">
     <value>Couldn't read the startup list. Select Refresh or press F5 to try again.</value>
+  </data>
+  <data name="HeaderMemory" xml:space="preserve">
+    <value>Memory use</value>
+  </data>
+  <data name="HeaderSettings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="SettingsButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="SettingsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="TrayIconTooltipShortcut" xml:space="preserve">
+    <value>Tray's Funeral ({0})</value>
+  </data>
+  <data name="ToolsGrid.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Quick tools</value>
+  </data>
+  <data name="ToolShowAllIcons" xml:space="preserve">
+    <value>All icons</value>
+  </data>
+  <data name="ToolShowAllIconsHelp" xml:space="preserve">
+    <value>Show every app's icon on the taskbar instead of under hidden icons. Turning it off puts back what Windows had.</value>
+  </data>
+  <data name="ToolShowAllIconsKeywords" xml:space="preserve">
+    <value>tray hidden overflow taskbar promote</value>
+  </data>
+  <data name="ToolKeepAwake" xml:space="preserve">
+    <value>Keep awake</value>
+  </data>
+  <data name="ToolKeepAwakeHelp" xml:space="preserve">
+    <value>Keep the PC and screen from sleeping until you turn this off or exit Tray's Funeral.</value>
+  </data>
+  <data name="ToolKeepAwakeKeywords" xml:space="preserve">
+    <value>sleep awake caffeine display power</value>
+  </data>
+  <data name="ToolVolumeMixer" xml:space="preserve">
+    <value>Volume</value>
+  </data>
+  <data name="ToolVolumeMixerHelp" xml:space="preserve">
+    <value>Open the Windows volume mixer to set each app's volume.</value>
+  </data>
+  <data name="ToolVolumeMixerKeywords" xml:space="preserve">
+    <value>sound audio mixer app volume</value>
+  </data>
+  <data name="ToolScreenshot" xml:space="preserve">
+    <value>Screenshot</value>
+  </data>
+  <data name="ToolScreenshotHelp" xml:space="preserve">
+    <value>Start Snipping Tool to capture part of the screen.</value>
+  </data>
+  <data name="ToolScreenshotKeywords" xml:space="preserve">
+    <value>snip snipping capture screen print</value>
+  </data>
+  <data name="ToolClipboardHistory" xml:space="preserve">
+    <value>Clipboard</value>
+  </data>
+  <data name="ToolClipboardHistoryHelp" xml:space="preserve">
+    <value>Open clipboard history, the same as Windows+V.</value>
+  </data>
+  <data name="ToolClipboardHistoryKeywords" xml:space="preserve">
+    <value>paste copy history</value>
+  </data>
+  <data name="ToolTaskManager" xml:space="preserve">
+    <value>Task Manager</value>
+  </data>
+  <data name="ToolTaskManagerHelp" xml:space="preserve">
+    <value>Open Task Manager.</value>
+  </data>
+  <data name="ToolTaskManagerKeywords" xml:space="preserve">
+    <value>processes cpu end task taskmgr</value>
+  </data>
+  <data name="ToolStartupApps" xml:space="preserve">
+    <value>Startup</value>
+  </data>
+  <data name="ToolStartupAppsHelp" xml:space="preserve">
+    <value>Choose which apps start when you sign in.</value>
+  </data>
+  <data name="ToolStartupAppsKeywords" xml:space="preserve">
+    <value>startup sign in boot autostart</value>
+  </data>
+  <data name="ToolMemory" xml:space="preserve">
+    <value>Memory</value>
+  </data>
+  <data name="ToolMemoryHelp" xml:space="preserve">
+    <value>See which apps use the most memory now, with all their processes added up.</value>
+  </data>
+  <data name="ToolMemoryKeywords" xml:space="preserve">
+    <value>ram usage top processes</value>
+  </data>
+  <data name="ToolStateOn" xml:space="preserve">
+    <value>On</value>
+  </data>
+  <data name="ToolStateOff" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="StatusShowAllOn" xml:space="preserve">
+    <value>Every app's icon shows on the taskbar</value>
+  </data>
+  <data name="StatusShowAllOff" xml:space="preserve">
+    <value>The taskbar's icons are back as they were</value>
+  </data>
+  <data name="StatusShowAllFailed" xml:space="preserve">
+    <value>Couldn't change which icons show on the taskbar</value>
+  </data>
+  <data name="StatusKeepAwakeOn" xml:space="preserve">
+    <value>The PC won't sleep until you turn this off</value>
+  </data>
+  <data name="StatusKeepAwakeOff" xml:space="preserve">
+    <value>The PC can sleep again</value>
+  </data>
+  <data name="StatusLaunchFailed" xml:space="preserve">
+    <value>Couldn't open {0}</value>
+  </data>
+  <data name="StatusClickFailed" xml:space="preserve">
+    <value>Couldn't find the icon of {0} in the notification area</value>
+  </data>
+  <data name="StatusPinned" xml:space="preserve">
+    <value>Pinned {0} to the top</value>
+  </data>
+  <data name="StatusUnpinned" xml:space="preserve">
+    <value>Unpinned {0}</value>
+  </data>
+  <data name="StatusNotInTray" xml:space="preserve">
+    <value>Not in the notification area</value>
+  </data>
+  <data name="StatusUnidentified" xml:space="preserve">
+    <value>Can't tell which program this is</value>
+  </data>
+  <data name="RowMenuAppMenu.Text" xml:space="preserve">
+    <value>Open its menu</value>
+  </data>
+  <data name="RowMenuPin.Text" xml:space="preserve">
+    <value>Pin to top</value>
+  </data>
+  <data name="RowMenuUnpin.Text" xml:space="preserve">
+    <value>Unpin</value>
+  </data>
+  <data name="RowMenuEnd.Text" xml:space="preserve">
+    <value>End task</value>
+  </data>
+  <data name="RowMenuStart.Text" xml:space="preserve">
+    <value>Start</value>
+  </data>
+  <data name="MemoryListView.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Apps using the most memory</value>
+  </data>
+  <data name="MemoryEndButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>End task</value>
+  </data>
+  <data name="MemoryEndButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>End task</value>
+  </data>
+  <data name="StatusReadingMemory" xml:space="preserve">
+    <value>Reading memory use</value>
+  </data>
+  <data name="StatusMemoryRead" xml:space="preserve">
+    <value>Each app's processes are added up</value>
+  </data>
+  <data name="StatusMemoryFailed" xml:space="preserve">
+    <value>Couldn't read memory use</value>
+  </data>
+  <data name="FailedMemory.Text" xml:space="preserve">
+    <value>Couldn't read memory use. Select Refresh or press F5 to try again.</value>
+  </data>
+  <data name="ProcessCountOne" xml:space="preserve">
+    <value>one process</value>
+  </data>
+  <data name="ProcessCountTwo" xml:space="preserve">
+    <value>two processes</value>
+  </data>
+  <data name="ProcessCountFew" xml:space="preserve">
+    <value>{0} processes</value>
+  </data>
+  <data name="ProcessCountMany" xml:space="preserve">
+    <value>{0} processes</value>
+  </data>
+  <data name="ConfirmEndAppTitle" xml:space="preserve">
+    <value>End this app and all its processes?</value>
+  </data>
+  <data name="SettingsShortcutHeader.Text" xml:space="preserve">
+    <value>Keyboard shortcut</value>
+  </data>
+  <data name="SettingsShortcutHelp.Text" xml:space="preserve">
+    <value>Opens Tray's Funeral from any app. Pick the keys, then select Use this shortcut.</value>
+  </data>
+  <data name="KeyWindows.Content" xml:space="preserve">
+    <value>Windows</value>
+  </data>
+  <data name="KeyCtrl.Content" xml:space="preserve">
+    <value>Ctrl</value>
+  </data>
+  <data name="KeyAlt.Content" xml:space="preserve">
+    <value>Alt</value>
+  </data>
+  <data name="KeyShift.Content" xml:space="preserve">
+    <value>Shift</value>
+  </data>
+  <data name="HotkeyKeyBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Key</value>
+  </data>
+  <data name="ApplyHotkeyButton.Content" xml:space="preserve">
+    <value>Use this shortcut</value>
+  </data>
+  <data name="RemoveHotkeyButton.Content" xml:space="preserve">
+    <value>Turn off</value>
+  </data>
+  <data name="HotkeyInUse" xml:space="preserve">
+    <value>Opens with {0}</value>
+  </data>
+  <data name="HotkeyConflict" xml:space="preserve">
+    <value>Another app already uses {0}. Choose other keys.</value>
+  </data>
+  <data name="HotkeyInvalid" xml:space="preserve">
+    <value>Use a key together with Windows, Ctrl or Alt.</value>
+  </data>
+  <data name="HotkeyOff" xml:space="preserve">
+    <value>No shortcut. Open Tray's Funeral from its icon.</value>
+  </data>
+  <data name="ShowAllToggle.Header" xml:space="preserve">
+    <value>Show all icons on the taskbar</value>
+  </data>
+  <data name="ShowAllNoteWindows11" xml:space="preserve">
+    <value>Sets each app's icon to show on the taskbar, as Settings does one app at a time. Turning it off puts back what each icon had.</value>
+  </data>
+  <data name="ShowAllNoteWindows10" xml:space="preserve">
+    <value>Turns on the Windows setting "Always show all icons in the notification area". Turning it off puts it back.</value>
+  </data>
+  <data name="TaskbarSettingsLink.Content" xml:space="preserve">
+    <value>Taskbar settings in Windows</value>
+  </data>
+  <data name="StartupToggle.Header" xml:space="preserve">
+    <value>Start with Windows</value>
+  </data>
+  <data name="StartupNoteBlocked" xml:space="preserve">
+    <value>Turned off in Task Manager. Turn it on there, under Startup apps.</value>
+  </data>
+  <data name="StartupNoteUnavailable" xml:space="preserve">
+    <value>This copy can't start with Windows.</value>
   </data>
 </root>

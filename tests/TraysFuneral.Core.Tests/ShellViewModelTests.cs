@@ -162,3 +162,64 @@ public class ShellViewModelTests
         Assert.Equal(2, _shell.Startup.Entries.Count);
     }
 }
+
+/// <summary>The memory and settings pages, and the hub closing the flyout before it clicks an icon.</summary>
+public class ShellNavigationTests
+{
+    private readonly FakeProcessHost _host = new();
+    private readonly FakeDialogService _dialogs = new();
+    private readonly ShellViewModel _shell;
+
+    public ShellNavigationTests()
+    {
+        var text = new FakeLocalizer();
+        var settings = new SettingsService(new FakeSettingsFile());
+        var records = new FakeNotifyIconStore();
+        var hub = new HubServices(settings, new ShowAllIconsService(records, settings), new KeepAwakeService(new FakeKeepAwake()), new FakeSystemLauncher());
+        _shell = new ShellViewModel(
+            new TrayAppsViewModel(new TrayAppService(new FakeTrayIconSource(), _host, TestSystem.Guard), _dialogs, text, new FakeShellService(), hub),
+            new StartupViewModel(new StartupService(new FakeStartupStore(), TestSystem.Guard, text), _dialogs, text, new FakeShellService()),
+            _dialogs,
+            text,
+            new MemoryViewModel(new MemoryService(_host, TestSystem.Guard), _dialogs, text, new FakeShellService()),
+            new SettingsViewModel(new HotkeyService(new FakeHotkeyRegistrar(), settings), new ShowAllIconsService(records, settings), new FakeSelfStartup(), new FakeSystemLauncher(), text));
+        _host.Add(2000, "steam", memory: 100);
+    }
+
+    [Fact]
+    public async Task The_memory_tool_opens_the_memory_page_and_reads_it_once()
+    {
+        await _shell.Tray.RunToolCommand.ExecuteAsync(_shell.Tray.Tools.Single(t => t.Id == QuickToolId.Memory));
+        await (_shell.Memory!.RefreshCommand.ExecutionTask ?? Task.CompletedTask);
+
+        Assert.True(_shell.ShowMemoryPage);
+        Assert.True(_shell.CanGoBack);
+        Assert.Equal("HeaderMemory", _shell.Header);
+        Assert.Equal("steam", Assert.Single(_shell.Memory!.Groups).Name);
+    }
+
+    [Fact]
+    public void Esc_on_the_settings_page_goes_back_to_the_hub()
+    {
+        _shell.OpenSettingsCommand.Execute(null);
+        Assert.True(_shell.ShowSettingsPage);
+        Assert.False(_shell.CanRefresh);
+        Assert.False(_shell.HandleSelectAll());
+
+        Assert.True(_shell.HandleEscape());
+
+        Assert.True(_shell.ShowTrayPage);
+        Assert.False(_shell.CanGoBack);
+    }
+
+    [Fact]
+    public async Task A_Windows_tool_closes_the_flyout()
+    {
+        var closed = 0;
+        _shell.CloseRequested += (_, _) => closed++;
+
+        await _shell.Tray.RunToolCommand.ExecuteAsync(_shell.Tray.Tools.Single(t => t.Id == QuickToolId.VolumeMixer));
+
+        Assert.Equal(1, closed);
+    }
+}
