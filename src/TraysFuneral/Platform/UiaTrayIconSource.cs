@@ -24,10 +24,18 @@ public sealed class UiaTrayIconSource : ITrayIconSource, ITrayIconInvoker
     internal const string OverflowWindowClass = "TopLevelWindowForOverflowXamlIsland";
     internal const string ChevronClass = "SystemTray.NormalButton";
 
+    private const int BoundingRectanglePropertyId = 30001; // UIA_BoundingRectanglePropertyId
     private const int NamePropertyId = 30005;           // UIA_NamePropertyId
     private const int AutomationIdPropertyId = 30011;   // UIA_AutomationIdPropertyId
     private const int InvokePatternId = 10000;          // UIA_InvokePatternId
     private const int Windows11Build = 22000;
+
+    /// <summary>
+    /// How long UI Automation waits for Explorer. Its own defaults are 2 and 20 seconds; with a hung taskbar the scan
+    /// gives up after these instead of holding the hub's list for 20 seconds.
+    /// </summary>
+    private const uint ConnectionTimeoutMs = 2000;
+    private const uint TransactionTimeoutMs = 5000;
 
     /// <summary>Names the hidden icons button has, for builds where its class does not say so.</summary>
     private static readonly string[] ChevronNames =
@@ -57,7 +65,7 @@ public sealed class UiaTrayIconSource : ITrayIconSource, ITrayIconInvoker
                     return [];
 
                 if (IsWindows11)
-                    return AppButtons(automation, taskbar).Select(e => new TrayIcon(0, e.CurrentName, Bounds: Bounds(e))).ToList();
+                    return ReadAppIcons(automation, taskbar);
 
                 var explorer = NativeMethods.OwnerPid(NativeMethods.FindWindow("Shell_TrayWnd", null));
                 var icons = new List<TrayIcon>();
@@ -78,7 +86,7 @@ public sealed class UiaTrayIconSource : ITrayIconSource, ITrayIconInvoker
     }
 
     /// <summary>Finds the hidden icons button, or null when the taskbar has none (the setting is off, or no icon is hidden).</summary>
-    internal static IUIAutomationElement? FindChevron(CUIAutomation automation)
+    internal static IUIAutomationElement? FindChevron(IUIAutomation automation)
     {
         var taskbar = Taskbar(automation);
         if (taskbar is null)
@@ -172,13 +180,37 @@ public sealed class UiaTrayIconSource : ITrayIconSource, ITrayIconInvoker
             },
             false);
 
-    private static IUIAutomationElement? Taskbar(CUIAutomation automation)
+    private static IUIAutomationElement? Taskbar(IUIAutomation automation)
     {
         var hWnd = NativeMethods.FindWindow("Shell_TrayWnd", null);
         return hWnd == 0 ? null : automation.ElementFromHandle(hWnd);
     }
 
-    private static List<IUIAutomationElement> AppButtons(CUIAutomation automation, IUIAutomationElement root)
+    /// <summary>
+    /// Windows 11's app icons with their names and positions, fetched from Explorer in one call (a cache request)
+    /// instead of two calls per icon. With 20 icons that is one cross-process round trip instead of 41.
+    /// </summary>
+    private static List<TrayIcon> ReadAppIcons(IUIAutomation automation, IUIAutomationElement taskbar)
+    {
+        var cache = automation.CreateCacheRequest();
+        cache.AddProperty(NamePropertyId);
+        cache.AddProperty(BoundingRectanglePropertyId);
+        cache.AutomationElementMode = AutomationElementMode.AutomationElementMode_None;
+
+        var found = taskbar.FindAllBuildCache(
+            TreeScope.TreeScope_Descendants, automation.CreatePropertyCondition(AutomationIdPropertyId, AppIconId), cache);
+        var icons = new List<TrayIcon>(found?.Length ?? 0);
+        for (var i = 0; i < (found?.Length ?? 0); i++)
+        {
+            var element = found!.GetElement(i);
+            var r = element.CachedBoundingRectangle;
+            icons.Add(new TrayIcon(0, element.CachedName, Bounds: new ScreenRect(r.left, r.top, r.right, r.bottom)));
+        }
+
+        return icons;
+    }
+
+    private static List<IUIAutomationElement> AppButtons(IUIAutomation automation, IUIAutomationElement root)
     {
         var found = root.FindAll(TreeScope.TreeScope_Descendants, automation.CreatePropertyCondition(AutomationIdPropertyId, AppIconId));
         var buttons = new List<IUIAutomationElement>(found.Length);
@@ -187,7 +219,7 @@ public sealed class UiaTrayIconSource : ITrayIconSource, ITrayIconInvoker
         return buttons;
     }
 
-    private static IUIAutomationElement? FindByName(CUIAutomation automation, IUIAutomationElement? root, string name)
+    private static IUIAutomationElement? FindByName(IUIAutomation automation, IUIAutomationElement? root, string name)
     {
         if (root is null)
             return null;
@@ -198,7 +230,7 @@ public sealed class UiaTrayIconSource : ITrayIconSource, ITrayIconInvoker
         return root.FindFirst(TreeScope.TreeScope_Descendants, automation.CreatePropertyCondition(NamePropertyId, name));
     }
 
-    private static void ReadWindows10Area(CUIAutomation automation, IUIAutomationElement root, string areaName, int explorerPid, bool hidden, List<TrayIcon> icons)
+    private static void ReadWindows10Area(IUIAutomation automation, IUIAutomationElement root, string areaName, int explorerPid, bool hidden, List<TrayIcon> icons)
     {
         var area = root.FindFirst(TreeScope.TreeScope_Subtree, automation.CreatePropertyCondition(NamePropertyId, areaName));
         if (area is null)
@@ -259,9 +291,9 @@ public sealed class UiaTrayIconSource : ITrayIconSource, ITrayIconInvoker
         return new ScreenRect(r.left, r.top, r.right, r.bottom);
     }
 
-    private static T WithAutomation<T>(Func<CUIAutomation, T> work, T onFailure)
+    private static T WithAutomation<T>(Func<IUIAutomation, T> work, T onFailure)
     {
-        var automation = new CUIAutomation();
+        var automation = Create();
         try
         {
             return work(automation);
@@ -275,5 +307,18 @@ public sealed class UiaTrayIconSource : ITrayIconSource, ITrayIconInvoker
         {
             Marshal.FinalReleaseComObject(automation);
         }
+    }
+
+    /// <summary>UI Automation with short timeouts (Windows 8 and later have CUIAutomation8 and IUIAutomation2).</summary>
+    internal static IUIAutomation Create()
+    {
+        var automation = new CUIAutomation8();
+        if (automation is IUIAutomation2 timed)
+        {
+            timed.ConnectionTimeout = ConnectionTimeoutMs;
+            timed.TransactionTimeout = TransactionTimeoutMs;
+        }
+
+        return automation;
     }
 }

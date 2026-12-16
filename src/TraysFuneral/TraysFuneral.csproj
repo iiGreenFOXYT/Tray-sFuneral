@@ -13,7 +13,28 @@
     <UseWinUI>true</UseWinUI>
     <EnableMsixTooling>true</EnableMsixTooling>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <!-- The version of this source. A release tag passes its own VersionPrefix and VersionSuffix (release.yml). -->
+    <VersionPrefix>0.1.0</VersionPrefix>
+    <!-- Program.cs holds Main, so Velopack and the single-instance check run before any window or XAML loads. -->
+    <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
+    <!--
+      A tray app sits idle all day with a small heap: no background GC thread, and no extra profiling pass in the JIT.
+      Releases are also published ReadyToRun (release.yml), so start-up does not wait for the JIT.
+    -->
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <TieredPGO>false</TieredPGO>
   </PropertyGroup>
+
+  <!--
+    The updater exists only in unpackaged builds (Setup.exe, the portable zip, CI builds): every one of them is built
+    with WindowsPackageType=None. The Store's MSIX is updated by the Store, so it gets neither Velopack nor the code.
+  -->
+  <PropertyGroup Condition="'$(WindowsPackageType)' == 'None'">
+    <DefineConstants>$(DefineConstants);UPDATER</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(WindowsPackageType)' == 'None'">
+    <PackageReference Include="Velopack" Version="1.2.161" />
+  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Microsoft.WindowsAppSDK" Version="1.8.260921001" />

@@ -45,6 +45,9 @@ public enum SystemTool
 
     /// <summary>Settings, Taskbar, where Windows lists the notification area's icons.</summary>
     TaskbarSettings,
+
+    /// <summary>The folder with the app's own log and crash reports, in File Explorer.</summary>
+    LogFolder,
 }
 
 /// <summary>Whether Tray's Funeral starts when the user signs in.</summary>

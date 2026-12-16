@@ -9,6 +9,7 @@ Tray's Funeral is licensed under the MIT License (see LICENSE). It ships with th
 | H.NotifyIcon.WinUI, H.NotifyIcon, H.GeneratedIcons.System.Drawing | 2.4.1 | MIT | Copyright (c) 2020 havendv |
 | CommunityToolkit.Mvvm | 8.4.2 | MIT | Copyright (c) .NET Foundation and Contributors |
 | Interop.UIAutomationClient | 10.19041.0 | MIT | Copyright (c) 2019 Roman |
+| Velopack (Setup and portable builds only; with its Setup.exe and Update.exe) | 1.2.161 | MIT | Copyright (c) 2021 Caelan Sayler, Copyright (c) 2024 Velopack Ltd. |
 | System.Drawing.Common, Microsoft.Win32.SystemEvents (transitive) | 10.0.0 | MIT | Copyright (c) .NET Foundation and Contributors |
 | System.Numerics.Tensors (transitive, through Microsoft.WindowsAppSDK.ML) | 9.0.0 | MIT | Copyright (c) .NET Foundation and Contributors |
 | Microsoft.WindowsAppSDK and its component packages (AI, Base, DWrite, Foundation, InteractiveExperiences, ML, Runtime, Widgets, WinUI) | 1.8.260921001 | Microsoft Software License Terms, Microsoft Windows App SDK | Copyright (c) Microsoft Corporation |

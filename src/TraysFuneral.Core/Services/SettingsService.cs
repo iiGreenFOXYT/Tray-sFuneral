@@ -69,6 +69,8 @@ public sealed class SettingsService(ISettingsFile file)
         settings.Hotkey ??= "";
         settings.PriorPromotions ??= [];
         settings.Pinned = (settings.Pinned ?? []).Where(p => p is not null && !string.IsNullOrWhiteSpace(p.ExePath)).ToList();
+        if (!Enum.IsDefined(settings.UpdateChannel))
+            settings.UpdateChannel = UpdateChannel.Stable;
         return settings;
     }
 }

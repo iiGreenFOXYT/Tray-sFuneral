@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.Windows.Globalization;
+using TraysFuneral.Platform;
 using TraysFuneral.Screenshots;
 
 namespace TraysFuneral;
@@ -9,6 +10,11 @@ namespace TraysFuneral;
 /// </summary>
 public partial class App : Application
 {
+    /// <summary>More UI errors than this within <see cref="CrashWindow"/> and the app stops instead of carrying on.</summary>
+    private const int CrashesTolerated = 3;
+    private static readonly TimeSpan CrashWindow = TimeSpan.FromMinutes(1);
+
+    private readonly Queue<DateTime> _recentCrashes = new();
     private readonly ScreenshotRequest? _screenshot = ScreenshotRequest.Parse(Environment.GetCommandLineArgs());
     private readonly string? _trayReport = TrayReportPath(Environment.GetCommandLineArgs());
 
@@ -22,6 +28,10 @@ public partial class App : Application
             // Both must be set before any resource or control loads.
             ApplicationLanguages.PrimaryLanguageOverride = _screenshot.Language;
             RequestedTheme = _screenshot.Theme;
+        }
+        else
+        {
+            UnhandledException += OnUnhandledException;
         }
 
         InitializeComponent();
@@ -45,7 +55,23 @@ public partial class App : Application
             return;
         }
 
-        TrayWindow = new MainWindow(AppServices.CreateDefault());
+        AppLog.Info("Started.");
+        TrayWindow = new MainWindow(AppServices.CreateDefault(), Program.Instance);
+    }
+
+    /// <summary>
+    /// An error that reached the UI thread: written to a crash report. The tray icon stays, because each flyout is a new
+    /// window and the next one starts clean; only errors that keep coming stop the app.
+    /// </summary>
+    private void OnUnhandledException(object sender, Microsoft.UI.Xaml.UnhandledExceptionEventArgs e)
+    {
+        AppLog.WriteCrash($"UI thread: {e.Message}", e.Exception);
+
+        var now = DateTime.UtcNow;
+        _recentCrashes.Enqueue(now);
+        while (_recentCrashes.Count > 0 && now - _recentCrashes.Peek() > CrashWindow)
+            _recentCrashes.Dequeue();
+        e.Handled = _recentCrashes.Count <= CrashesTolerated;
     }
 
     /// <summary>Reads <c>--tray-report &lt;file&gt;</c> from the command line.</summary>

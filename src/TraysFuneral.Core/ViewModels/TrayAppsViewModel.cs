@@ -95,6 +95,10 @@ public sealed partial class TrayAppsViewModel : ObservableObject
     [ObservableProperty]
     public partial bool NoMatches { get; private set; }
 
+    /// <summary>Gets whether the list is being read, so the page shows a progress bar instead of a stale or empty list.</summary>
+    [ObservableProperty]
+    public partial bool IsLoading { get; private set; }
+
     /// <summary>Gets whether the last scan failed, so the page can say so instead of showing a blank list.</summary>
     [ObservableProperty]
     public partial bool LoadFailed { get; private set; }
@@ -148,6 +152,19 @@ public sealed partial class TrayAppsViewModel : ObservableObject
     /// <summary>Scans the notification area again.</summary>
     [RelayCommand]
     private async Task RefreshAsync()
+    {
+        IsLoading = true;
+        try
+        {
+            await ReloadAsync();
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
+
+    private async Task ReloadAsync()
     {
         StatusText = _text.Get("StatusScanning");
         LoadFailed = false;

@@ -69,6 +69,7 @@ The manifest also declares a startup task (`TraysFuneralStartup`, disabled by de
 - The brand art includes the Windows logo. Microsoft's trademark guidelines do not allow the Windows logo in another product's logo or icons, and certification may reject it; consider a version without it before you submit.
 - Run the Windows App Certification Kit on the package.
 - Paste the Store listing from [STORE-LISTING.md](STORE-LISTING.md), in English and Arabic. The screenshots are in `docs/screenshots/` (made by the `Screenshots` workflow, see [SCREENSHOTS.md](SCREENSHOTS.md)); the Store wants at least one per language.
-- Add a privacy policy URL. The app sends nothing over the network, but the Windows App SDK may send diagnostic data to Microsoft (see THIRD-PARTY-NOTICES.md).
+- Add a privacy policy URL. The Store build sends nothing over the network: it is built without the updater (Velopack is referenced only when `WindowsPackageType` is `None`), and the Store updates it. The Windows App SDK may send diagnostic data to Microsoft (see THIRD-PARTY-NOTICES.md).
+- Settings, Updates in the Store build only says that the Microsoft Store keeps it up to date.
 - Fill in the age rating questionnaire and pricing.
 - Install the Store build on a clean Windows 10 and Windows 11 machine and go through the checklist in the pull request that added this file.

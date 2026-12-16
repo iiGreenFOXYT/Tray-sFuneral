@@ -8,7 +8,7 @@ processes, startup list, settings or registry.
 TraysFuneral.exe --screenshot <language> <Light|Dark> <folder>
 ```
 
-`<language>` is a folder name under `src/TraysFuneral/Strings` (`en-US` or `ar`). Six files per run, named
+`<language>` is a folder name under `src/TraysFuneral/Strings` (`en-US` or `ar`). Seven files per run, named
 `<screen>-<language>-<theme>.png`:
 
 | Screen | What it shows |
@@ -19,11 +19,12 @@ TraysFuneral.exe --screenshot <language> <Light|Dark> <folder>
 | `memory` | The memory page |
 | `startup` | The startup page |
 | `settings` | The settings page |
+| `updates` | The settings page scrolled to Updates: an installed 0.1.0 with 0.1.1 downloaded, its notes and Restart to update |
 
 If something fails, the error is written to `error-<language>-<theme>.txt` in the same folder.
 
 The `Screenshots` workflow (`.github/workflows/screenshots.yml`) runs all four combinations on every pull request that
-changes `src/`, and by hand (`gh workflow run screenshots.yml --ref <branch>`), and uploads the 24 files as the
+changes `src/`, and by hand (`gh workflow run screenshots.yml --ref <branch>`), and uploads the 28 files as the
 `screenshots` artifact. The PNG files have a transparent background, because the window's acrylic is drawn by
 Windows and not captured; `docs/screenshots/` keeps copies laid on the theme's flyout colour (243 for light, 32 for
 dark), for example with Pillow:
