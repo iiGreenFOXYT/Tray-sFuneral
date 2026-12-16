@@ -39,6 +39,9 @@ public sealed partial class FlyoutPanel : Window
     /// <summary>Gets the view model the XAML binds to.</summary>
     public ShellViewModel ViewModel { get; }
 
+    /// <summary>Gets or sets whether the window stays open when it loses focus. Only screenshots set it.</summary>
+    internal bool StaysOpen { get; init; }
+
     private void ConfigureWindow()
     {
         var hWnd = WindowNative.GetWindowHandle(this);
@@ -65,7 +68,7 @@ public sealed partial class FlyoutPanel : Window
         if (args.WindowActivationState == WindowActivationState.Deactivated)
         {
             // Anything else taking focus closes the flyout, as the tray flyouts in Windows do.
-            if (ViewModel.CanCloseOnDeactivate)
+            if (!StaysOpen && ViewModel.CanCloseOnDeactivate)
                 Close();
             return;
         }

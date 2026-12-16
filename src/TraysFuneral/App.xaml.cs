@@ -1,4 +1,6 @@
 using Microsoft.UI.Xaml;
+using Microsoft.Windows.Globalization;
+using TraysFuneral.Screenshots;
 
 namespace TraysFuneral;
 
@@ -7,9 +9,18 @@ namespace TraysFuneral;
 /// </summary>
 public partial class App : Application
 {
+    private readonly ScreenshotRequest? _screenshot = ScreenshotRequest.Parse(Environment.GetCommandLineArgs());
+
     /// <summary>Creates the app.</summary>
     public App()
     {
+        if (_screenshot is not null)
+        {
+            // Both must be set before any resource or control loads.
+            ApplicationLanguages.PrimaryLanguageOverride = _screenshot.Language;
+            RequestedTheme = _screenshot.Theme;
+        }
+
         InitializeComponent();
     }
 
@@ -19,6 +30,12 @@ public partial class App : Application
     /// <inheritdoc />
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
+        if (_screenshot is not null)
+        {
+            ScreenshotRunner.Start(_screenshot);
+            return;
+        }
+
         TrayWindow = new MainWindow(AppServices.CreateDefault());
     }
 }

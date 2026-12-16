@@ -5,6 +5,7 @@ using TraysFuneral.Core.Safety;
 using TraysFuneral.Core.Services;
 using TraysFuneral.Core.ViewModels;
 using TraysFuneral.Platform;
+using TraysFuneral.Screenshots;
 
 namespace TraysFuneral;
 
@@ -25,6 +26,13 @@ public sealed class AppServices(ITrayAppService trayApps, IStartupService startu
             new TrayAppService(new UiaTrayIconSource(), new WindowsProcessHost(), guard),
             new StartupService(new RegistryStartupStore(), guard, text),
             text);
+    }
+
+    /// <summary>Builds services with fixed sample data, for screenshots. Nothing on the PC is read or changed.</summary>
+    internal static AppServices CreateSample()
+    {
+        var text = ResourceLocalizer.Default;
+        return new AppServices(new SampleTrayAppService(), new SampleStartupService(text), text);
     }
 
     /// <summary>Builds the view model for one flyout window.</summary>
