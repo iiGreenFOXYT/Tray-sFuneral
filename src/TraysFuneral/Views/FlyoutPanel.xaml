@@ -516,12 +516,14 @@
                                 Style="{StaticResource CaptionTextBlockStyle}"
                                 FontWeight="SemiBold"
                                 TextWrapping="Wrap" />
-                            <ScrollViewer MaxHeight="160">
-                                <!-- Release notes are written in English on GitHub, so they read left to right in both languages. -->
+                            <!--
+                              Release notes are written in English on GitHub, so they read left to right in both languages.
+                              The direction is set on the ScrollViewer: set on the text inside it, Arabic layout clipped it.
+                            -->
+                            <ScrollViewer MaxHeight="160" FlowDirection="LeftToRight">
                                 <TextBlock
                                     Text="{x:Bind ViewModel.Settings.Updates.NotesText, Mode=OneWay}"
                                     Style="{StaticResource WrappedCaptionStyle}"
-                                    FlowDirection="LeftToRight"
                                     IsTextSelectionEnabled="True" />
                             </ScrollViewer>
                         </StackPanel>
