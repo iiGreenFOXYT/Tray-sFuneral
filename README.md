@@ -1,3 +1,5 @@
+![Tray's Funeral](assets/brand/banner.png)
+
 # Tray's Funeral
 
 Tray's Funeral is a small Windows app that lives in the system tray. Click its icon to see the apps that have an icon in your tray, end the ones you do not need, and start them again later. A second page lists the apps that start with Windows and lets you switch this user's entries on or off.
@@ -22,7 +24,7 @@ The app is in English and Arabic. It follows the Windows display language, and t
 
 **Safety**
 
-- Windows components are never listed and never ended: `explorer.exe`, `csrss.exe`, `dwm.exe`, `svchost.exe` and the others in `Helpers/ExclusionList.cs`, plus anything that runs from the Windows folder.
+- Windows components are never listed and never ended: `explorer.exe`, `csrss.exe`, `dwm.exe`, `svchost.exe` and the others in `src/TraysFuneral.Core/Safety/ExclusionList.cs`, plus anything that runs from the Windows folder.
 - Services, other users' processes and Tray's Funeral itself are never listed.
 - Before ending a process the app checks that the process ID still belongs to the same program, so a reused ID never ends the wrong app.
 - Startup entries that point at Windows components are read only.
@@ -60,15 +62,15 @@ cd Tray-sFuneral
 .\build-windows.ps1 -Platform arm64    # Release, ARM64
 ```
 
-The script makes an unpackaged build you can run directly from `bin\<platform>\Release\`. In VS Code, press F5 to build and run the x64 Debug version.
+The script makes an unpackaged build you can run directly from `src\TraysFuneral\bin\<platform>\Release\`. In VS Code, press F5 to build and run the x64 Debug version.
 
-Run the tests (they run on any OS):
+Run the unit tests for the services, view models and safety rules (they run on any OS):
 
 ```powershell
-dotnet test tests/TraysFuneral.Tests/TraysFuneral.Tests.csproj
+dotnet test tests/TraysFuneral.Core.Tests/TraysFuneral.Core.Tests.csproj
 ```
 
-Every push and pull request builds Release for x64 and ARM64 on GitHub Actions and uploads each build as an artifact named `TraysFuneral-Release-<platform>`.
+Warnings fail the build. Every push and pull request runs the tests and builds Release for x64 and ARM64 on GitHub Actions and uploads each build as an artifact named `TraysFuneral-Release-<platform>`.
 
 For the Microsoft Store package, see [docs/STORE.md](docs/STORE.md).
 
@@ -76,14 +78,19 @@ For the Microsoft Store package, see [docs/STORE.md](docs/STORE.md).
 
 | Path | What |
 | --- | --- |
-| `App.xaml`, `MainWindow.xaml` | App start and the hidden window that owns the tray icon |
-| `Views/FlyoutPanel.xaml` | The window with both pages, the shortcuts and the confirmation dialog |
-| `ViewModels/` | Commands and state for each page (CommunityToolkit.Mvvm) |
-| `Services/` | Tray detection (UI Automation), ending and starting processes, startup entries, the safety gate |
-| `Helpers/ExclusionList.cs` | Which processes and startup entries are protected or hidden |
-| `Strings/en-US`, `Strings/ar` | Every user-facing string |
-| `tests/TraysFuneral.Tests` | Tests for the safety rules, startup values and string parity |
+| `src/TraysFuneral.Core/` | Everything that is not Windows UI, so it builds and is tested on any OS |
+| `src/TraysFuneral.Core/Abstractions/` | Interfaces for the parts of Windows the app uses: tray icons, processes, the registry, dialogs, text |
+| `src/TraysFuneral.Core/Services/` | Finding, ending and starting tray apps; reading and switching startup entries. All work runs off the UI thread |
+| `src/TraysFuneral.Core/ViewModels/` | The tray page, the startup page and the window that holds them (CommunityToolkit.Mvvm) |
+| `src/TraysFuneral.Core/Safety/` | `ProcessGuard` and `ExclusionList`: what the app may never touch |
+| `src/TraysFuneral/` | The WinUI 3 app: views, the tray icon, `AppServices.cs` (wires everything together) |
+| `src/TraysFuneral/Platform/` | The Windows side of each interface: UI Automation, processes, the registry, dialogs, resources |
+| `src/TraysFuneral/Strings/en-US`, `ar` | Every user-facing string |
+| `src/TraysFuneral/Assets/` | Icons and tiles, generated from `assets/brand/` by `scripts/make-icons.py` |
+| `tests/TraysFuneral.Core.Tests/` | Unit tests, with fakes for every interface |
 | `docs/` | Store steps and dependencies |
+
+To remake the icons after changing the brand art: `pip install pillow`, then `python scripts/make-icons.py`.
 
 ## Troubleshooting
 
@@ -91,6 +98,10 @@ For the Microsoft Store package, see [docs/STORE.md](docs/STORE.md).
 - **"Could not end" an app.** Apps running as administrator cannot be ended from a normal app, and Windows components are refused on purpose.
 - **A startup entry cannot be changed.** All-users entries need administrator rights; change them in Task Manager instead.
 
+## Contributing
+
+Issues and pull requests are welcome; see [CONTRIBUTING.md](CONTRIBUTING.md). Report security problems privately as described in [SECURITY.md](SECURITY.md).
+
 ## License
 
-Copyright (c) 2026 iiGreenFOXYT. All rights reserved. This is proprietary software; see [LICENSE](LICENSE). Third-party packages keep their own licenses, listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).
+Tray's Funeral is open source under the [MIT License](LICENSE), copyright (c) 2026 Karim Yossry. Third-party packages keep their own licenses, listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

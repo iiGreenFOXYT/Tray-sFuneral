@@ -6,6 +6,7 @@
     <TargetPlatformMinVersion>10.0.19041.0</TargetPlatformMinVersion>
     <RootNamespace>TraysFuneral</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\TraysFuneral.ico</ApplicationIcon>
     <Platforms>x86;x64;arm64</Platforms>
     <RuntimeIdentifiers>win-x86;win-x64;win-arm64</RuntimeIdentifiers>
     <DefaultLanguage>en-US</DefaultLanguage>
@@ -26,6 +27,10 @@
     <ProjectReference Include="..\TraysFuneral.Core\TraysFuneral.Core.csproj" />
   </ItemGroup>
 
+  <!--
+    Icons and tiles, made from assets/brand/ by scripts/make-icons.py. The manifest names each file
+    without its qualifier (scale-200, targetsize-32 and so on); Windows picks the right size.
+  -->
   <ItemGroup>
     <Content Include="Assets\**" />
   </ItemGroup>

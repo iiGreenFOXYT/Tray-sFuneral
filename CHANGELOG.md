@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Open source and code quality
+- Open source under the MIT License. Added CONTRIBUTING.md, SECURITY.md (private vulnerability reporting) and issue templates.
+- Split into `src/TraysFuneral.Core` (models, view models, services, safety rules, no Windows dependency) and `src/TraysFuneral` (WinUI 3 views and the Windows implementations), with services behind interfaces and one composition root (`AppServices`).
+- Tray scans, process control and startup reads and writes run off the UI thread.
+- Nullable reference types and warnings as errors everywhere, `.editorconfig`, XML docs on public types.
+- Unit tests for the services and view models with fakes for every interface, run in CI.
+- Windows App SDK 1.8; UI Automation through `Interop.UIAutomationClient` instead of the WPF framework reference.
+
+### Branding
+- Logo and banner in `assets/brand/`. Every icon and tile (scales 100 to 400, targetsize icons, the tray and exe `.ico`) is generated from them by `scripts/make-icons.py`. The banner heads the README.
+
 ### Store readiness
 - English and Arabic for every user-facing string (`Strings/en-US`, `Strings/ar`), with right-to-left layout in Arabic.
 - Keyboard shortcuts: Ctrl+A, Delete and Esc.
@@ -16,7 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fixed build errors: missing implicit usings, missing commands bound in XAML, the tray icon click binding, and window sizing APIs that do not exist in WinUI 3.
 - Manifest: placeholder Store identity, no `internetClient`, unvirtualized registry writes for the startup keys. Removed the missing publish profile reference.
 - CI builds Release for x64 and arm64, runs the tests and uploads each build.
-- Proprietary license, third-party notices, `docs/STORE.md`, `docs/DEPENDENCIES.md`, `AGENTS.md`, `.gitignore`.
+- Third-party notices, `docs/STORE.md`, `docs/DEPENDENCIES.md`, `AGENTS.md`, `.gitignore`.
 - Removed: the obsolete `KillProcess`, `StartProcess`, `RestartProcess` and `SetEnabled` methods, and the unused `EnableAll` and `DisableAll` commands.
 
 ### Added

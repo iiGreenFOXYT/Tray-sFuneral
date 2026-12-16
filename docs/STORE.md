@@ -6,11 +6,11 @@ The app is not ready to submit until the placeholders below are replaced and the
 
 1. Sign in to [Partner Center](https://partner.microsoft.com/dashboard) with a Windows developer account (individual or company).
 2. Go to **Apps and games**, choose **New product**, then **MSIX or PWA app**.
-3. Reserve **Tray's Funeral**. If you want a separate Arabic Store name, reserve it as well; the in-app name stays "Tray's Funeral" in both languages (`AppDisplayName` in `Strings/*/Resources.resw`).
+3. Reserve **Tray's Funeral**. If you want a separate Arabic Store name, reserve it as well; the in-app name stays "Tray's Funeral" in both languages (`AppDisplayName` in `src/TraysFuneral/Strings/*/Resources.resw`).
 
 ## 2. Set the package identity and publisher
 
-`Package.appxmanifest` holds clearly marked placeholders:
+`src/TraysFuneral/Package.appxmanifest` holds clearly marked placeholders:
 
 ```xml
 <Identity Name="TraysFuneral.Placeholder" Publisher="CN=PLACEHOLDER-REPLACE-WITH-PARTNER-CENTER-PUBLISHER" Version="1.0.0.0" />
@@ -36,12 +36,12 @@ Visual Studio 2022 or later, with the **Windows application development** worklo
 1. Set the configuration to **Release**.
 2. Right-click the project, **Package and Publish**, **Create App Packages**.
 3. Choose **Microsoft Store** under the reserved name, select **x64** and **ARM64**, and create the packages.
-4. Upload the `.msixupload` file from `AppPackages\` in the submission.
+4. Upload the `.msixupload` file from `src\TraysFuneral\AppPackages\` in the submission.
 
 From a Developer PowerShell, one platform at a time:
 
 ```powershell
-msbuild TraysFuneral.csproj /restore /p:Configuration=Release /p:Platform=x64 `
+msbuild src/TraysFuneral/TraysFuneral.csproj /restore /p:Configuration=Release /p:Platform=x64 `
   /p:GenerateAppxPackageOnBuild=true /p:UapAppxPackageBuildMode=StoreUpload `
   /p:AppxBundle=Never /p:AppxPackageSigningEnabled=false
 ```
@@ -63,7 +63,8 @@ Partner Center asks why. Suggested text: "Tray's Funeral is a startup manager. I
 
 ## 6. Before you submit
 
-- Replace the placeholder art in `Assets/` (the current PNGs are flat placeholders at the right sizes). Add scale variants (100, 125, 150, 200, 400) and an `.ico` with 16, 20, 24, 32, 48 and 256 pixel images for the tray.
+- Check the icons and tiles on a real Start menu, taskbar and tray. They are generated from `assets/brand/` by `scripts/make-icons.py` at scales 100 to 400, with targetsize icons and a multi-size `.ico`. Use the logo and banner (or the Store logo at 300 by 300 and up) for the Store listing art.
+- The brand art includes the Windows logo. Microsoft's trademark guidelines do not allow the Windows logo in another product's logo or icons, and certification may reject it; consider a version without it before you submit.
 - Run the Windows App Certification Kit on the package.
 - Write the Store listing in English and Arabic: description, at least one screenshot per language, and search terms. Say plainly that the app ends other apps and changes startup settings.
 - Add a privacy policy URL. The app sends nothing over the network, but the Windows App SDK may send diagnostic data to Microsoft (see THIRD-PARTY-NOTICES.md).
