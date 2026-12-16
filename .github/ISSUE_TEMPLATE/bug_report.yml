@@ -1,0 +1,58 @@
+name: Bug report
+description: Something in Tray's Funeral does not work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for the report. For a security problem, use private vulnerability reporting instead (see SECURITY.md).
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open Tray's Funeral from the tray icon
+        2. ...
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Tray's Funeral version
+      placeholder: 1.0.0
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version and build
+      description: Run `winver` to see it.
+      placeholder: Windows 11 24H2, build 26100
+    validations:
+      required: true
+  - type: dropdown
+    id: language
+    attributes:
+      label: App language
+      options:
+        - English
+        - Arabic
+  - type: dropdown
+    id: install
+    attributes:
+      label: How you installed it
+      options:
+        - Microsoft Store
+        - Build artifact from GitHub Actions
+        - Built it myself
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots or anything else

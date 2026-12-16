@@ -1,6 +1,6 @@
 # Third-party notices
 
-Tray's Funeral is proprietary (see LICENSE). It ships with the third-party packages below, which keep their own licenses. Versions match `TraysFuneral.csproj`; transitive packages are the ones NuGet restores with them.
+Tray's Funeral is licensed under the MIT License (see LICENSE). It ships with the third-party packages below, which keep their own licenses. Versions match `src/TraysFuneral/TraysFuneral.csproj`; transitive packages are the ones NuGet restores with them.
 
 ## Packages that ship with the app
 
@@ -8,17 +8,18 @@ Tray's Funeral is proprietary (see LICENSE). It ships with the third-party packa
 | --- | --- | --- | --- |
 | H.NotifyIcon.WinUI, H.NotifyIcon, H.GeneratedIcons.System.Drawing | 2.4.1 | MIT | Copyright (c) 2020 havendv |
 | CommunityToolkit.Mvvm | 8.4.2 | MIT | Copyright (c) .NET Foundation and Contributors |
+| Interop.UIAutomationClient | 10.19041.0 | MIT | Copyright (c) 2019 Roman |
 | System.Drawing.Common, Microsoft.Win32.SystemEvents (transitive) | 10.0.0 | MIT | Copyright (c) .NET Foundation and Contributors |
-| Microsoft.WindowsAppSDK | 1.6.250108002 | Microsoft Software License Terms, Microsoft Windows App SDK | Copyright (c) Microsoft Corporation |
-| Microsoft.Web.WebView2 (transitive, through the Windows App SDK) | 1.0.2651.64 | Microsoft BSD-style license | Copyright (C) Microsoft Corporation |
+| Microsoft.WindowsAppSDK and its component packages | 1.8.260921001 | Microsoft Software License Terms, Microsoft Windows App SDK | Copyright (c) Microsoft Corporation |
+| Microsoft.Web.WebView2 (transitive, through the Windows App SDK) | 1.0.3179.45 | Microsoft BSD-style license | Copyright (C) Microsoft Corporation |
 
-Build-time only, not shipped: Microsoft.Windows.SDK.BuildTools 10.0.26100.1742 (Microsoft Windows SDK license terms). Test-only, not shipped: xunit and xunit.runner.visualstudio (Apache-2.0), Microsoft.NET.Test.Sdk (MIT).
+Build-time only, not shipped: Microsoft.Windows.SDK.BuildTools (Microsoft Windows SDK license terms), pulled in by the Windows App SDK. Test-only, not shipped: xunit and xunit.runner.visualstudio (Apache-2.0), Microsoft.NET.Test.Sdk (MIT).
 
 The Windows App SDK license lets apps redistribute its runtime on condition that end users accept terms that protect Microsoft at least as much as that license. The Microsoft Store's standard application license terms are intended to cover this; confirm before you publish with custom terms. Full text: the `license.txt` file inside the Microsoft.WindowsAppSDK NuGet package.
 
 ## MIT License
 
-Applies to H.NotifyIcon, CommunityToolkit.Mvvm, System.Drawing.Common and Microsoft.Win32.SystemEvents, with the copyright lines above.
+Applies to H.NotifyIcon, CommunityToolkit.Mvvm, Interop.UIAutomationClient, System.Drawing.Common and Microsoft.Win32.SystemEvents, with the copyright lines above.
 
 ```
 Permission is hereby granted, free of charge, to any person obtaining a copy
