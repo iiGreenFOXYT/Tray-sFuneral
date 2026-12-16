@@ -95,6 +95,55 @@ jobs:
         Get-Content $report -ErrorAction SilentlyContinue
         $app, $testIcon | ForEach-Object { if (-not $_.HasExited) { $_.Kill() } }
 
+    # Clicks our own notify icon the way a person would (through the hidden icons flyout when Windows hid it) and checks
+    # that the panel opens in front. Saves the screen and the taskbar so the icon can be looked at. Kept off the gate
+    # until it has proved steady on the hosted runner: a failure shows as a failed step without failing the job.
+    - name: Tray click check
+      shell: powershell
+      continue-on-error: true
+      run: |
+        Add-Type -AssemblyName UIAutomationClient, UIAutomationTypes, System.Windows.Forms, System.Drawing
+        Add-Type -Namespace W -Name U -MemberDefinition '[DllImport("user32.dll")] public static extern IntPtr GetForegroundWindow(); [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr h, out uint p);'
+        $A = [System.Windows.Automation.AutomationElement]
+        $exe = (Get-ChildItem src/TraysFuneral/bin/x64/Release -Recurse -Filter TraysFuneral.exe | Select-Object -First 1).FullName
+        $app = Start-Process $exe -PassThru
+        Start-Sleep -Seconds 10
+        function Find-Ours {
+          $all = $A::RootElement.FindAll('Descendants', [System.Windows.Automation.Condition]::TrueCondition)
+          foreach ($e in $all) { try { if ($e.Current.Name -like "Tray's Funeral*" -and $e.Current.ClassName -notlike 'WinUI*') { return $e } } catch {} }
+          return $null
+        }
+        function Save-Screen($name) {
+          $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+          $bmp = New-Object System.Drawing.Bitmap $b.Width, $b.Height
+          $g = [System.Drawing.Graphics]::FromImage($bmp); $g.CopyFromScreen($b.Location, [System.Drawing.Point]::Empty, $b.Size)
+          $bmp.Save("screenshots/$name.png"); $crop = $bmp.Clone((New-Object System.Drawing.Rectangle 0, ($b.Height - 72), $b.Width, 72), $bmp.PixelFormat)
+          $crop.Save("screenshots/$name-taskbar.png"); $g.Dispose(); $bmp.Dispose(); $crop.Dispose()
+        }
+        Save-Screen 'tray-before-click'
+        $icon = Find-Ours
+        if (-not $icon) {
+          $chevron = $A::RootElement.FindFirst('Descendants', (New-Object System.Windows.Automation.PropertyCondition $A::ClassNameProperty, 'SystemTray.NormalButton'))
+          if ($chevron) { $chevron.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke(); Start-Sleep -Seconds 1 }
+          $icon = Find-Ours
+        }
+        $failed = @()
+        if (-not $icon) { $failed += 'our notify icon is not in the taskbar or the hidden icons flyout' }
+        else {
+          Write-Host "Icon: $($icon.Current.Name) [$($icon.Current.ClassName)]"
+          $icon.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke()
+          Start-Sleep -Seconds 3
+          $byApp = New-Object System.Windows.Automation.PropertyCondition $A::ProcessIdProperty, $app.Id
+          $panel = $A::RootElement.FindFirst('Children', $byApp)
+          if (-not $panel) { $failed += 'the panel did not open' }
+          $fgPid = 0; [void][W.U]::GetWindowThreadProcessId([W.U]::GetForegroundWindow(), [ref]$fgPid)
+          if ($fgPid -ne $app.Id) { $failed += "the panel is not in front (foreground pid $fgPid, app pid $($app.Id))" }
+          Save-Screen 'tray-after-click'
+        }
+        if (-not $app.HasExited) { $app.Kill() }
+        if ($failed) { $failed | ForEach-Object { Write-Host "::error::$_" }; exit 1 }
+        Write-Host 'The icon opened the panel in front.'
+
     - name: Upload screenshots
       if: always()
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

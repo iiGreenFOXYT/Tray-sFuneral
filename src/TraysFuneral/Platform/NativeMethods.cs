@@ -16,7 +16,7 @@ internal static class NativeMethods
     private const int MaxPath = 32767;
     private const nint HwndMessage = -3;
     private const nint HwndBroadcast = 0xFFFF;
-    private const uint WmSettingChange = 0x001A;
+    internal const uint WmSettingChange = 0x001A;
     private const uint SmtoAbortIfHung = 0x0002;
     private const uint InputMouse = 0;
     private const uint InputKeyboard = 1;
@@ -81,6 +81,23 @@ internal static class NativeMethods
 
     [DllImport("shell32.dll")]
     private static extern int SHGetKnownFolderPath(ref Guid rfid, uint dwFlags, nint hToken, out nint ppszPath);
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static extern bool SetForegroundWindow(nint hWnd);
+
+    [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")]
+    internal static extern nint GetWindowLongPtr(nint hWnd, int nIndex);
+
+    [DllImport("user32.dll", EntryPoint = "SetWindowLongPtrW")]
+    internal static extern nint SetWindowLongPtr(nint hWnd, int nIndex, nint dwNewLong);
+
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    internal static extern bool SetWindowPos(nint hWnd, nint hWndInsertAfter, int x, int y, int cx, int cy, uint uFlags);
+
+    [DllImport("dwmapi.dll")]
+    internal static extern int DwmSetWindowAttribute(nint hwnd, uint dwAttribute, ref int pvAttribute, int cbAttribute);
 
     [DllImport("kernel32.dll")]
     internal static extern uint SetThreadExecutionState(uint esFlags);

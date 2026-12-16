@@ -7,16 +7,18 @@
     <Grid>
         <tb:TaskbarIcon
             x:Name="TrayIcon"
-            IconSource="/Assets/TraysFuneral.ico"
-            LeftClickCommand="{x:Bind ToggleFlyoutCommand}"
             NoLeftClickDelay="True"
             MenuActivation="RightClick">
-            <!-- H.NotifyIcon shows this as a native menu and runs each item's Command; Click events never fire. -->
+            <!--
+              H.NotifyIcon shows this as a native menu and runs each item's Command; Click events never fire.
+              The commands and the icon are set in MainWindow.xaml.cs: x:Bind starts only when a window is first
+              activated, and this window never is, so bound commands stayed null and clicks did nothing.
+            -->
             <tb:TaskbarIcon.ContextFlyout>
                 <MenuFlyout>
-                    <MenuFlyoutItem x:Uid="TrayMenuShow" Command="{x:Bind ShowFlyoutCommand}" />
+                    <MenuFlyoutItem x:Name="ShowMenuItem" x:Uid="TrayMenuShow" />
                     <MenuFlyoutSeparator />
-                    <MenuFlyoutItem x:Uid="TrayMenuExit" Command="{x:Bind ExitCommand}" />
+                    <MenuFlyoutItem x:Name="ExitMenuItem" x:Uid="TrayMenuExit" />
                 </MenuFlyout>
             </tb:TaskbarIcon.ContextFlyout>
         </tb:TaskbarIcon>
