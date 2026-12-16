@@ -27,6 +27,7 @@ public sealed class WindowsSystemLauncher : ISystemLauncher
         SystemTool.ClipboardHistory => PressWindowsV(),
         SystemTool.TaskManager => Open("taskmgr.exe"),
         SystemTool.TaskbarSettings => Open("ms-settings:taskbar"),
+        SystemTool.LogFolder => Open(AppLog.EnsureFolder()),
         _ => false,
     };
 

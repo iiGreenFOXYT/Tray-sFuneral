@@ -11,7 +11,8 @@ namespace TraysFuneral.Screenshots;
 
 /// <summary>
 /// Opens the flyout with sample data, saves each screen as a PNG file and exits: the hub, a search, the hub with both
-/// switches on, the memory page, the startup page and the settings page. It never reads or changes the real tray,
+/// switches on, the memory page, the startup page, the settings page, and the settings page scrolled to Updates (an
+/// installed 0.1.0 with 0.1.1 downloaded and waiting for a restart). It never reads or changes the real tray,
 /// processes, startup list, settings or registry.
 /// </summary>
 internal static class ScreenshotRunner
@@ -70,6 +71,10 @@ internal static class ScreenshotRunner
                 await Task.Delay(SettleTime);
                 await SaveAsync(panel, request, page.ToString().ToLowerInvariant());
             }
+
+            panel.ShowUpdatesSection();
+            await Task.Delay(SettleTime);
+            await SaveAsync(panel, request, "updates");
         }
         catch (Exception ex)
         {

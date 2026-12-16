@@ -7,8 +7,8 @@ using TraysFuneral.Core.Services;
 namespace TraysFuneral.Core.ViewModels;
 
 /// <summary>
-/// The settings page: the shortcut that opens the hub (checked for conflicts before it is saved), "Show all icons" and
-/// starting with Windows.
+/// The settings page: the shortcut that opens the hub (checked for conflicts before it is saved), "Show all icons",
+/// starting with Windows, updates, and the log folder.
 /// </summary>
 public sealed partial class SettingsViewModel : ObservableObject
 {
@@ -20,8 +20,15 @@ public sealed partial class SettingsViewModel : ObservableObject
     private bool _loading;
 
     /// <summary>Creates the view model.</summary>
-    public SettingsViewModel(HotkeyService hotkeys, ShowAllIconsService showAll, ISelfStartup selfStartup, ISystemLauncher launcher, ILocalizer text)
+    public SettingsViewModel(
+        HotkeyService hotkeys,
+        ShowAllIconsService showAll,
+        ISelfStartup selfStartup,
+        ISystemLauncher launcher,
+        ILocalizer text,
+        UpdatesViewModel? updates = null)
     {
+        Updates = updates;
         _hotkeys = hotkeys;
         _showAll = showAll;
         _selfStartup = selfStartup;
@@ -31,6 +38,9 @@ public sealed partial class SettingsViewModel : ObservableObject
         StartupNote = "";
         ShowAllNote = "";
     }
+
+    /// <summary>Gets the Updates section, if the app has one.</summary>
+    public UpdatesViewModel? Updates { get; }
 
     /// <summary>Gets the keys the key box offers.</summary>
     public IReadOnlyList<string> Keys => Hotkey.Keys;
@@ -146,6 +156,10 @@ public sealed partial class SettingsViewModel : ObservableObject
     /// <summary>Opens Settings, Taskbar, where Windows lists every icon of the notification area.</summary>
     [RelayCommand]
     private Task OpenTaskbarSettingsAsync() => Task.Run(() => _launcher.Launch(SystemTool.TaskbarSettings));
+
+    /// <summary>Opens the folder with the app's log and crash reports, for a bug report.</summary>
+    [RelayCommand]
+    private Task OpenLogFolderAsync() => Task.Run(() => _launcher.Launch(SystemTool.LogFolder));
 
     private async Task SetShowAllAsync(bool value)
     {

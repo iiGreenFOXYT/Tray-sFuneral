@@ -1,6 +1,6 @@
 name: Screenshots
 
-# Draws each screen of the flyout with sample data (hub, search, quick tools on, memory, startup, settings) in English
+# Draws each screen of the flyout with sample data (hub, search, quick tools on, memory, startup, settings, updates) in English
 # and Arabic, light and dark, and uploads the PNG files. Nothing on the runner's tray or startup list is changed by the
 # screenshots. A second step runs the real app with a test tray icon and writes --tray-report, which shows what the
 # app finds in this Windows shell. See docs/SCREENSHOTS.md.
@@ -61,7 +61,7 @@ jobs:
         Get-ChildItem $out | Format-Table Name, Length
         $errors = Get-ChildItem $out -Filter error-*.txt
         $errors | ForEach-Object { Write-Host "== $($_.Name)"; Get-Content $_.FullName }
-        if ($errors -or (Get-ChildItem $out -Filter *.png).Count -ne 24) {
+        if ($errors -or (Get-ChildItem $out -Filter *.png).Count -ne 28) {
           # A crash before the app's own handler runs only shows up in the event log.
           Get-WinEvent -FilterHashtable @{ LogName = 'Application'; StartTime = (Get-Date).AddMinutes(-10) } -ErrorAction SilentlyContinue |
             Where-Object { $_.LevelDisplayName -in 'Error', 'Critical' } | Select-Object -First 6 | Format-List TimeCreated, ProviderName, Message

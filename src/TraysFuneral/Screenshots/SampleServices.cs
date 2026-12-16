@@ -198,3 +198,37 @@ internal sealed class SampleStartupService(ILocalizer text) : IStartupService
         };
     }
 }
+
+/// <summary>An installed copy at 0.1.0 with 0.1.1 downloaded, so the Updates section shows its notes and Restart to update.</summary>
+internal sealed class SampleUpdater : IUpdater
+{
+    private const string Notes = """
+        ### Fixed
+        - A second start opens the hub of the copy that runs, instead of adding a second tray icon.
+
+        ### Changed
+        - Settings shows a new version's release notes before you restart.
+        """;
+
+    public UpdaterKind Kind => UpdaterKind.Installed;
+
+    public string CurrentVersion => "0.1.0";
+
+    public UpdateRelease? Pending { get; } = new("0.1.1", Notes);
+
+    public Task<UpdateRelease?> CheckAsync(bool includePrereleases, CancellationToken cancellationToken)
+        => Task.FromResult(Pending);
+
+    public Task DownloadAsync(UpdateRelease release, Action<int> progress, CancellationToken cancellationToken)
+        => Task.CompletedTask;
+
+    public void InstallOnExit(UpdateRelease release)
+    {
+    }
+}
+
+/// <summary>An unmetered connection.</summary>
+internal sealed class SampleNetworkStatus : INetworkStatus
+{
+    public NetworkState Current => NetworkState.Unrestricted;
+}

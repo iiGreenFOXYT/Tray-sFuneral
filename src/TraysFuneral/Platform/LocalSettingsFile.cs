@@ -3,13 +3,11 @@ using TraysFuneral.Core.Abstractions;
 namespace TraysFuneral.Platform;
 
 /// <summary>
-/// <see cref="ISettingsFile"/> at %LOCALAPPDATA%\TraysFuneral\settings.json. In the Store build Windows keeps that
-/// folder inside the package's own data, so uninstalling removes it.
+/// <see cref="ISettingsFile"/> at %LOCALAPPDATA%\TraysFuneralData\settings.json (see <see cref="AppData"/>).
 /// </summary>
 public sealed class LocalSettingsFile : ISettingsFile
 {
-    private readonly string _path = Path.Combine(
-        Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "TraysFuneral", "settings.json");
+    private readonly string _path = AppData.SettingsFile;
 
     /// <inheritdoc />
     public string? Read() => File.Exists(_path) ? File.ReadAllText(_path) : null;

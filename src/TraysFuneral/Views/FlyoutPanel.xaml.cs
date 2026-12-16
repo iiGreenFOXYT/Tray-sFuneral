@@ -1,4 +1,5 @@
 using System.ComponentModel;
+using System.Numerics;
 using System.Runtime.InteropServices;
 using System.Windows.Input;
 using Microsoft.UI;
@@ -7,12 +8,14 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
+using Microsoft.UI.Xaml.Hosting;
 using Microsoft.UI.Xaml.Input;
 using TraysFuneral.Core.Models;
 using TraysFuneral.Core.ViewModels;
 using TraysFuneral.Platform;
 using Windows.Graphics;
 using Windows.System;
+using Windows.UI.ViewManagement;
 using WinRT.Interop;
 
 namespace TraysFuneral.Views;
@@ -26,6 +29,9 @@ public sealed partial class FlyoutPanel : Window
     private const int PanelWidth = 400;
     private const int PanelHeight = 640;
     private const int EdgeMargin = 12;
+
+    /// <summary>How long a page takes to appear: the length Windows uses for a fade in its own flyouts.</summary>
+    private static readonly TimeSpan PageMotion = TimeSpan.FromMilliseconds(167);
 
     private bool _focusedOnce;
 
@@ -47,8 +53,19 @@ public sealed partial class FlyoutPanel : Window
             memory.PropertyChanged += (_, e) => AnnounceStatus(e, MemoryStatusText);
         if (viewModel.Settings is { } settings)
             settings.PropertyChanged += (_, e) => AnnounceStatus(e, HotkeyStatusText, nameof(SettingsViewModel.HotkeyStatus));
-        RootGrid.Loaded += async (_, _) => await viewModel.InitializeAsync();
+        if (viewModel.Settings?.Updates is { } updates)
+            updates.PropertyChanged += (_, e) => AnnounceStatus(e, UpdateStatusText, nameof(UpdatesViewModel.StatusText));
+        viewModel.PropertyChanged += OnShellPropertyChanged;
+        RootGrid.Loaded += async (_, _) =>
+        {
+            if (!StaysOpen)
+                AddPageMotion();
+            await viewModel.InitializeAsync();
+        };
         Activated += OnActivated;
+
+        // The update service lives as long as the app; this flyout's view of it goes with the window.
+        Closed += (_, _) => viewModel.Settings?.Updates?.Dispose();
 
         ConfigureWindow();
     }
@@ -106,6 +123,65 @@ public sealed partial class FlyoutPanel : Window
             _focusedOnce = true;
             TrayFilterBox.Focus(FocusState.Programmatic);
         }
+    }
+
+    /// <summary>Brings the Updates section into view. Only screenshots use it.</summary>
+    internal void ShowUpdatesSection()
+        => UpdatesHeader.StartBringIntoView(new BringIntoViewOptions { AnimationDesired = false, VerticalAlignmentRatio = 0 });
+
+    /// <summary>
+    /// A page that appears fades in and rises a few pixels, as Windows flyouts do, so the eye follows the change. Only
+    /// when "Animation effects" is on in Settings, Accessibility, Visual effects; otherwise pages switch at once.
+    /// </summary>
+    private void AddPageMotion()
+    {
+        if (!new UISettings().AnimationsEnabled)
+            return;
+
+        var compositor = ElementCompositionPreview.GetElementVisual(RootGrid).Compositor;
+        var easing = compositor.CreateCubicBezierEasingFunction(new Vector2(0.1f, 0.9f), new Vector2(0.2f, 1f));
+        foreach (UIElement page in new FrameworkElement[] { HubPage, StartupPage, MemoryPage, SettingsPage })
+        {
+            var fade = compositor.CreateScalarKeyFrameAnimation();
+            fade.Target = "Opacity";
+            fade.InsertKeyFrame(0f, 0f);
+            fade.InsertKeyFrame(1f, 1f, easing);
+            fade.Duration = PageMotion;
+
+            var rise = compositor.CreateVector3KeyFrameAnimation();
+            rise.Target = "Translation";
+            rise.InsertKeyFrame(0f, new Vector3(0f, 8f, 0f));
+            rise.InsertKeyFrame(1f, Vector3.Zero, easing);
+            rise.Duration = PageMotion;
+
+            var show = compositor.CreateAnimationGroup();
+            show.Add(fade);
+            show.Add(rise);
+            ElementCompositionPreview.SetIsTranslationEnabled(page, true);
+            ElementCompositionPreview.SetImplicitShowAnimation(page, show);
+        }
+    }
+
+    /// <summary>
+    /// After a page change the keyboard focus goes to the new page (its search box or first control), so it is never
+    /// left on a button that just disappeared and Tab starts where the user is looking.
+    /// </summary>
+    private void OnShellPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != nameof(ShellViewModel.CurrentPage))
+            return;
+
+        DispatcherQueue.TryEnqueue(() =>
+        {
+            var target = ViewModel.CurrentPage switch
+            {
+                ShellPage.Tray => TrayFilterBox,
+                ShellPage.Startup => StartupFilterBox,
+                ShellPage.Memory => MemoryListView,
+                _ => FocusManager.FindFirstFocusableElement(SettingsPage) as Control,
+            };
+            target?.Focus(FocusState.Programmatic);
+        });
     }
 
     /// <summary>Whether the user is typing in a box, where Ctrl+A and Delete edit the text.</summary>

@@ -542,4 +542,91 @@
   <data name="StartupToggle.OffContent" xml:space="preserve">
     <value>إيقاف</value>
   </data>
+  <data name="LoadingBar.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>جارٍ التحميل</value>
+  </data>
+  <data name="SettingsUpdatesHeader.Text" xml:space="preserve">
+    <value>التحديثات</value>
+  </data>
+  <data name="UpdateVersion" xml:space="preserve">
+    <value>الإصدار {0}</value>
+  </data>
+  <data name="UpdateNoteStore" xml:space="preserve">
+    <value>يتولى Microsoft Store تحديث هذه النسخة.</value>
+  </data>
+  <data name="UpdateNoteNotInstalled" xml:space="preserve">
+    <value>هذه النسخة لا تحدّث نفسها. أما النسخة المثبّتة ببرنامج Setup أو المشغّلة من الملف المضغوط المحمول، من صفحة الإصدارات على GitHub، فتحدّث نفسها.</value>
+  </data>
+  <data name="CheckUpdatesButton.Content" xml:space="preserve">
+    <value>التحقق من وجود تحديثات</value>
+  </data>
+  <data name="RestartToUpdateButton.Content" xml:space="preserve">
+    <value>إعادة التشغيل للتحديث</value>
+  </data>
+  <data name="UpdateProgressBar.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>تقدّم التحديث</value>
+  </data>
+  <data name="UpdateChecking" xml:space="preserve">
+    <value>جارٍ التحقق من وجود تحديثات</value>
+  </data>
+  <data name="UpdateUpToDate" xml:space="preserve">
+    <value>لديك أحدث إصدار. آخر تحقق: {0}.</value>
+  </data>
+  <data name="UpdateLastChecked" xml:space="preserve">
+    <value>آخر تحقق: {0}.</value>
+  </data>
+  <data name="UpdateDownloading" xml:space="preserve">
+    <value>جارٍ تنزيل الإصدار {0}: {1}٪</value>
+  </data>
+  <data name="UpdateReady" xml:space="preserve">
+    <value>الإصدار {0} جاهز. أعد التشغيل للتحديث الآن، أو سيُثبَّت في المرة القادمة التي يبدأ فيها التطبيق.</value>
+  </data>
+  <data name="UpdateDownloadFailed" xml:space="preserve">
+    <value>تعذّر تنزيل الإصدار {0}. حاول مرة أخرى لاحقًا.</value>
+  </data>
+  <data name="UpdateCheckFailed" xml:space="preserve">
+    <value>تعذّر التحقق من وجود تحديثات. حاول مرة أخرى لاحقًا.</value>
+  </data>
+  <data name="UpdateOffline" xml:space="preserve">
+    <value>لا يوجد اتصال بالإنترنت.</value>
+  </data>
+  <data name="UpdateNotesHeader" xml:space="preserve">
+    <value>الجديد في الإصدار {0}</value>
+  </data>
+  <data name="AutoUpdateToggle.Header" xml:space="preserve">
+    <value>التحقق من وجود تحديثات تلقائيًا</value>
+  </data>
+  <data name="AutoUpdateToggle.OnContent" xml:space="preserve">
+    <value>تشغيل</value>
+  </data>
+  <data name="AutoUpdateToggle.OffContent" xml:space="preserve">
+    <value>إيقاف</value>
+  </data>
+  <data name="AutoUpdateNote.Text" xml:space="preserve">
+    <value>بعد بدء التشغيل بقليل ثم مرة كل يوم، ولا يحدث ذلك أبدًا على اتصال محدود. يُنزَّل الإصدار الجديد في الخلفية.</value>
+  </data>
+  <data name="UpdateChannelBox.Header" xml:space="preserve">
+    <value>قناة الإصدارات</value>
+  </data>
+  <data name="ChannelStable.Content" xml:space="preserve">
+    <value>مستقر</value>
+  </data>
+  <data name="ChannelPreRelease.Content" xml:space="preserve">
+    <value>إصدار تجريبي</value>
+  </data>
+  <data name="UpdateChannelNote.Text" xml:space="preserve">
+    <value>تصل التغييرات إلى الإصدارات التجريبية أولًا، وقد تكون فيها أخطاء أكثر.</value>
+  </data>
+  <data name="UpdateSourceNote.Text" xml:space="preserve">
+    <value>تأتي التحديثات من صفحة إصدارات التطبيق على GitHub عبر HTTPS، ويُطابَق كل تنزيل مع البصمة المنشورة في قائمة الإصدارات. الإصدارات غير موقّعة رقميًا حتى الآن.</value>
+  </data>
+  <data name="SettingsLogHeader.Text" xml:space="preserve">
+    <value>تقارير الأعطال</value>
+  </data>
+  <data name="LogFolderHelp.Text" xml:space="preserve">
+    <value>إذا تعطّل التطبيق كتب تقريرًا في مجلد السجلات على هذا الكمبيوتر، ولا يُرسَل منه شيء. للإبلاغ عن خطأ أرفق أحدث تقرير.</value>
+  </data>
+  <data name="LogFolderLink.Content" xml:space="preserve">
+    <value>فتح مجلد السجلات</value>
+  </data>
 </root>

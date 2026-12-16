@@ -25,7 +25,9 @@ public sealed class AppServices
         INotifyIconStore iconSettings,
         IKeepAwake keepAwake,
         ISystemLauncher launcher,
-        ISelfStartup selfStartup)
+        ISelfStartup selfStartup,
+        IUpdater updater,
+        INetworkStatus network)
     {
         Text = text;
         TrayApps = trayApps;
@@ -37,6 +39,7 @@ public sealed class AppServices
         KeepAwake = new KeepAwakeService(keepAwake);
         Launcher = launcher;
         SelfStartup = selfStartup;
+        Updates = new UpdateService(updater, network, settings);
     }
 
     /// <summary>Gets the localizer the views share.</summary>
@@ -69,6 +72,9 @@ public sealed class AppServices
     /// <summary>Gets starting with Windows.</summary>
     public ISelfStartup SelfStartup { get; }
 
+    /// <summary>Gets the updater: automatic checks, Check for updates and Restart to update.</summary>
+    public UpdateService Updates { get; }
+
     /// <summary>Gets the global shortcut, once <see cref="UseHotkeys"/> has given it a window.</summary>
     public HotkeyService? Hotkeys { get; private set; }
 
@@ -91,7 +97,19 @@ public sealed class AppServices
             iconSettings,
             new ExecutionStateKeepAwake(),
             new WindowsSystemLauncher(),
-            new WindowsSelfStartup());
+            new WindowsSelfStartup(),
+            CreateUpdater(),
+            new WindowsNetworkStatus());
+    }
+
+    /// <summary>Velopack in unpackaged builds; nothing in the Store build, which the Store updates.</summary>
+    private static IUpdater CreateUpdater()
+    {
+#if UPDATER
+        return WindowsSelfStartup.IsPackaged() ? new NoUpdater(UpdaterKind.Store) : new VelopackUpdater();
+#else
+        return new NoUpdater(UpdaterKind.Store);
+#endif
     }
 
     /// <summary>Builds services with fixed sample data, for screenshots. Nothing on the PC is read or changed.</summary>
@@ -109,7 +127,9 @@ public sealed class AppServices
             new SampleNotifyIconStore(),
             new SampleKeepAwake(),
             new SampleLauncher(),
-            new SampleSelfStartup());
+            new SampleSelfStartup(),
+            new SampleUpdater(),
+            new SampleNetworkStatus());
         services.UseHotkeys(new SampleHotkeyRegistrar());
         return services;
     }
@@ -130,7 +150,7 @@ public sealed class AppServices
             dialogs,
             Text,
             new MemoryViewModel(Memory, dialogs, Text, Shell),
-            Hotkeys is null ? null : new SettingsViewModel(Hotkeys, ShowAllIcons, SelfStartup, Launcher, Text));
+            Hotkeys is null ? null : new SettingsViewModel(Hotkeys, ShowAllIcons, SelfStartup, Launcher, Text, new UpdatesViewModel(Updates, Text)));
 
     private static SystemContext CurrentSystem()
     {

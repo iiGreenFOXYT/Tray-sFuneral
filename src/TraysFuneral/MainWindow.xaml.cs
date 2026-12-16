@@ -19,11 +19,12 @@ public sealed partial class MainWindow : Window
 
     private readonly AppServices _services;
     private readonly Win32HotkeyRegistrar _hotkeys;
+    private readonly CancellationTokenSource _stopping = new();
     private FlyoutPanel? _flyoutPanel;
     private DateTime _lastCloseTime = DateTime.MinValue;
 
-    /// <summary>Creates the window and its tray icon.</summary>
-    public MainWindow(AppServices services)
+    /// <summary>Creates the window and its tray icon. <paramref name="instance"/> brings later starts to this copy.</summary>
+    internal MainWindow(AppServices services, SingleInstance? instance)
     {
         _services = services;
         InitializeComponent();
@@ -40,6 +41,14 @@ public sealed partial class MainWindow : Window
 
         // Icons that appeared while the app was not running are promoted now, if "Show all icons" is on.
         _ = Task.Run(services.ShowAllIcons.PromoteNewIcons);
+
+        // Another start of the app opens this copy's flyout instead.
+        instance?.OnShowRequested(() => DispatcherQueue.TryEnqueue(ShowFlyout));
+
+        // Quiet update checks: the first a little after start-up, then once a day. "Restart to update" exits through
+        // Exit, so the tray icon and the shortcut go away cleanly before the update runs.
+        services.Updates.ExitRequested += (_, _) => DispatcherQueue.TryEnqueue(Exit);
+        _ = Task.Run(() => services.Updates.RunScheduleAsync(_stopping.Token));
     }
 
     /// <summary>The tray icon's tooltip names the shortcut, when one is registered.</summary>
@@ -102,6 +111,8 @@ public sealed partial class MainWindow : Window
     [RelayCommand]
     private void Exit()
     {
+        AppLog.Info("Exiting.");
+        _stopping.Cancel();
         _services.KeepAwake.Set(false);
         _hotkeys.Dispose();
         TrayIcon.Dispose();

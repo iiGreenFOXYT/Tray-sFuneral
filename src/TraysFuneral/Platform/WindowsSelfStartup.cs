@@ -75,7 +75,7 @@ public sealed class WindowsSelfStartup : ISelfStartup
     };
 
     /// <summary>The Store build runs with package identity; the zip build does not.</summary>
-    private static bool IsPackaged()
+    internal static bool IsPackaged()
     {
         try
         {

@@ -561,4 +561,91 @@
   <data name="StartupToggle.OffContent" xml:space="preserve">
     <value>Off</value>
   </data>
+  <data name="LoadingBar.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Loading</value>
+  </data>
+  <data name="SettingsUpdatesHeader.Text" xml:space="preserve">
+    <value>Updates</value>
+  </data>
+  <data name="UpdateVersion" xml:space="preserve">
+    <value>Version {0}</value>
+  </data>
+  <data name="UpdateNoteStore" xml:space="preserve">
+    <value>The Microsoft Store keeps this copy up to date.</value>
+  </data>
+  <data name="UpdateNoteNotInstalled" xml:space="preserve">
+    <value>This copy does not update itself. Copies installed with Setup, or run from the portable zip, from the GitHub releases page do.</value>
+  </data>
+  <data name="CheckUpdatesButton.Content" xml:space="preserve">
+    <value>Check for updates</value>
+  </data>
+  <data name="RestartToUpdateButton.Content" xml:space="preserve">
+    <value>Restart to update</value>
+  </data>
+  <data name="UpdateProgressBar.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Update progress</value>
+  </data>
+  <data name="UpdateChecking" xml:space="preserve">
+    <value>Checking for updates</value>
+  </data>
+  <data name="UpdateUpToDate" xml:space="preserve">
+    <value>You have the newest version. Last checked {0}.</value>
+  </data>
+  <data name="UpdateLastChecked" xml:space="preserve">
+    <value>Last checked {0}.</value>
+  </data>
+  <data name="UpdateDownloading" xml:space="preserve">
+    <value>Downloading version {0}: {1}%</value>
+  </data>
+  <data name="UpdateReady" xml:space="preserve">
+    <value>Version {0} is ready. Restart to update now, or it installs the next time the app starts.</value>
+  </data>
+  <data name="UpdateDownloadFailed" xml:space="preserve">
+    <value>Could not download version {0}. Try again later.</value>
+  </data>
+  <data name="UpdateCheckFailed" xml:space="preserve">
+    <value>Could not check for updates. Try again later.</value>
+  </data>
+  <data name="UpdateOffline" xml:space="preserve">
+    <value>No internet connection.</value>
+  </data>
+  <data name="UpdateNotesHeader" xml:space="preserve">
+    <value>What's new in {0}</value>
+  </data>
+  <data name="AutoUpdateToggle.Header" xml:space="preserve">
+    <value>Check for updates automatically</value>
+  </data>
+  <data name="AutoUpdateToggle.OnContent" xml:space="preserve">
+    <value>On</value>
+  </data>
+  <data name="AutoUpdateToggle.OffContent" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="AutoUpdateNote.Text" xml:space="preserve">
+    <value>A little after start-up, then once a day, and never on a metered connection. A new version downloads in the background.</value>
+  </data>
+  <data name="UpdateChannelBox.Header" xml:space="preserve">
+    <value>Release channel</value>
+  </data>
+  <data name="ChannelStable.Content" xml:space="preserve">
+    <value>Stable</value>
+  </data>
+  <data name="ChannelPreRelease.Content" xml:space="preserve">
+    <value>Pre-release</value>
+  </data>
+  <data name="UpdateChannelNote.Text" xml:space="preserve">
+    <value>Pre-releases get changes first and may have more bugs.</value>
+  </data>
+  <data name="UpdateSourceNote.Text" xml:space="preserve">
+    <value>Updates come from the app's GitHub releases over HTTPS, and every download is checked against the hash in the release feed. The builds are not code signed yet.</value>
+  </data>
+  <data name="SettingsLogHeader.Text" xml:space="preserve">
+    <value>Crash reports</value>
+  </data>
+  <data name="LogFolderHelp.Text" xml:space="preserve">
+    <value>If the app crashes, it writes a report to its log folder on this PC. Nothing is sent. To report a bug, attach the newest report.</value>
+  </data>
+  <data name="LogFolderLink.Content" xml:space="preserve">
+    <value>Open the log folder</value>
+  </data>
 </root>
