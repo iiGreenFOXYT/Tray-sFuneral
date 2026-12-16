@@ -1,1 +1,0 @@
-/workspaces/Tray-sFuneral/obj/Debug/net10.0-windows10.0.19041.0/TraysFuneral.csproj.AssemblyReference.cache

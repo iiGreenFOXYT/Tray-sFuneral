@@ -1,0 +1,230 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="FlowDirection" xml:space="preserve">
+    <value>RightToLeft</value>
+  </data>
+  <data name="AppDisplayName" xml:space="preserve">
+    <value>Tray's Funeral</value>
+  </data>
+  <data name="AppDescription" xml:space="preserve">
+    <value>اعرض التطبيقات الموجودة في منطقة الإعلامات، وأنهِ ما لا تحتاج إليه منها وشغّله لاحقًا، واختر التطبيقات التي تبدأ مع Windows.</value>
+  </data>
+  <data name="TrayMenuShow.Text" xml:space="preserve">
+    <value>فتح Tray's Funeral</value>
+  </data>
+  <data name="TrayMenuExit.Text" xml:space="preserve">
+    <value>خروج</value>
+  </data>
+  <data name="HeaderStartup" xml:space="preserve">
+    <value>تطبيقات بدء التشغيل</value>
+  </data>
+  <data name="BackButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>رجوع</value>
+  </data>
+  <data name="BackButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>رجوع</value>
+  </data>
+  <data name="StartupButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>تطبيقات بدء التشغيل</value>
+  </data>
+  <data name="StartupButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>تطبيقات بدء التشغيل</value>
+  </data>
+  <data name="RefreshButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>تحديث</value>
+  </data>
+  <data name="RefreshButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>تحديث</value>
+  </data>
+  <data name="RowKillButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>إنهاء المهمة</value>
+  </data>
+  <data name="RowKillButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>إنهاء المهمة</value>
+  </data>
+  <data name="RowStartButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>تشغيل</value>
+  </data>
+  <data name="RowStartButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>تشغيل</value>
+  </data>
+  <data name="KillSelectedButton.Content" xml:space="preserve">
+    <value>إنهاء المحدد</value>
+  </data>
+  <data name="StartSelectedButton.Content" xml:space="preserve">
+    <value>تشغيل المحدد</value>
+  </data>
+  <data name="KillAllButton.Content" xml:space="preserve">
+    <value>إنهاء الكل</value>
+  </data>
+  <data name="DisableSelectedButton.Content" xml:space="preserve">
+    <value>تعطيل المحدد</value>
+  </data>
+  <data name="EnableSelectedButton.Content" xml:space="preserve">
+    <value>تمكين المحدد</value>
+  </data>
+  <data name="StatusRunning" xml:space="preserve">
+    <value>قيد التشغيل</value>
+  </data>
+  <data name="StatusStopped" xml:space="preserve">
+    <value>متوقف</value>
+  </data>
+  <data name="StatusEnabled" xml:space="preserve">
+    <value>مُمكّن</value>
+  </data>
+  <data name="StatusDisabled" xml:space="preserve">
+    <value>معطّل</value>
+  </data>
+  <data name="StatusReady" xml:space="preserve">
+    <value>جاهز</value>
+  </data>
+  <data name="StatusScanning" xml:space="preserve">
+    <value>جارٍ البحث عن التطبيقات في منطقة الإعلامات</value>
+  </data>
+  <data name="StatusTrayFound" xml:space="preserve">
+    <value>التطبيقات في منطقة الإعلامات: {0}</value>
+  </data>
+  <data name="StatusScanFailed" xml:space="preserve">
+    <value>تعذّرت قراءة منطقة الإعلامات. اختر «تحديث» للمحاولة مرة أخرى.</value>
+  </data>
+  <data name="StatusNothingSelected" xml:space="preserve">
+    <value>حدّد تطبيقًا واحدًا على الأقل أولًا</value>
+  </data>
+  <data name="StatusEnded" xml:space="preserve">
+    <value>أُنهي {0} من {1}</value>
+  </data>
+  <data name="StatusEndFailed" xml:space="preserve">
+    <value>تعذّر إنهاء التطبيقات المحددة. لا يمكن من هنا إنهاء التطبيقات التي تعمل بصلاحيات المسؤول.</value>
+  </data>
+  <data name="StatusEndedOne" xml:space="preserve">
+    <value>أُنهي {0}</value>
+  </data>
+  <data name="StatusEndOneFailed" xml:space="preserve">
+    <value>تعذّر إنهاء {0}</value>
+  </data>
+  <data name="StatusStarted" xml:space="preserve">
+    <value>شُغّل {0} من {1}</value>
+  </data>
+  <data name="StatusStartFailed" xml:space="preserve">
+    <value>تعذّر تشغيل التطبيقات المحددة</value>
+  </data>
+  <data name="StatusStartedOne" xml:space="preserve">
+    <value>شُغّل {0}</value>
+  </data>
+  <data name="StatusStartOneFailed" xml:space="preserve">
+    <value>تعذّر تشغيل {0}</value>
+  </data>
+  <data name="StatusLoadingStartup" xml:space="preserve">
+    <value>جارٍ تحميل تطبيقات بدء التشغيل</value>
+  </data>
+  <data name="StatusStartupFound" xml:space="preserve">
+    <value>تطبيقات بدء التشغيل: {0}</value>
+  </data>
+  <data name="StatusStartupFailed" xml:space="preserve">
+    <value>تعذّرت قراءة قائمة بدء التشغيل</value>
+  </data>
+  <data name="StatusDisabledCount" xml:space="preserve">
+    <value>عُطّل {0} من {1}</value>
+  </data>
+  <data name="StatusDisableFailed" xml:space="preserve">
+    <value>تعذّر تعطيل التطبيقات المحددة</value>
+  </data>
+  <data name="StatusEnabledCount" xml:space="preserve">
+    <value>مُكّن {0} من {1}</value>
+  </data>
+  <data name="StatusEnableFailed" xml:space="preserve">
+    <value>تعذّر تمكين التطبيقات المحددة</value>
+  </data>
+  <data name="LocationUserRun" xml:space="preserve">
+    <value>السجل، لهذا المستخدم</value>
+  </data>
+  <data name="LocationMachineRun" xml:space="preserve">
+    <value>السجل، لكل المستخدمين. للقراءة فقط</value>
+  </data>
+  <data name="LocationUserFolder" xml:space="preserve">
+    <value>مجلد بدء التشغيل، لهذا المستخدم</value>
+  </data>
+  <data name="LocationCommonFolder" xml:space="preserve">
+    <value>مجلد بدء التشغيل، لكل المستخدمين. للقراءة فقط</value>
+  </data>
+  <data name="LocationLegacy" xml:space="preserve">
+    <value>عطّله إصدار سابق من Tray's Funeral</value>
+  </data>
+  <data name="LocationProtected" xml:space="preserve">
+    <value>جزء من Windows. للقراءة فقط</value>
+  </data>
+  <data name="ConfirmEndTitle" xml:space="preserve">
+    <value>هل تريد إنهاء التطبيقات المحددة؟</value>
+  </data>
+  <data name="ConfirmEndAllTitle" xml:space="preserve">
+    <value>هل تريد إنهاء كل التطبيقات المعروضة؟</value>
+  </data>
+  <data name="ConfirmEndMessage" xml:space="preserve">
+    <value>سيضيع أي عمل غير محفوظ في:</value>
+  </data>
+  <data name="ConfirmEndButton" xml:space="preserve">
+    <value>إنهاء</value>
+  </data>
+  <data name="ConfirmDisableTitle" xml:space="preserve">
+    <value>هل تريد تعطيل تطبيقات بدء التشغيل المحددة؟</value>
+  </data>
+  <data name="ConfirmDisableMessage" xml:space="preserve">
+    <value>لن تبدأ هذه التطبيقات مع Windows حتى تمكّنها مرة أخرى:</value>
+  </data>
+  <data name="ConfirmDisableButton" xml:space="preserve">
+    <value>تعطيل</value>
+  </data>
+  <data name="ConfirmMore" xml:space="preserve">
+    <value>و{0} غيرها</value>
+  </data>
+  <data name="DialogCancel" xml:space="preserve">
+    <value>إلغاء</value>
+  </data>
+  <data name="EmptyTray.Text" xml:space="preserve">
+    <value>لا توجد تطبيقات لعرضها. التطبيقات التي هي جزء من Windows لا تظهر هنا.</value>
+  </data>
+  <data name="EmptyStartup.Text" xml:space="preserve">
+    <value>لا توجد تطبيقات بدء تشغيل.</value>
+  </data>
+</root>

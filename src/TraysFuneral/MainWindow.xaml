@@ -1,0 +1,24 @@
+<Window
+    x:Class="TraysFuneral.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:tb="using:H.NotifyIcon">
+
+    <Grid>
+        <tb:TaskbarIcon
+            x:Name="TrayIcon"
+            IconSource="/Assets/TraysFuneral.ico"
+            LeftClickCommand="{x:Bind ToggleFlyoutCommand}"
+            NoLeftClickDelay="True"
+            MenuActivation="RightClick">
+            <!-- H.NotifyIcon shows this as a native menu and runs each item's Command; Click events never fire. -->
+            <tb:TaskbarIcon.ContextFlyout>
+                <MenuFlyout>
+                    <MenuFlyoutItem x:Uid="TrayMenuShow" Command="{x:Bind ShowFlyoutCommand}" />
+                    <MenuFlyoutSeparator />
+                    <MenuFlyoutItem x:Uid="TrayMenuExit" Command="{x:Bind ExitCommand}" />
+                </MenuFlyout>
+            </tb:TaskbarIcon.ContextFlyout>
+        </tb:TaskbarIcon>
+    </Grid>
+</Window>

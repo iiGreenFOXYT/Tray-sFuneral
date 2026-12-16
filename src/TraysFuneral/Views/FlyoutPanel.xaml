@@ -1,0 +1,249 @@
+<Window
+    x:Class="TraysFuneral.Views.FlyoutPanel"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:icons="using:TraysFuneral.Icons"
+    mc:Ignorable="d">
+
+    <!--
+      Drawn like the flyouts Windows opens from the notification area: the acrylic backdrop on the window itself,
+      the type ramp styles, theme brushes for every colour, one accent button. See docs/research/design.md.
+      All text comes from Strings/<language>/Resources.resw, through x:Uid or the view models.
+      x:Bind on a Window cannot use converters (a Window has no Resources), so page visibility binds to bools,
+      which x:Bind turns into Visibility itself. Inside data templates, {Binding} uses the converters in App.xaml.
+    -->
+    <Window.SystemBackdrop>
+        <DesktopAcrylicBackdrop />
+    </Window.SystemBackdrop>
+
+    <Grid x:Name="RootGrid">
+        <Grid.Resources>
+            <Style x:Key="IconButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+                <Setter Property="Width" Value="32" />
+                <Setter Property="Height" Value="32" />
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="BorderBrush" Value="Transparent" />
+            </Style>
+            <Style x:Key="SecondaryCaptionStyle" TargetType="TextBlock" BasedOn="{StaticResource CaptionTextBlockStyle}">
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+                <Setter Property="TextWrapping" Value="NoWrap" />
+                <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            </Style>
+            <Style x:Key="RowNameStyle" TargetType="TextBlock" BasedOn="{StaticResource BodyTextBlockStyle}">
+                <Setter Property="TextWrapping" Value="NoWrap" />
+                <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            </Style>
+            <Style x:Key="EmptyTextStyle" TargetType="TextBlock" BasedOn="{StaticResource BodyTextBlockStyle}">
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+                <Setter Property="TextAlignment" Value="Center" />
+                <Setter Property="HorizontalAlignment" Value="Center" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="Margin" Value="32" />
+            </Style>
+        </Grid.Resources>
+
+        <Grid.KeyboardAccelerators>
+            <KeyboardAccelerator Modifiers="Control" Key="A" Invoked="OnSelectAllInvoked" />
+            <KeyboardAccelerator Key="Delete" Invoked="OnDeleteInvoked" />
+            <KeyboardAccelerator Key="Escape" Invoked="OnEscapeInvoked" />
+        </Grid.KeyboardAccelerators>
+
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <!-- Header: back (startup page only), title, startup page, refresh -->
+        <Grid Grid.Row="0" Padding="12,8,8,4" ColumnSpacing="4">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <Button
+                x:Name="BackButton"
+                x:Uid="BackButton"
+                Grid.Column="0"
+                Style="{StaticResource IconButtonStyle}"
+                Visibility="{x:Bind ViewModel.ShowStartupPage, Mode=OneWay}"
+                Command="{x:Bind ViewModel.CloseStartupCommand}">
+                <icons:SaqrIcon Icon="arrow-left" MirroredWhenRightToLeft="True" />
+            </Button>
+
+            <TextBlock
+                Grid.Column="1"
+                Text="{x:Bind ViewModel.Header, Mode=OneWay}"
+                Style="{StaticResource BodyStrongTextBlockStyle}"
+                TextWrapping="NoWrap"
+                TextTrimming="CharacterEllipsis"
+                VerticalAlignment="Center"
+                Margin="4,0" />
+
+            <Button
+                x:Uid="StartupButton"
+                Grid.Column="2"
+                Style="{StaticResource IconButtonStyle}"
+                Visibility="{x:Bind ViewModel.ShowTrayPage, Mode=OneWay}"
+                Command="{x:Bind ViewModel.OpenStartupCommand}">
+                <icons:SaqrIcon Icon="gauge" />
+            </Button>
+
+            <Button
+                x:Uid="RefreshButton"
+                Grid.Column="3"
+                Style="{StaticResource IconButtonStyle}"
+                Command="{x:Bind ViewModel.RefreshCommand}">
+                <icons:SaqrIcon Icon="refresh-cw" />
+            </Button>
+        </Grid>
+
+        <!-- Tray page -->
+        <Grid Grid.Row="1" Visibility="{x:Bind ViewModel.ShowTrayPage, Mode=OneWay}">
+            <ListView
+                x:Name="TrayListView"
+                ItemsSource="{x:Bind ViewModel.Tray.Apps}"
+                SelectionMode="None"
+                Padding="4,0,4,8">
+                <ListView.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Padding="0,6" ColumnSpacing="4" ToolTipService.ToolTip="{Binding ExePath}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <CheckBox
+                                MinWidth="0"
+                                IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                AutomationProperties.Name="{Binding Name}"
+                                VerticalAlignment="Center" />
+
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Name}" Style="{StaticResource RowNameStyle}" />
+                                <TextBlock
+                                    Text="{Binding IsRunning, Converter={StaticResource BoolToStatusTextConverter}}"
+                                    Style="{StaticResource SecondaryCaptionStyle}" />
+                            </StackPanel>
+
+                            <!-- One action per row: End task while the app runs, Start once it has ended. -->
+                            <Button
+                                x:Uid="RowKillButton"
+                                Grid.Column="2"
+                                Style="{StaticResource IconButtonStyle}"
+                                Visibility="{Binding IsRunning, Converter={StaticResource BoolToVisibilityConverter}}"
+                                Command="{Binding DataContext.Tray.EndAppCommand, ElementName=RootGrid}"
+                                CommandParameter="{Binding}">
+                                <icons:SaqrIcon Icon="circle-stop" />
+                            </Button>
+
+                            <Button
+                                x:Uid="RowStartButton"
+                                Grid.Column="2"
+                                Style="{StaticResource IconButtonStyle}"
+                                Visibility="{Binding IsRunning, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=Invert}"
+                                Command="{Binding DataContext.Tray.StartAppCommand, ElementName=RootGrid}"
+                                CommandParameter="{Binding}">
+                                <icons:SaqrIcon Icon="circle-play" />
+                            </Button>
+                        </Grid>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+
+            <TextBlock
+                x:Uid="EmptyTray"
+                Style="{StaticResource EmptyTextStyle}"
+                Visibility="{x:Bind ViewModel.Tray.IsEmpty, Mode=OneWay}" />
+        </Grid>
+
+        <!-- Startup page -->
+        <Grid Grid.Row="1" Visibility="{x:Bind ViewModel.ShowStartupPage, Mode=OneWay}">
+            <ListView
+                x:Name="StartupListView"
+                ItemsSource="{x:Bind ViewModel.Startup.Entries}"
+                SelectionMode="None"
+                Padding="4,0,4,8">
+                <ListView.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Padding="0,6" ColumnSpacing="4" ToolTipService.ToolTip="{Binding Command}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+
+                            <CheckBox
+                                MinWidth="0"
+                                IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                IsEnabled="{Binding CanChange}"
+                                AutomationProperties.Name="{Binding Name}"
+                                VerticalAlignment="Center" />
+
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Name}" Style="{StaticResource RowNameStyle}" />
+                                <TextBlock Text="{Binding Note}" Style="{StaticResource SecondaryCaptionStyle}" />
+                            </StackPanel>
+
+                            <TextBlock
+                                Grid.Column="2"
+                                Text="{Binding IsEnabled, Converter={StaticResource BoolToEnabledTextConverter}}"
+                                Style="{StaticResource SecondaryCaptionStyle}"
+                                VerticalAlignment="Center"
+                                Margin="8,0" />
+                        </Grid>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+
+            <TextBlock
+                x:Uid="EmptyStartup"
+                Style="{StaticResource EmptyTextStyle}"
+                Visibility="{x:Bind ViewModel.Startup.IsEmpty, Mode=OneWay}" />
+        </Grid>
+
+        <!-- Footer: what just happened, then the page's actions. The main action comes first, as in Windows dialogs. -->
+        <Border
+            Grid.Row="2"
+            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="0,1,0,0"
+            Padding="16,10,16,16">
+            <StackPanel Spacing="10">
+                <TextBlock
+                    Text="{x:Bind ViewModel.Tray.StatusText, Mode=OneWay}"
+                    Style="{StaticResource CaptionTextBlockStyle}"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    Visibility="{x:Bind ViewModel.ShowTrayPage, Mode=OneWay}" />
+                <TextBlock
+                    Text="{x:Bind ViewModel.Startup.StatusText, Mode=OneWay}"
+                    Style="{StaticResource CaptionTextBlockStyle}"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    Visibility="{x:Bind ViewModel.ShowStartupPage, Mode=OneWay}" />
+
+                <StackPanel Orientation="Horizontal" Spacing="8" Visibility="{x:Bind ViewModel.ShowTrayPage, Mode=OneWay}">
+                    <Button
+                        x:Uid="KillSelectedButton"
+                        Command="{x:Bind ViewModel.Tray.EndSelectedCommand}"
+                        Style="{StaticResource AccentButtonStyle}" />
+                    <Button x:Uid="StartSelectedButton" Command="{x:Bind ViewModel.Tray.StartSelectedCommand}" />
+                    <Button x:Uid="KillAllButton" Command="{x:Bind ViewModel.Tray.EndAllCommand}" />
+                </StackPanel>
+
+                <StackPanel Orientation="Horizontal" Spacing="8" Visibility="{x:Bind ViewModel.ShowStartupPage, Mode=OneWay}">
+                    <Button
+                        x:Uid="DisableSelectedButton"
+                        Command="{x:Bind ViewModel.Startup.DisableSelectedCommand}"
+                        Style="{StaticResource AccentButtonStyle}" />
+                    <Button x:Uid="EnableSelectedButton" Command="{x:Bind ViewModel.Startup.EnableSelectedCommand}" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

@@ -1,0 +1,14 @@
+<Solution>
+  <Configurations>
+    <Platform Name="x64" />
+    <Platform Name="arm64" />
+    <Platform Name="x86" />
+  </Configurations>
+  <Folder Name="/src/">
+    <Project Path="src/TraysFuneral/TraysFuneral.csproj" />
+    <Project Path="src/TraysFuneral.Core/TraysFuneral.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/TraysFuneral.Core.Tests/TraysFuneral.Core.Tests.csproj" />
+  </Folder>
+</Solution>

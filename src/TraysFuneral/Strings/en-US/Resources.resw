@@ -1,0 +1,249 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <xsd:schema id="root" xmlns="" xmlns:xsd="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xsd:import namespace="http://www.w3.org/XML/1998/namespace" />
+    <xsd:element name="root" msdata:IsDataSet="true">
+      <xsd:complexType>
+        <xsd:choice maxOccurs="unbounded">
+          <xsd:element name="data">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+                <xsd:element name="comment" type="xsd:string" minOccurs="0" msdata:Ordinal="2" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" msdata:Ordinal="1" />
+              <xsd:attribute name="type" type="xsd:string" msdata:Ordinal="3" />
+              <xsd:attribute name="mimetype" type="xsd:string" msdata:Ordinal="4" />
+              <xsd:attribute ref="xml:space" />
+            </xsd:complexType>
+          </xsd:element>
+          <xsd:element name="resheader">
+            <xsd:complexType>
+              <xsd:sequence>
+                <xsd:element name="value" type="xsd:string" minOccurs="0" msdata:Ordinal="1" />
+              </xsd:sequence>
+              <xsd:attribute name="name" type="xsd:string" use="required" />
+            </xsd:complexType>
+          </xsd:element>
+        </xsd:choice>
+      </xsd:complexType>
+    </xsd:element>
+  </xsd:schema>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="FlowDirection" xml:space="preserve">
+    <value>LeftToRight</value>
+    <comment>Layout direction for this language. LeftToRight or RightToLeft only.</comment>
+  </data>
+  <data name="AppDisplayName" xml:space="preserve">
+    <value>Tray's Funeral</value>
+    <comment>Product name. Kept in Latin letters in every language.</comment>
+  </data>
+  <data name="AppDescription" xml:space="preserve">
+    <value>See the apps in your notification area, end the ones you don't need and start them again later. Choose which apps start with Windows.</value>
+    <comment>Package description.</comment>
+  </data>
+  <data name="TrayMenuShow.Text" xml:space="preserve">
+    <value>Open Tray's Funeral</value>
+    <comment>Tray icon menu.</comment>
+  </data>
+  <data name="TrayMenuExit.Text" xml:space="preserve">
+    <value>Exit</value>
+    <comment>Tray icon menu.</comment>
+  </data>
+  <data name="HeaderStartup" xml:space="preserve">
+    <value>Startup apps</value>
+    <comment>Header of the startup page.</comment>
+  </data>
+  <data name="BackButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="BackButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="StartupButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Startup apps</value>
+  </data>
+  <data name="StartupButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Startup apps</value>
+  </data>
+  <data name="RefreshButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="RefreshButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Refresh</value>
+  </data>
+  <data name="RowKillButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>End task</value>
+  </data>
+  <data name="RowKillButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>End task</value>
+  </data>
+  <data name="RowStartButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>Start</value>
+  </data>
+  <data name="RowStartButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>Start</value>
+  </data>
+  <data name="KillSelectedButton.Content" xml:space="preserve">
+    <value>End selected</value>
+  </data>
+  <data name="StartSelectedButton.Content" xml:space="preserve">
+    <value>Start selected</value>
+  </data>
+  <data name="KillAllButton.Content" xml:space="preserve">
+    <value>End all</value>
+  </data>
+  <data name="DisableSelectedButton.Content" xml:space="preserve">
+    <value>Disable selected</value>
+  </data>
+  <data name="EnableSelectedButton.Content" xml:space="preserve">
+    <value>Enable selected</value>
+  </data>
+  <data name="StatusRunning" xml:space="preserve">
+    <value>Running</value>
+  </data>
+  <data name="StatusStopped" xml:space="preserve">
+    <value>Stopped</value>
+  </data>
+  <data name="StatusEnabled" xml:space="preserve">
+    <value>Enabled</value>
+  </data>
+  <data name="StatusDisabled" xml:space="preserve">
+    <value>Disabled</value>
+  </data>
+  <data name="StatusReady" xml:space="preserve">
+    <value>Ready</value>
+  </data>
+  <data name="StatusScanning" xml:space="preserve">
+    <value>Looking for apps in the notification area</value>
+  </data>
+  <data name="StatusTrayFound" xml:space="preserve">
+    <value>Apps in the notification area: {0}</value>
+    <comment>{0} is a number.</comment>
+  </data>
+  <data name="StatusScanFailed" xml:space="preserve">
+    <value>Couldn't read the notification area. Select Refresh to try again.</value>
+  </data>
+  <data name="StatusNothingSelected" xml:space="preserve">
+    <value>Select at least one app first</value>
+  </data>
+  <data name="StatusEnded" xml:space="preserve">
+    <value>Ended {0} of {1}</value>
+    <comment>{0} and {1} are numbers.</comment>
+  </data>
+  <data name="StatusEndFailed" xml:space="preserve">
+    <value>Couldn't end the selected apps. Apps running as administrator can't be ended from here.</value>
+  </data>
+  <data name="StatusEndedOne" xml:space="preserve">
+    <value>Ended {0}</value>
+    <comment>{0} is an app name.</comment>
+  </data>
+  <data name="StatusEndOneFailed" xml:space="preserve">
+    <value>Couldn't end {0}</value>
+    <comment>{0} is an app name.</comment>
+  </data>
+  <data name="StatusStarted" xml:space="preserve">
+    <value>Started {0} of {1}</value>
+    <comment>{0} and {1} are numbers.</comment>
+  </data>
+  <data name="StatusStartFailed" xml:space="preserve">
+    <value>Couldn't start the selected apps</value>
+  </data>
+  <data name="StatusStartedOne" xml:space="preserve">
+    <value>Started {0}</value>
+    <comment>{0} is an app name.</comment>
+  </data>
+  <data name="StatusStartOneFailed" xml:space="preserve">
+    <value>Couldn't start {0}</value>
+    <comment>{0} is an app name.</comment>
+  </data>
+  <data name="StatusLoadingStartup" xml:space="preserve">
+    <value>Loading startup apps</value>
+  </data>
+  <data name="StatusStartupFound" xml:space="preserve">
+    <value>Startup apps: {0}</value>
+    <comment>{0} is a number.</comment>
+  </data>
+  <data name="StatusStartupFailed" xml:space="preserve">
+    <value>Couldn't read the startup list</value>
+  </data>
+  <data name="StatusDisabledCount" xml:space="preserve">
+    <value>Disabled {0} of {1}</value>
+    <comment>{0} and {1} are numbers.</comment>
+  </data>
+  <data name="StatusDisableFailed" xml:space="preserve">
+    <value>Couldn't disable the selected apps</value>
+  </data>
+  <data name="StatusEnabledCount" xml:space="preserve">
+    <value>Enabled {0} of {1}</value>
+    <comment>{0} and {1} are numbers.</comment>
+  </data>
+  <data name="StatusEnableFailed" xml:space="preserve">
+    <value>Couldn't enable the selected apps</value>
+  </data>
+  <data name="LocationUserRun" xml:space="preserve">
+    <value>Registry, this user</value>
+  </data>
+  <data name="LocationMachineRun" xml:space="preserve">
+    <value>Registry, all users. Read only</value>
+  </data>
+  <data name="LocationUserFolder" xml:space="preserve">
+    <value>Startup folder, this user</value>
+  </data>
+  <data name="LocationCommonFolder" xml:space="preserve">
+    <value>Startup folder, all users. Read only</value>
+  </data>
+  <data name="LocationLegacy" xml:space="preserve">
+    <value>Disabled by an earlier version of Tray's Funeral</value>
+  </data>
+  <data name="LocationProtected" xml:space="preserve">
+    <value>Part of Windows. Read only</value>
+  </data>
+  <data name="ConfirmEndTitle" xml:space="preserve">
+    <value>End the selected apps?</value>
+  </data>
+  <data name="ConfirmEndAllTitle" xml:space="preserve">
+    <value>End all listed apps?</value>
+  </data>
+  <data name="ConfirmEndMessage" xml:space="preserve">
+    <value>You'll lose any unsaved work in:</value>
+    <comment>Followed by a list of app names.</comment>
+  </data>
+  <data name="ConfirmEndButton" xml:space="preserve">
+    <value>End</value>
+  </data>
+  <data name="ConfirmDisableTitle" xml:space="preserve">
+    <value>Disable the selected startup apps?</value>
+  </data>
+  <data name="ConfirmDisableMessage" xml:space="preserve">
+    <value>These apps won't start with Windows until you enable them again:</value>
+    <comment>Followed by a list of app names.</comment>
+  </data>
+  <data name="ConfirmDisableButton" xml:space="preserve">
+    <value>Disable</value>
+  </data>
+  <data name="ConfirmMore" xml:space="preserve">
+    <value>and {0} more</value>
+    <comment>{0} is a number.</comment>
+  </data>
+  <data name="DialogCancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="EmptyTray.Text" xml:space="preserve">
+    <value>No apps to show. Apps that are part of Windows aren't listed.</value>
+  </data>
+  <data name="EmptyStartup.Text" xml:space="preserve">
+    <value>No startup apps found.</value>
+  </data>
+</root>

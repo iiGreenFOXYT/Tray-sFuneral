@@ -1,0 +1,17 @@
+# Dependencies
+
+One line per package. Add a line here, and to THIRD-PARTY-NOTICES.md if it ships, in the same pull request that adds a package.
+
+| Package | Version | License | Ships | Why |
+| --- | --- | --- | --- | --- |
+| Microsoft.WindowsAppSDK | 1.8.260921001 | Microsoft Software License Terms | Yes | WinUI 3, windowing, MRT Core resources, MSIX tooling. Pulls in Microsoft.Windows.SDK.BuildTools (build only) |
+| H.NotifyIcon.WinUI | 2.4.1 | MIT | Yes | The tray icon and its right-click menu |
+| CommunityToolkit.Mvvm | 8.4.2 | MIT | Yes | Observable properties and relay commands in the view models (referenced by Core and the app) |
+| Interop.UIAutomationClient | 10.19041.0 | MIT | Yes | UI Automation's COM API, used to read the tray icons without referencing WPF |
+| xunit | 2.9.3 | Apache-2.0 | No (tests) | Test framework |
+| xunit.runner.visualstudio | 3.1.5 | Apache-2.0 | No (tests) | Runs xunit tests under `dotnet test` |
+| Microsoft.NET.Test.Sdk | 18.0.1 | MIT | No (tests) | Test host for `dotnet test` |
+| Saqr Icons (artwork, not a package) | commit c51c245 | CC BY 4.0 and ISC (one icon MIT, from Feather) | Yes, compiled in | The five interface icons, copied by `scripts/sync-icons.mjs`; see ICON-LICENSES.md |
+| Pillow (Python, not NuGet) | any recent | MIT-CMU (HPND) | No (tooling) | `scripts/make-icons.py` resizes the brand art into the icons |
+
+Transitive packages that ship (pulled in by the ones above): H.NotifyIcon and H.GeneratedIcons.System.Drawing 2.4.1 (MIT), System.Drawing.Common and Microsoft.Win32.SystemEvents 10.0.0 (MIT), Microsoft.Web.WebView2 1.0.3179.45 (Microsoft BSD-style).

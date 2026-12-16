@@ -7,6 +7,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Look and copy
+- Fixed: the flyout never opened. It asked for `SystemAcrylicElementBackgroundBrush`, a UWP brush WinUI 3 does not have, and failed to load.
+- The flyout follows the Windows 11 flyout style: acrylic backdrop on the window, the type ramp, theme colours, one accent button, status as secondary text instead of green and grey badges, one End task or Start button per row, and a line that says why a list is empty.
+- Interface icons from Saqr Icons (`scripts/sync-icons.mjs`, `SaqrIcon`), replacing Segoe glyph codes.
+- README, app strings in English and Arabic, and a new Store listing (`docs/STORE-LISTING.md`) rewritten to state what the app does and nothing else. Research behind it in `docs/research/design.md`.
+- Screenshot mode with sample data (`--screenshot`) and a `Screenshots` workflow that draws the flyout in English and Arabic, light and dark.
+- The licence and third-party notices are copied into every build.
+
+### Open source and code quality
+- Open source under the MIT License. Added CONTRIBUTING.md, SECURITY.md (private vulnerability reporting) and issue templates.
+- Split into `src/TraysFuneral.Core` (models, view models, services, safety rules, no Windows dependency) and `src/TraysFuneral` (WinUI 3 views and the Windows implementations), with services behind interfaces and one composition root (`AppServices`).
+- Tray scans, process control and startup reads and writes run off the UI thread.
+- Nullable reference types and warnings as errors everywhere, `.editorconfig`, XML docs on public types.
+- Unit tests for the services and view models with fakes for every interface, run in CI.
+- Windows App SDK 1.8; UI Automation through `Interop.UIAutomationClient` instead of the WPF framework reference.
+
+### Branding
+- Logo and banner in `assets/brand/`. Every icon and tile (scales 100 to 400, targetsize icons, the tray and exe `.ico`) is generated from them by `scripts/make-icons.py`. The banner heads the README.
+
+### Store readiness
+- English and Arabic for every user-facing string (`Strings/en-US`, `Strings/ar`), with right-to-left layout in Arabic.
+- Keyboard shortcuts: Ctrl+A, Delete and Esc.
+- Confirmation before End selected, End all and Disable selected.
+- Safety gate for processes: Windows components, services, other users' processes, anything in the Windows folder and this app are never listed or ended; a reused process ID is never ended.
+- Startup manager uses the StartupApproved values Task Manager uses; all-users entries and Windows components are read only. Startup folder entries can now really be disabled.
+- Fixed build errors: missing implicit usings, missing commands bound in XAML, the tray icon click binding, and window sizing APIs that do not exist in WinUI 3.
+- Manifest: placeholder Store identity, no `internetClient`, unvirtualized registry writes for the startup keys. Removed the missing publish profile reference.
+- CI builds Release for x64 and arm64, runs the tests and uploads each build.
+- Third-party notices, `docs/STORE.md`, `docs/DEPENDENCIES.md`, `AGENTS.md`, `.gitignore`.
+- Removed: the obsolete `KillProcess`, `StartProcess`, `RestartProcess` and `SetEnabled` methods, and the unused `EnableAll` and `DisableAll` commands.
+
 ### Added
 - **Comprehensive Documentation**: Added XML documentation to all public classes and methods
   - Services: ProcessControlService, StartupService, TrayDetectionService

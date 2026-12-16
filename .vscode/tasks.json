@@ -4,9 +4,13 @@
     {
       "label": "build",
       "command": "dotnet",
-      "type": "shell",
+      "type": "process",
       "args": [
-        "build"
+        "build",
+        "src/TraysFuneral/TraysFuneral.csproj",
+        "-p:Platform=x64",
+        "-p:WindowsPackageType=None",
+        "-p:WindowsAppSDKSelfContained=true"
       ],
       "problemMatcher": "$msCompile",
       "group": {
@@ -15,22 +19,24 @@
       }
     },
     {
-      "label": "rebuild",
+      "label": "test",
       "command": "dotnet",
-      "type": "shell",
+      "type": "process",
       "args": [
-        "build",
-        "--no-incremental"
+        "test",
+        "tests/TraysFuneral.Core.Tests/TraysFuneral.Core.Tests.csproj"
       ],
       "problemMatcher": "$msCompile",
-      "group": "build"
+      "group": "test"
     },
     {
       "label": "clean",
       "command": "dotnet",
-      "type": "shell",
+      "type": "process",
       "args": [
-        "clean"
+        "clean",
+        "src/TraysFuneral/TraysFuneral.csproj",
+        "-p:Platform=x64"
       ],
       "group": "build"
     }
