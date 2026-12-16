@@ -1,7 +1,9 @@
 using System.Diagnostics;
+using System.Globalization;
 using System.Security;
 using TraysFuneral.Core.Abstractions;
 using TraysFuneral.Core.Models;
+using TraysFuneral.Core.Presentation;
 using TraysFuneral.Core.Safety;
 
 namespace TraysFuneral.Core.Services;
@@ -72,6 +74,8 @@ public sealed class StartupService(IStartupStore store, ProcessGuard guard, ILoc
         foreach (var value in store.ReadRunValues(scope))
         {
             var isProtected = guard.IsProtectedStartupTarget(value.Command);
+            var approval = store.ReadApproval(scope, ApprovalList.Run, value.Name);
+            var disabledAt = StartupApproval.DisabledAt(approval);
             entries.Add(new StartupEntry
             {
                 Name = value.Name,
@@ -80,7 +84,10 @@ public sealed class StartupService(IStartupStore store, ProcessGuard guard, ILoc
                 Location = location,
                 CanChange = !isProtected && location == StartupLocation.UserRun,
                 Note = NoteFor(location, isProtected),
-                IsEnabled = StartupApproval.IsEnabled(store.ReadApproval(scope, ApprovalList.Run, value.Name)),
+                FilePath = ProgramPath(value.Command),
+                DisabledAt = disabledAt,
+                DisabledOn = ShortDate(disabledAt),
+                IsEnabled = StartupApproval.IsEnabled(approval),
             });
         }
     }
@@ -98,6 +105,7 @@ public sealed class StartupService(IStartupStore store, ProcessGuard guard, ILoc
                 Location = StartupLocation.LegacyDisabled,
                 CanChange = !isProtected,
                 Note = NoteFor(StartupLocation.LegacyDisabled, isProtected),
+                FilePath = ProgramPath(value.Command),
                 IsEnabled = false,
             });
         }
@@ -109,6 +117,8 @@ public sealed class StartupService(IStartupStore store, ProcessGuard guard, ILoc
         {
             var name = Path.GetFileNameWithoutExtension(shortcut.FileName);
             var isProtected = ExclusionList.IsProtectedProcess(name);
+            var approval = store.ReadApproval(scope, ApprovalList.StartupFolder, shortcut.FileName);
+            var disabledAt = StartupApproval.DisabledAt(approval);
             entries.Add(new StartupEntry
             {
                 Name = name,
@@ -117,7 +127,10 @@ public sealed class StartupService(IStartupStore store, ProcessGuard guard, ILoc
                 Location = location,
                 CanChange = !isProtected && location == StartupLocation.UserFolder,
                 Note = NoteFor(location, isProtected),
-                IsEnabled = StartupApproval.IsEnabled(store.ReadApproval(scope, ApprovalList.StartupFolder, shortcut.FileName)),
+                FilePath = WindowsPath.IsFullPath(shortcut.FullPath) ? shortcut.FullPath : null,
+                DisabledAt = disabledAt,
+                DisabledOn = ShortDate(disabledAt),
+                IsEnabled = StartupApproval.IsEnabled(approval),
             });
         }
     }
@@ -132,6 +145,17 @@ public sealed class StartupService(IStartupStore store, ProcessGuard guard, ILoc
             StartupLocation.CommonFolder => "LocationCommonFolder",
             _ => "LocationLegacy",
         });
+
+    /// <summary>A UTC time as a short local date in the user's regional format, or an empty string.</summary>
+    internal static string ShortDate(DateTime? utc)
+        => utc is { } value ? value.ToLocalTime().ToString("d", CultureInfo.CurrentCulture) : "";
+
+    /// <summary>The program a startup command runs, with environment variables expanded, when it is a full path.</summary>
+    private static string? ProgramPath(string command)
+    {
+        var exe = StartupCommand.GetExecutable(Environment.ExpandEnvironmentVariables(command));
+        return WindowsPath.IsFullPath(exe) ? exe : null;
+    }
 
     private byte[] Encode(bool enabled) => StartupApproval.Encode(enabled, _time.GetUtcNow().UtcDateTime);
 

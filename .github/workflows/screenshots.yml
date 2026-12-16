@@ -1,7 +1,9 @@
 name: Screenshots
 
-# Draws the flyout with sample data in English and Arabic, light and dark, and uploads the PNG files.
-# Nothing on the runner's tray or startup list is read or changed. See docs/SCREENSHOTS.md.
+# Draws each screen of the flyout with sample data (hub, search, quick tools on, memory, startup, settings) in English
+# and Arabic, light and dark, and uploads the PNG files. Nothing on the runner's tray or startup list is changed by the
+# screenshots. A second step runs the real app with a test tray icon and writes --tray-report, which shows what the
+# app finds in this Windows shell. See docs/SCREENSHOTS.md.
 
 on:
   pull_request:
@@ -9,8 +11,8 @@ on:
     paths: [ 'src/**', '.github/workflows/screenshots.yml' ]
   workflow_dispatch:
 
-permissions:
-  contents: read
+# No job gets a token permission it does not list.
+permissions: {}
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -19,14 +21,18 @@ concurrency:
 jobs:
   screenshots:
     name: Screenshots (x64)
-    runs-on: windows-latest
+    runs-on: windows-2025
+    permissions:
+      contents: read
 
     steps:
     - name: Checkout code
-      uses: actions/checkout@v5
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        persist-credentials: false
 
     - name: Setup .NET
-      uses: actions/setup-dotnet@v5
+      uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
       with:
         dotnet-version: '10.0.x'
 
@@ -55,16 +61,43 @@ jobs:
         Get-ChildItem $out | Format-Table Name, Length
         $errors = Get-ChildItem $out -Filter error-*.txt
         $errors | ForEach-Object { Write-Host "== $($_.Name)"; Get-Content $_.FullName }
-        if ($errors -or (Get-ChildItem $out -Filter *.png).Count -ne 8) {
+        if ($errors -or (Get-ChildItem $out -Filter *.png).Count -ne 24) {
           # A crash before the app's own handler runs only shows up in the event log.
           Get-WinEvent -FilterHashtable @{ LogName = 'Application'; StartTime = (Get-Date).AddMinutes(-10) } -ErrorAction SilentlyContinue |
             Where-Object { $_.LevelDisplayName -in 'Error', 'Critical' } | Select-Object -First 6 | Format-List TimeCreated, ProviderName, Message
           exit 1
         }
 
+    # A test icon owned by pwsh (outside the Windows folder, so the app may list it), the app running as usual, then
+    # the report. It only reads, apart from opening the hidden icons flyout once.
+    - name: Tray report
+      shell: pwsh
+      continue-on-error: true
+      run: |
+        $exe = (Get-ChildItem src/TraysFuneral/bin/x64/Release -Recurse -Filter TraysFuneral.exe | Select-Object -First 1).FullName
+        $script = @'
+        Add-Type -AssemblyName System.Windows.Forms
+        $icon = New-Object System.Windows.Forms.NotifyIcon
+        $icon.Icon = [System.Drawing.SystemIcons]::Information
+        $icon.Text = 'CI test icon'
+        $icon.Visible = $true
+        $end = (Get-Date).AddSeconds(90)
+        while ((Get-Date) -lt $end) { [System.Windows.Forms.Application]::DoEvents(); Start-Sleep -Milliseconds 100 }
+        $icon.Dispose()
+        '@
+        $script | Set-Content "$env:RUNNER_TEMP/icon.ps1"
+        $testIcon = Start-Process pwsh -ArgumentList '-NoProfile', '-File', "$env:RUNNER_TEMP/icon.ps1" -PassThru
+        $app = Start-Process $exe -PassThru
+        Start-Sleep -Seconds 10
+        $report = Join-Path $PWD 'screenshots/tray-report.txt'
+        $p = Start-Process $exe -ArgumentList '--tray-report', "`"$report`"" -PassThru
+        if (-not $p.WaitForExit(60000)) { $p.Kill(); Write-Host 'Report timed out' }
+        Get-Content $report -ErrorAction SilentlyContinue
+        $app, $testIcon | ForEach-Object { if (-not $_.HasExited) { $_.Kill() } }
+
     - name: Upload screenshots
       if: always()
-      uses: actions/upload-artifact@v5
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
       with:
         name: screenshots
         path: screenshots/

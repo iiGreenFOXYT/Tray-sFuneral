@@ -18,8 +18,11 @@ const COMMIT = 'c51c2452f5b4608e3c944fbc9781f37bc9731cf0';
 const RAW = `https://raw.githubusercontent.com/SaqrCorp/icons.saqrtech.github.io/${COMMIT}`;
 const OUTPUT = resolve(dirname(fileURLToPath(import.meta.url)), '../src/TraysFuneral/Icons/SaqrIcons.g.cs');
 
-/** Every icon the app draws, by its Saqr Icons name. Sorted. */
-const ICONS = ['arrow-left', 'circle-play', 'circle-stop', 'gauge', 'refresh-cw'];
+/** Every icon the app draws, by its Saqr Icons name: in the XAML, and the quick tools' icons in TrayAppsViewModel. Sorted. */
+const ICONS = [
+  'activity', 'arrow-left', 'circle-play', 'circle-stop', 'clipboard', 'coffee', 'eye', 'gauge', 'memory-stick', 'pin',
+  'refresh-cw', 'scissors', 'settings', 'volume-2',
+];
 
 async function get(path) {
   const res = await fetch(`${RAW}/${path}`);

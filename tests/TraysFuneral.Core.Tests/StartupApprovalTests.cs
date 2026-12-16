@@ -37,4 +37,22 @@ public class StartupApprovalTests
         Assert.True(StartupApproval.IsEnabled(data));
         Assert.All(data.Skip(1), b => Assert.Equal((byte)0, b));
     }
+
+    [Fact]
+    public void The_disabled_time_round_trips()
+    {
+        var now = new DateTime(2026, 12, 16, 10, 0, 0, DateTimeKind.Utc);
+
+        Assert.Equal(now, StartupApproval.DisabledAt(StartupApproval.Encode(false, now)));
+    }
+
+    [Fact]
+    public void No_disabled_time_without_a_usable_value()
+    {
+        Assert.Null(StartupApproval.DisabledAt(null));
+        Assert.Null(StartupApproval.DisabledAt(StartupApproval.Encode(true, DateTime.UtcNow)));
+        Assert.Null(StartupApproval.DisabledAt([0x03, 0, 0, 0]));
+        Assert.Null(StartupApproval.DisabledAt([0x03, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]));
+        Assert.Null(StartupApproval.DisabledAt([0x03, 0, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x7F]));
+    }
 }

@@ -16,6 +16,22 @@ public static class StartupApproval
     public static bool IsEnabled(byte[]? data)
         => data is null || data.Length == 0 || (data[0] & 1) == 0;
 
+    /// <summary>
+    /// Returns when a disabled entry was disabled, in UTC, from the time stamp in bytes 4 to 11.
+    /// Null for an enabled entry, a value too short to hold a time, or a zero or impossible time.
+    /// </summary>
+    public static DateTime? DisabledAt(byte[]? data)
+    {
+        if (IsEnabled(data) || data!.Length < 12)
+            return null;
+
+        var fileTime = BitConverter.ToInt64(data, 4);
+        if (fileTime <= 0 || fileTime > DateTime.MaxValue.ToFileTimeUtc())
+            return null;
+
+        return DateTime.FromFileTimeUtc(fileTime);
+    }
+
     /// <summary>Builds the value that enables or disables an entry, stamped with <paramref name="utcNow"/> when disabling.</summary>
     public static byte[] Encode(bool enabled, DateTime utcNow)
     {

@@ -9,10 +9,12 @@
 
     <!--
       Drawn like the flyouts Windows opens from the notification area: the acrylic backdrop on the window itself,
-      the type ramp styles, theme brushes for every colour, one accent button. See docs/research/design.md.
+      the type ramp styles, theme brushes for every colour, one accent button per page. See docs/research/design.md.
       All text comes from Strings/<language>/Resources.resw, through x:Uid or the view models.
       x:Bind on a Window cannot use converters (a Window has no Resources), so page visibility binds to bools,
       which x:Bind turns into Visibility itself. Inside data templates, {Binding} uses the converters in App.xaml.
+      Row menus are one shared MenuFlyout per list, opened from the list's ContextRequested, so right-click,
+      Shift+F10 and the Menu key all open it on the row that has focus.
     -->
     <Window.SystemBackdrop>
         <DesktopAcrylicBackdrop />
@@ -32,6 +34,10 @@
                 <Setter Property="TextWrapping" Value="NoWrap" />
                 <Setter Property="TextTrimming" Value="CharacterEllipsis" />
             </Style>
+            <Style x:Key="WrappedCaptionStyle" TargetType="TextBlock" BasedOn="{StaticResource CaptionTextBlockStyle}">
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+                <Setter Property="TextWrapping" Value="Wrap" />
+            </Style>
             <Style x:Key="RowNameStyle" TargetType="TextBlock" BasedOn="{StaticResource BodyTextBlockStyle}">
                 <Setter Property="TextWrapping" Value="NoWrap" />
                 <Setter Property="TextTrimming" Value="CharacterEllipsis" />
@@ -43,12 +49,28 @@
                 <Setter Property="VerticalAlignment" Value="Center" />
                 <Setter Property="Margin" Value="32" />
             </Style>
+
+            <MenuFlyout x:Key="TrayRowMenu">
+                <MenuFlyoutItem x:Uid="RowMenuAppMenu" Tag="AppMenu" />
+                <MenuFlyoutItem x:Uid="RowMenuPin" Tag="Pin" />
+                <MenuFlyoutItem x:Uid="RowMenuUnpin" Tag="Unpin" />
+                <MenuFlyoutSeparator />
+                <MenuFlyoutItem x:Uid="RowMenuRestart" Tag="Restart" />
+                <MenuFlyoutItem x:Uid="RowMenuEnd" Tag="End" />
+                <MenuFlyoutItem x:Uid="RowMenuStart" Tag="Start" />
+                <MenuFlyoutItem x:Uid="RowMenuOpenLocation" Tag="OpenLocation" />
+            </MenuFlyout>
+            <MenuFlyout x:Key="FileLocationMenu">
+                <MenuFlyoutItem x:Uid="RowMenuOpenLocation" Tag="OpenLocation" />
+            </MenuFlyout>
         </Grid.Resources>
 
         <Grid.KeyboardAccelerators>
             <KeyboardAccelerator Modifiers="Control" Key="A" Invoked="OnSelectAllInvoked" />
             <KeyboardAccelerator Key="Delete" Invoked="OnDeleteInvoked" />
             <KeyboardAccelerator Key="Escape" Invoked="OnEscapeInvoked" />
+            <KeyboardAccelerator Modifiers="Control" Key="F" Invoked="OnFindInvoked" />
+            <KeyboardAccelerator Key="F5" Invoked="OnRefreshInvoked" />
         </Grid.KeyboardAccelerators>
 
         <Grid.RowDefinitions>
@@ -57,7 +79,7 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <!-- Header: back (startup page only), title, startup page, refresh -->
+        <!-- Header: back (every page but the hub), title, settings (hub only), refresh -->
         <Grid Grid.Row="0" Padding="12,8,8,4" ColumnSpacing="4">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
@@ -67,12 +89,11 @@
             </Grid.ColumnDefinitions>
 
             <Button
-                x:Name="BackButton"
                 x:Uid="BackButton"
                 Grid.Column="0"
                 Style="{StaticResource IconButtonStyle}"
-                Visibility="{x:Bind ViewModel.ShowStartupPage, Mode=OneWay}"
-                Command="{x:Bind ViewModel.CloseStartupCommand}">
+                Visibility="{x:Bind ViewModel.CanGoBack, Mode=OneWay}"
+                Command="{x:Bind ViewModel.GoBackCommand}">
                 <icons:SaqrIcon Icon="arrow-left" MirroredWhenRightToLeft="True" />
             </Button>
 
@@ -86,33 +107,113 @@
                 Margin="4,0" />
 
             <Button
-                x:Uid="StartupButton"
+                x:Uid="SettingsButton"
                 Grid.Column="2"
                 Style="{StaticResource IconButtonStyle}"
                 Visibility="{x:Bind ViewModel.ShowTrayPage, Mode=OneWay}"
-                Command="{x:Bind ViewModel.OpenStartupCommand}">
-                <icons:SaqrIcon Icon="gauge" />
+                Command="{x:Bind ViewModel.OpenSettingsCommand}">
+                <icons:SaqrIcon Icon="settings" />
             </Button>
 
             <Button
                 x:Uid="RefreshButton"
                 Grid.Column="3"
                 Style="{StaticResource IconButtonStyle}"
+                Visibility="{x:Bind ViewModel.CanRefresh, Mode=OneWay}"
                 Command="{x:Bind ViewModel.RefreshCommand}">
                 <icons:SaqrIcon Icon="refresh-cw" />
             </Button>
         </Grid>
 
-        <!-- Tray page -->
+        <!-- Hub: search over tools and apps, the quick tools, then every app in the notification area. -->
         <Grid Grid.Row="1" Visibility="{x:Bind ViewModel.ShowTrayPage, Mode=OneWay}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <Grid Padding="12,4,12,6" ColumnSpacing="8">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBox
+                    x:Name="TrayFilterBox"
+                    x:Uid="TrayFilterBox"
+                    KeyDown="OnTraySearchKeyDown"
+                    Text="{x:Bind ViewModel.Tray.FilterText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                <ComboBox
+                    x:Uid="TraySortBox"
+                    Grid.Column="1"
+                    MinWidth="0"
+                    SelectedIndex="{x:Bind ViewModel.Tray.OrderIndex, Mode=TwoWay}">
+                    <ComboBoxItem x:Uid="SortTrayOrder" />
+                    <ComboBoxItem x:Uid="SortName" />
+                    <ComboBoxItem x:Uid="SortMemory" />
+                </ComboBox>
+            </Grid>
+
+            <!-- Quick tools. A switch shows its state under its name and a line in the accent colour while on. -->
+            <GridView
+                x:Name="ToolsGrid"
+                x:Uid="ToolsGrid"
+                Grid.Row="1"
+                Padding="10,0,6,4"
+                ItemsSource="{x:Bind ViewModel.Tray.Tools}"
+                Visibility="{x:Bind ViewModel.Tray.HasTools, Mode=OneWay}"
+                SelectionMode="None"
+                IsItemClickEnabled="True"
+                ItemClick="OnToolClick"
+                ScrollViewer.VerticalScrollBarVisibility="Disabled">
+                <GridView.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <ItemsWrapGrid Orientation="Horizontal" MaximumRowsOrColumns="4" ItemWidth="92" ItemHeight="64" />
+                    </ItemsPanelTemplate>
+                </GridView.ItemsPanel>
+                <GridView.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Width="88" Height="60" ToolTipService.ToolTip="{Binding Help}">
+                            <StackPanel Spacing="2" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <icons:SaqrIcon Icon="{Binding Icon}" Width="18" Height="18" HorizontalAlignment="Center" />
+                                <TextBlock
+                                    Text="{Binding Title}"
+                                    Style="{StaticResource CaptionTextBlockStyle}"
+                                    TextAlignment="Center"
+                                    TextWrapping="NoWrap"
+                                    TextTrimming="CharacterEllipsis"
+                                    MaxWidth="84" />
+                                <TextBlock
+                                    Text="{Binding StateText}"
+                                    Style="{StaticResource SecondaryCaptionStyle}"
+                                    HorizontalAlignment="Center"
+                                    Visibility="{Binding IsSwitch, Converter={StaticResource BoolToVisibilityConverter}}" />
+                            </StackPanel>
+                            <Border
+                                Height="3"
+                                Width="24"
+                                CornerRadius="1.5"
+                                VerticalAlignment="Bottom"
+                                Background="{ThemeResource AccentFillColorDefaultBrush}"
+                                Visibility="{Binding IsOn, Converter={StaticResource BoolToVisibilityConverter}}" />
+                        </Grid>
+                    </DataTemplate>
+                </GridView.ItemTemplate>
+            </GridView>
+
             <ListView
                 x:Name="TrayListView"
+                x:Uid="TrayListView"
+                Grid.Row="2"
                 ItemsSource="{x:Bind ViewModel.Tray.Apps}"
                 SelectionMode="None"
+                IsItemClickEnabled="True"
+                ItemClick="OnAppClick"
+                ContextRequested="OnTrayListContextRequested"
                 Padding="4,0,4,8">
                 <ListView.ItemTemplate>
                     <DataTemplate>
-                        <Grid Padding="0,6" ColumnSpacing="4" ToolTipService.ToolTip="{Binding ExePath}">
+                        <Grid Padding="0,6" ColumnSpacing="4" Background="Transparent" ToolTipService.ToolTip="{Binding ExePath}">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
@@ -122,14 +223,29 @@
                             <CheckBox
                                 MinWidth="0"
                                 IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                IsEnabled="{Binding CanControl}"
                                 AutomationProperties.Name="{Binding Name}"
                                 VerticalAlignment="Center" />
 
                             <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                <TextBlock Text="{Binding Name}" Style="{StaticResource RowNameStyle}" />
-                                <TextBlock
-                                    Text="{Binding IsRunning, Converter={StaticResource BoolToStatusTextConverter}}"
-                                    Style="{StaticResource SecondaryCaptionStyle}" />
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <icons:SaqrIcon
+                                        Icon="pin"
+                                        Width="12"
+                                        Height="12"
+                                        VerticalAlignment="Center"
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                        Visibility="{Binding IsPinned, Converter={StaticResource BoolToVisibilityConverter}}" />
+                                    <TextBlock Text="{Binding Name}" Style="{StaticResource RowNameStyle}" />
+                                </StackPanel>
+                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                    <TextBlock
+                                        Text="{Binding State, Converter={StaticResource TrayAppStateToTextConverter}}"
+                                        Style="{StaticResource SecondaryCaptionStyle}" />
+                                    <TextBlock
+                                        Text="{Binding MemoryBytes, Converter={StaticResource BytesToMemoryTextConverter}}"
+                                        Style="{StaticResource SecondaryCaptionStyle}" />
+                                </StackPanel>
                             </StackPanel>
 
                             <!-- One action per row: End task while the app runs, Start once it has ended. -->
@@ -137,7 +253,7 @@
                                 x:Uid="RowKillButton"
                                 Grid.Column="2"
                                 Style="{StaticResource IconButtonStyle}"
-                                Visibility="{Binding IsRunning, Converter={StaticResource BoolToVisibilityConverter}}"
+                                Visibility="{Binding CanEnd, Converter={StaticResource BoolToVisibilityConverter}}"
                                 Command="{Binding DataContext.Tray.EndAppCommand, ElementName=RootGrid}"
                                 CommandParameter="{Binding}">
                                 <icons:SaqrIcon Icon="circle-stop" />
@@ -147,7 +263,7 @@
                                 x:Uid="RowStartButton"
                                 Grid.Column="2"
                                 Style="{StaticResource IconButtonStyle}"
-                                Visibility="{Binding IsRunning, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=Invert}"
+                                Visibility="{Binding CanStart, Converter={StaticResource BoolToVisibilityConverter}}"
                                 Command="{Binding DataContext.Tray.StartAppCommand, ElementName=RootGrid}"
                                 CommandParameter="{Binding}">
                                 <icons:SaqrIcon Icon="circle-play" />
@@ -159,20 +275,45 @@
 
             <TextBlock
                 x:Uid="EmptyTray"
+                Grid.Row="2"
                 Style="{StaticResource EmptyTextStyle}"
                 Visibility="{x:Bind ViewModel.Tray.IsEmpty, Mode=OneWay}" />
+            <TextBlock
+                x:Uid="NoMatchesTray"
+                Grid.Row="2"
+                Style="{StaticResource EmptyTextStyle}"
+                Visibility="{x:Bind ViewModel.Tray.NoMatches, Mode=OneWay}" />
+            <TextBlock
+                x:Uid="FailedTray"
+                Grid.Row="2"
+                Style="{StaticResource EmptyTextStyle}"
+                Visibility="{x:Bind ViewModel.Tray.LoadFailed, Mode=OneWay}" />
         </Grid>
 
-        <!-- Startup page -->
+        <!-- Startup page: search, then the list. Each row's menu has Open file location. -->
         <Grid Grid.Row="1" Visibility="{x:Bind ViewModel.ShowStartupPage, Mode=OneWay}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+
+            <TextBox
+                x:Name="StartupFilterBox"
+                x:Uid="StartupFilterBox"
+                Margin="12,4,12,6"
+                Text="{x:Bind ViewModel.Startup.FilterText, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
             <ListView
                 x:Name="StartupListView"
+                x:Uid="StartupListView"
+                Grid.Row="1"
                 ItemsSource="{x:Bind ViewModel.Startup.Entries}"
                 SelectionMode="None"
+                ContextRequested="OnStartupListContextRequested"
                 Padding="4,0,4,8">
                 <ListView.ItemTemplate>
                     <DataTemplate>
-                        <Grid Padding="0,6" ColumnSpacing="4" ToolTipService.ToolTip="{Binding Command}">
+                        <Grid Padding="0,6" ColumnSpacing="4" Background="Transparent" ToolTipService.ToolTip="{Binding Command}">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
@@ -191,12 +332,17 @@
                                 <TextBlock Text="{Binding Note}" Style="{StaticResource SecondaryCaptionStyle}" />
                             </StackPanel>
 
-                            <TextBlock
-                                Grid.Column="2"
-                                Text="{Binding IsEnabled, Converter={StaticResource BoolToEnabledTextConverter}}"
-                                Style="{StaticResource SecondaryCaptionStyle}"
-                                VerticalAlignment="Center"
-                                Margin="8,0" />
+                            <!-- Enabled or Disabled, and under it the date Windows recorded when the entry was disabled. -->
+                            <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="8,0">
+                                <TextBlock
+                                    Text="{Binding IsEnabled, Converter={StaticResource BoolToEnabledTextConverter}}"
+                                    Style="{StaticResource SecondaryCaptionStyle}"
+                                    HorizontalAlignment="Right" />
+                                <TextBlock
+                                    Text="{Binding DisabledOn}"
+                                    Style="{StaticResource SecondaryCaptionStyle}"
+                                    HorizontalAlignment="Right" />
+                            </StackPanel>
                         </Grid>
                     </DataTemplate>
                 </ListView.ItemTemplate>
@@ -204,9 +350,103 @@
 
             <TextBlock
                 x:Uid="EmptyStartup"
+                Grid.Row="1"
                 Style="{StaticResource EmptyTextStyle}"
                 Visibility="{x:Bind ViewModel.Startup.IsEmpty, Mode=OneWay}" />
+            <TextBlock
+                x:Uid="NoMatchesStartup"
+                Grid.Row="1"
+                Style="{StaticResource EmptyTextStyle}"
+                Visibility="{x:Bind ViewModel.Startup.NoMatches, Mode=OneWay}" />
+            <TextBlock
+                x:Uid="FailedStartup"
+                Grid.Row="1"
+                Style="{StaticResource EmptyTextStyle}"
+                Visibility="{x:Bind ViewModel.Startup.LoadFailed, Mode=OneWay}" />
         </Grid>
+
+        <!-- Memory page: the apps using the most memory, every process of an app added up. -->
+        <Grid Grid.Row="1" Visibility="{x:Bind ViewModel.ShowMemoryPage, Mode=OneWay}">
+            <ListView
+                x:Name="MemoryListView"
+                x:Uid="MemoryListView"
+                ItemsSource="{x:Bind ViewModel.Memory.Groups, Mode=OneWay}"
+                SelectionMode="None"
+                ContextRequested="OnMemoryListContextRequested"
+                Padding="4,4,4,8">
+                <ListView.ItemTemplate>
+                    <DataTemplate>
+                        <Grid Padding="8,6,0,6" ColumnSpacing="4" Background="Transparent" ToolTipService.ToolTip="{Binding ExePath}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Name}" Style="{StaticResource RowNameStyle}" />
+                                <TextBlock Text="{Binding Detail}" Style="{StaticResource SecondaryCaptionStyle}" />
+                            </StackPanel>
+                            <Button
+                                x:Uid="MemoryEndButton"
+                                Grid.Column="1"
+                                Style="{StaticResource IconButtonStyle}"
+                                Command="{Binding DataContext.Memory.EndGroupCommand, ElementName=RootGrid}"
+                                CommandParameter="{Binding}">
+                                <icons:SaqrIcon Icon="circle-stop" />
+                            </Button>
+                        </Grid>
+                    </DataTemplate>
+                </ListView.ItemTemplate>
+            </ListView>
+            <TextBlock
+                x:Uid="FailedMemory"
+                Style="{StaticResource EmptyTextStyle}"
+                Visibility="{x:Bind ViewModel.Memory.LoadFailed, Mode=OneWay}" />
+        </Grid>
+
+        <!-- Settings page: the shortcut, show all icons, start with Windows. -->
+        <ScrollViewer Grid.Row="1" Visibility="{x:Bind ViewModel.ShowSettingsPage, Mode=OneWay}">
+            <StackPanel Padding="16,8,16,16" Spacing="6">
+                <TextBlock x:Uid="SettingsShortcutHeader" Style="{StaticResource BodyStrongTextBlockStyle}" />
+                <TextBlock x:Uid="SettingsShortcutHelp" Style="{StaticResource WrappedCaptionStyle}" />
+                <StackPanel Orientation="Horizontal" Spacing="4">
+                    <CheckBox x:Uid="KeyWindows" MinWidth="0" IsChecked="{x:Bind ViewModel.Settings.UseWindowsKey, Mode=TwoWay}" />
+                    <CheckBox x:Uid="KeyCtrl" MinWidth="0" IsChecked="{x:Bind ViewModel.Settings.UseControl, Mode=TwoWay}" />
+                    <CheckBox x:Uid="KeyAlt" MinWidth="0" IsChecked="{x:Bind ViewModel.Settings.UseAlt, Mode=TwoWay}" />
+                    <CheckBox x:Uid="KeyShift" MinWidth="0" IsChecked="{x:Bind ViewModel.Settings.UseShift, Mode=TwoWay}" />
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <ComboBox
+                        x:Uid="HotkeyKeyBox"
+                        MinWidth="96"
+                        ItemsSource="{x:Bind ViewModel.Settings.Keys, Mode=OneWay}"
+                        SelectedIndex="{x:Bind ViewModel.Settings.KeyIndex, Mode=TwoWay}" />
+                    <Button
+                        x:Uid="ApplyHotkeyButton"
+                        Style="{StaticResource AccentButtonStyle}"
+                        Command="{x:Bind ViewModel.Settings.ApplyHotkeyCommand, Mode=OneWay}" />
+                    <Button x:Uid="RemoveHotkeyButton" Command="{x:Bind ViewModel.Settings.RemoveHotkeyCommand, Mode=OneWay}" />
+                </StackPanel>
+                <TextBlock
+                    x:Name="HotkeyStatusText"
+                    AutomationProperties.LiveSetting="Polite"
+                    Text="{x:Bind ViewModel.Settings.HotkeyStatus, Mode=OneWay}"
+                    Style="{StaticResource WrappedCaptionStyle}" />
+
+                <ToggleSwitch
+                    x:Uid="ShowAllToggle"
+                    Margin="0,16,0,0"
+                    IsOn="{x:Bind ViewModel.Settings.ShowAllIcons, Mode=TwoWay}" />
+                <TextBlock Text="{x:Bind ViewModel.Settings.ShowAllNote, Mode=OneWay}" Style="{StaticResource WrappedCaptionStyle}" />
+                <HyperlinkButton x:Uid="TaskbarSettingsLink" Padding="0,4" Command="{x:Bind ViewModel.Settings.OpenTaskbarSettingsCommand, Mode=OneWay}" />
+
+                <ToggleSwitch
+                    x:Uid="StartupToggle"
+                    Margin="0,12,0,0"
+                    IsOn="{x:Bind ViewModel.Settings.StartWithWindows, Mode=TwoWay}"
+                    IsEnabled="{x:Bind ViewModel.Settings.CanChangeStartup, Mode=OneWay}" />
+                <TextBlock Text="{x:Bind ViewModel.Settings.StartupNote, Mode=OneWay}" Style="{StaticResource WrappedCaptionStyle}" />
+            </StackPanel>
+        </ScrollViewer>
 
         <!-- Footer: what just happened, then the page's actions. The main action comes first, as in Windows dialogs. -->
         <Border
@@ -214,18 +454,31 @@
             Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
             BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
             BorderThickness="0,1,0,0"
-            Padding="16,10,16,16">
+            Padding="16,10,16,16"
+            Visibility="{x:Bind ViewModel.CanRefresh, Mode=OneWay}">
             <StackPanel Spacing="10">
+                <!-- Live regions: Narrator reads each new status line without moving focus. -->
                 <TextBlock
+                    x:Name="TrayStatusText"
+                    AutomationProperties.LiveSetting="Polite"
                     Text="{x:Bind ViewModel.Tray.StatusText, Mode=OneWay}"
                     Style="{StaticResource CaptionTextBlockStyle}"
                     Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                     Visibility="{x:Bind ViewModel.ShowTrayPage, Mode=OneWay}" />
                 <TextBlock
+                    x:Name="StartupStatusText"
+                    AutomationProperties.LiveSetting="Polite"
                     Text="{x:Bind ViewModel.Startup.StatusText, Mode=OneWay}"
                     Style="{StaticResource CaptionTextBlockStyle}"
                     Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                     Visibility="{x:Bind ViewModel.ShowStartupPage, Mode=OneWay}" />
+                <TextBlock
+                    x:Name="MemoryStatusText"
+                    AutomationProperties.LiveSetting="Polite"
+                    Text="{x:Bind ViewModel.Memory.StatusText, Mode=OneWay}"
+                    Style="{StaticResource CaptionTextBlockStyle}"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    Visibility="{x:Bind ViewModel.ShowMemoryPage, Mode=OneWay}" />
 
                 <StackPanel Orientation="Horizontal" Spacing="8" Visibility="{x:Bind ViewModel.ShowTrayPage, Mode=OneWay}">
                     <Button

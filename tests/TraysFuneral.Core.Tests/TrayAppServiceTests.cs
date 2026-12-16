@@ -36,7 +36,7 @@ public class TrayAppServiceTests
         _host.Add(2003, "WhatsApp");
         _host.Add(TestSystem.AppPid, "TraysFuneral");
         _icons.Icons.AddRange([
-            new TrayIcon(0, "No window"),
+            new TrayIcon(0, "WhatsApp Beta"),
             new TrayIcon(2001, "Volume"),
             new TrayIcon(2002, "Other user"),
             new TrayIcon(2003, "WhatsApp"),
@@ -59,6 +59,59 @@ public class TrayAppServiceTests
         var apps = await _service.ScanAsync();
 
         Assert.Equal(new[] { "Steam Client", "obs64" }, apps.Select(a => a.Name));
+    }
+
+    [Fact]
+    public async Task Scan_reads_the_memory_of_each_app()
+    {
+        _host.Add(2000, "Discord", memory: 300L * 1024 * 1024);
+        _icons.Icons.Add(new TrayIcon(2000, "Discord"));
+
+        var app = Assert.Single(await _service.ScanAsync());
+
+        Assert.Equal(300L * 1024 * 1024, app.MemoryBytes);
+    }
+
+    [Fact]
+    public async Task Restart_ends_the_app_and_starts_it_again()
+    {
+        var app = await ScanOneAsync();
+
+        Assert.Equal(RestartResult.Restarted, await _service.RestartAsync(app));
+        Assert.Equal(2000, Assert.Single(_host.Killed).Pid);
+        Assert.Equal(new[] { app.ExePath }, _host.StartedPaths);
+        Assert.NotEqual(2000, app.Pid);
+    }
+
+    [Fact]
+    public async Task Restart_starts_nothing_when_the_app_will_not_end()
+    {
+        var app = await ScanOneAsync();
+        _host.KillSucceeds = false;
+
+        Assert.Equal(RestartResult.NotEnded, await _service.RestartAsync(app));
+        Assert.Empty(_host.StartedPaths);
+    }
+
+    [Fact]
+    public async Task Restart_never_ends_a_process_that_became_protected()
+    {
+        var app = await ScanOneAsync();
+        _host.Processes[2000] = _host.Processes[2000] with { SessionId = 0 };
+
+        Assert.Equal(RestartResult.NotEnded, await _service.RestartAsync(app));
+        Assert.Empty(_host.Killed);
+        Assert.Empty(_host.StartedPaths);
+    }
+
+    [Fact]
+    public async Task Restart_reports_an_app_that_ended_and_did_not_start()
+    {
+        var app = await ScanOneAsync();
+        _host.StartSucceeds = false;
+
+        Assert.Equal(RestartResult.NotStarted, await _service.RestartAsync(app));
+        Assert.Single(_host.Killed);
     }
 
     [Fact]

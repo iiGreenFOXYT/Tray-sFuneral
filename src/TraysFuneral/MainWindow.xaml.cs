@@ -10,7 +10,7 @@ using WinRT.Interop;
 namespace TraysFuneral;
 
 /// <summary>
-/// A hidden window that owns the notification area icon and opens the flyout.
+/// A hidden window that owns the notification area icon and the global shortcut, and opens the flyout.
 /// </summary>
 public sealed partial class MainWindow : Window
 {
@@ -18,6 +18,7 @@ public sealed partial class MainWindow : Window
     private static readonly TimeSpan ReopenGuard = TimeSpan.FromMilliseconds(400);
 
     private readonly AppServices _services;
+    private readonly Win32HotkeyRegistrar _hotkeys;
     private FlyoutPanel? _flyoutPanel;
     private DateTime _lastCloseTime = DateTime.MinValue;
 
@@ -26,12 +27,26 @@ public sealed partial class MainWindow : Window
     {
         _services = services;
         InitializeComponent();
-        TrayIcon.ToolTipText = services.Text.Get("AppDisplayName");
 
         // This window is never shown, so create the tray icon explicitly.
         TrayIcon.ForceCreate(enablesEfficiencyMode: false);
         HideFromUser();
+
+        // The shortcut's messages come to this window, on the UI thread.
+        _hotkeys = new Win32HotkeyRegistrar(WindowNative.GetWindowHandle(this));
+        services.UseHotkeys(_hotkeys);
+        services.Hotkeys!.Pressed += (_, _) => ToggleFlyout();
+        UpdateTooltip();
+
+        // Icons that appeared while the app was not running are promoted now, if "Show all icons" is on.
+        _ = Task.Run(services.ShowAllIcons.PromoteNewIcons);
     }
+
+    /// <summary>The tray icon's tooltip names the shortcut, when one is registered.</summary>
+    private void UpdateTooltip()
+        => TrayIcon.ToolTipText = _services.Hotkeys?.Current is { } hotkey
+            ? _services.Text.Format("TrayIconTooltipShortcut", hotkey)
+            : _services.Text.Get("AppDisplayName");
 
     private void HideFromUser()
     {
@@ -79,6 +94,7 @@ public sealed partial class MainWindow : Window
         {
             _lastCloseTime = DateTime.UtcNow;
             _flyoutPanel = null;
+            UpdateTooltip(); // The shortcut may have changed on the settings page.
         };
         _flyoutPanel.Activate();
     }
@@ -86,6 +102,8 @@ public sealed partial class MainWindow : Window
     [RelayCommand]
     private void Exit()
     {
+        _services.KeepAwake.Set(false);
+        _hotkeys.Dispose();
         TrayIcon.Dispose();
         Application.Current.Exit();
     }

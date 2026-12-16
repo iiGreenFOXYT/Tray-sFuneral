@@ -2,21 +2,39 @@ name: Feature request
 description: Suggest something Tray's Funeral could do.
 labels: [enhancement]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        Ideas are welcome. Tray's Funeral ends apps and changes startup settings, so every feature has to stay safe:
+        it never touches Windows components, services or other users' apps, it asks before bulk actions, and it makes
+        no network calls. See CONTRIBUTING.md, "Propose a feature".
   - type: textarea
     id: problem
     attributes:
       label: The problem
-      description: What are you trying to do, and what gets in the way today?
+      description: What were you trying to do, and what got in the way?
     validations:
       required: true
   - type: textarea
     id: idea
     attributes:
       label: Your idea
-      description: How you would like it to work.
+      description: How you would like it to work. Which page, which button or key.
     validations:
       required: true
+  - type: textarea
+    id: safety
+    attributes:
+      label: What it must never do
+      description: What should it refuse to touch, and should it ask before it acts?
   - type: textarea
     id: alternatives
     attributes:
       label: Other ways you have tried
+      description: Task Manager, Settings, another app, a script.
+  - type: checkboxes
+    id: help
+    attributes:
+      label: Helping
+      options:
+        - label: I would like to send a pull request for this myself

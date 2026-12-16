@@ -7,6 +7,9 @@ namespace TraysFuneral.Core.Abstractions;
 /// </summary>
 public interface IProcessHost
 {
+    /// <summary>Reads every running process the app can see, with its path and memory where Windows allows.</summary>
+    IReadOnlyList<ProcessSnapshot> ListProcesses();
+
     /// <summary>Reads a running process, or returns null when no process has that ID.</summary>
     ProcessSnapshot? TryGetProcess(int pid);
 

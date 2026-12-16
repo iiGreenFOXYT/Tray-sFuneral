@@ -48,7 +48,7 @@
     <value>Tray's Funeral</value>
   </data>
   <data name="AppDescription" xml:space="preserve">
-    <value>اعرض التطبيقات الموجودة في منطقة الإعلامات، وأنهِ ما لا تحتاج إليه منها وشغّله لاحقًا، واختر التطبيقات التي تبدأ مع Windows.</value>
+    <value>كل تطبيقات منطقة الإعلامات في قائمة واحدة: افتح أي تطبيق أو قائمته، وأنهِه أو أعد تشغيله، وثبّت ما تستخدمه كثيرًا. أظهر كل الأيقونات على شريط المهام، وامنع الكمبيوتر من السكون، وافتح أدوات Windows الشائعة، واختر التطبيقات التي تبدأ مع Windows.</value>
   </data>
   <data name="TrayMenuShow.Text" xml:space="preserve">
     <value>فتح Tray's Funeral</value>
@@ -64,12 +64,6 @@
   </data>
   <data name="BackButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
     <value>رجوع</value>
-  </data>
-  <data name="StartupButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
-    <value>تطبيقات بدء التشغيل</value>
-  </data>
-  <data name="StartupButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>تطبيقات بدء التشغيل</value>
   </data>
   <data name="RefreshButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
     <value>تحديث</value>
@@ -226,5 +220,326 @@
   </data>
   <data name="EmptyStartup.Text" xml:space="preserve">
     <value>لا توجد تطبيقات بدء تشغيل.</value>
+  </data>
+  <data name="TrayListView.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>تطبيقات منطقة الإعلامات</value>
+  </data>
+  <data name="StartupListView.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>تطبيقات بدء التشغيل</value>
+  </data>
+  <data name="TrayFilterBox.PlaceholderText" xml:space="preserve">
+    <value>ابحث في التطبيقات والأدوات</value>
+  </data>
+  <data name="TrayFilterBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>البحث في التطبيقات والأدوات السريعة. يفتح Enter أول نتيجة.</value>
+  </data>
+  <data name="StartupFilterBox.PlaceholderText" xml:space="preserve">
+    <value>ابحث في تطبيقات بدء التشغيل</value>
+  </data>
+  <data name="StartupFilterBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>البحث في تطبيقات بدء التشغيل</value>
+  </data>
+  <data name="TraySortBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>الترتيب حسب</value>
+  </data>
+  <data name="TraySortBox.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>الترتيب حسب</value>
+  </data>
+  <data name="SortTrayOrder.Content" xml:space="preserve">
+    <value>كما تظهر</value>
+  </data>
+  <data name="SortName.Content" xml:space="preserve">
+    <value>الاسم</value>
+  </data>
+  <data name="SortMemory.Content" xml:space="preserve">
+    <value>الذاكرة</value>
+  </data>
+  <data name="RowMenuRestart.Text" xml:space="preserve">
+    <value>إعادة التشغيل</value>
+  </data>
+  <data name="RowMenuOpenLocation.Text" xml:space="preserve">
+    <value>فتح موقع الملف</value>
+  </data>
+  <data name="MemoryMegabytes" xml:space="preserve">
+    <value>{0} ميغابايت</value>
+  </data>
+  <data name="MemoryGigabytes" xml:space="preserve">
+    <value>{0} غيغابايت</value>
+  </data>
+  <data name="StatusRestartedOne" xml:space="preserve">
+    <value>أُعيد تشغيل {0}</value>
+  </data>
+  <data name="StatusRestartNotStarted" xml:space="preserve">
+    <value>أُنهي {0} لكن تعذّر تشغيله من جديد</value>
+  </data>
+  <data name="StatusOpenLocationFailed" xml:space="preserve">
+    <value>تعذّر فتح المجلد الذي فيه {0}</value>
+  </data>
+  <data name="NoMatchesTray.Text" xml:space="preserve">
+    <value>لا توجد تطبيقات تطابق بحثك.</value>
+  </data>
+  <data name="NoMatchesStartup.Text" xml:space="preserve">
+    <value>لا توجد تطبيقات بدء تشغيل تطابق بحثك.</value>
+  </data>
+  <data name="FailedTray.Text" xml:space="preserve">
+    <value>تعذّرت قراءة منطقة الإعلامات. اختر «تحديث» أو اضغط F5 للمحاولة مرة أخرى.</value>
+  </data>
+  <data name="FailedStartup.Text" xml:space="preserve">
+    <value>تعذّرت قراءة قائمة بدء التشغيل. اختر «تحديث» أو اضغط F5 للمحاولة مرة أخرى.</value>
+  </data>
+  <data name="HeaderMemory" xml:space="preserve">
+    <value>استخدام الذاكرة</value>
+  </data>
+  <data name="HeaderSettings" xml:space="preserve">
+    <value>الإعدادات</value>
+  </data>
+  <data name="SettingsButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>الإعدادات</value>
+  </data>
+  <data name="SettingsButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>الإعدادات</value>
+  </data>
+  <data name="TrayIconTooltipShortcut" xml:space="preserve">
+    <value>Tray's Funeral ({0})</value>
+  </data>
+  <data name="ToolsGrid.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>الأدوات السريعة</value>
+  </data>
+  <data name="ToolShowAllIcons" xml:space="preserve">
+    <value>كل الأيقونات</value>
+  </data>
+  <data name="ToolShowAllIconsHelp" xml:space="preserve">
+    <value>أظهر أيقونة كل تطبيق على شريط المهام بدل إخفائها. وعند الإيقاف يعود كل شيء كما كان في Windows.</value>
+  </data>
+  <data name="ToolShowAllIconsKeywords" xml:space="preserve">
+    <value>إظهار مخفية شريط المهام منطقة الإعلامات tray hidden icons</value>
+  </data>
+  <data name="ToolKeepAwake" xml:space="preserve">
+    <value>منع السكون</value>
+  </data>
+  <data name="ToolKeepAwakeHelp" xml:space="preserve">
+    <value>يبقى الكمبيوتر والشاشة دون سكون حتى توقف هذا الخيار أو تخرج من Tray's Funeral.</value>
+  </data>
+  <data name="ToolKeepAwakeKeywords" xml:space="preserve">
+    <value>سكون إسبات شاشة طاقة sleep awake</value>
+  </data>
+  <data name="ToolVolumeMixer" xml:space="preserve">
+    <value>مستوى الصوت</value>
+  </data>
+  <data name="ToolVolumeMixerHelp" xml:space="preserve">
+    <value>افتح «خالط مستوى الصوت» في Windows لضبط صوت كل تطبيق.</value>
+  </data>
+  <data name="ToolVolumeMixerKeywords" xml:space="preserve">
+    <value>صوت خالط سماعات sound volume mixer</value>
+  </data>
+  <data name="ToolScreenshot" xml:space="preserve">
+    <value>لقطة شاشة</value>
+  </data>
+  <data name="ToolScreenshotHelp" xml:space="preserve">
+    <value>ابدأ «أداة القطع» لالتقاط جزء من الشاشة.</value>
+  </data>
+  <data name="ToolScreenshotKeywords" xml:space="preserve">
+    <value>التقاط قطع شاشة snip screenshot capture</value>
+  </data>
+  <data name="ToolClipboardHistory" xml:space="preserve">
+    <value>الحافظة</value>
+  </data>
+  <data name="ToolClipboardHistoryHelp" xml:space="preserve">
+    <value>افتح محفوظات الحافظة، كما يفعل Windows+V.</value>
+  </data>
+  <data name="ToolClipboardHistoryKeywords" xml:space="preserve">
+    <value>لصق نسخ محفوظات paste copy clipboard</value>
+  </data>
+  <data name="ToolTaskManager" xml:space="preserve">
+    <value>إدارة المهام</value>
+  </data>
+  <data name="ToolTaskManagerHelp" xml:space="preserve">
+    <value>افتح «إدارة المهام».</value>
+  </data>
+  <data name="ToolTaskManagerKeywords" xml:space="preserve">
+    <value>عمليات معالج إنهاء task manager taskmgr</value>
+  </data>
+  <data name="ToolStartupApps" xml:space="preserve">
+    <value>بدء التشغيل</value>
+  </data>
+  <data name="ToolStartupAppsHelp" xml:space="preserve">
+    <value>اختر التطبيقات التي تبدأ عند تسجيل دخولك.</value>
+  </data>
+  <data name="ToolStartupAppsKeywords" xml:space="preserve">
+    <value>بدء تسجيل الدخول تشغيل تلقائي startup</value>
+  </data>
+  <data name="ToolMemory" xml:space="preserve">
+    <value>الذاكرة</value>
+  </data>
+  <data name="ToolMemoryHelp" xml:space="preserve">
+    <value>اعرف أي التطبيقات تستخدم أكبر قدر من الذاكرة الآن، مع جمع كل عملياتها.</value>
+  </data>
+  <data name="ToolMemoryKeywords" xml:space="preserve">
+    <value>ذاكرة رام استهلاك memory ram</value>
+  </data>
+  <data name="ToolStateOn" xml:space="preserve">
+    <value>تشغيل</value>
+  </data>
+  <data name="ToolStateOff" xml:space="preserve">
+    <value>إيقاف</value>
+  </data>
+  <data name="StatusShowAllOn" xml:space="preserve">
+    <value>تظهر أيقونة كل تطبيق على شريط المهام</value>
+  </data>
+  <data name="StatusShowAllOff" xml:space="preserve">
+    <value>عادت أيقونات شريط المهام كما كانت</value>
+  </data>
+  <data name="StatusShowAllFailed" xml:space="preserve">
+    <value>تعذّر تغيير الأيقونات الظاهرة على شريط المهام</value>
+  </data>
+  <data name="StatusKeepAwakeOn" xml:space="preserve">
+    <value>لن يدخل الكمبيوتر في السكون حتى توقف هذا الخيار</value>
+  </data>
+  <data name="StatusKeepAwakeOff" xml:space="preserve">
+    <value>يمكن للكمبيوتر أن يدخل في السكون من جديد</value>
+  </data>
+  <data name="StatusLaunchFailed" xml:space="preserve">
+    <value>تعذّر فتح {0}</value>
+  </data>
+  <data name="StatusClickFailed" xml:space="preserve">
+    <value>تعذّر العثور على أيقونة {0} في منطقة الإعلامات</value>
+  </data>
+  <data name="StatusPinned" xml:space="preserve">
+    <value>ثُبّت {0} في الأعلى</value>
+  </data>
+  <data name="StatusUnpinned" xml:space="preserve">
+    <value>أُلغي تثبيت {0}</value>
+  </data>
+  <data name="StatusNotInTray" xml:space="preserve">
+    <value>ليس في منطقة الإعلامات</value>
+  </data>
+  <data name="StatusUnidentified" xml:space="preserve">
+    <value>تعذّر معرفة البرنامج الذي يملكه</value>
+  </data>
+  <data name="RowMenuAppMenu.Text" xml:space="preserve">
+    <value>فتح قائمته</value>
+  </data>
+  <data name="RowMenuPin.Text" xml:space="preserve">
+    <value>تثبيت في الأعلى</value>
+  </data>
+  <data name="RowMenuUnpin.Text" xml:space="preserve">
+    <value>إلغاء التثبيت</value>
+  </data>
+  <data name="RowMenuEnd.Text" xml:space="preserve">
+    <value>إنهاء المهمة</value>
+  </data>
+  <data name="RowMenuStart.Text" xml:space="preserve">
+    <value>تشغيل</value>
+  </data>
+  <data name="MemoryListView.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>التطبيقات الأكثر استخدامًا للذاكرة</value>
+  </data>
+  <data name="MemoryEndButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>إنهاء المهمة</value>
+  </data>
+  <data name="MemoryEndButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>إنهاء المهمة</value>
+  </data>
+  <data name="StatusReadingMemory" xml:space="preserve">
+    <value>جارٍ قراءة استخدام الذاكرة</value>
+  </data>
+  <data name="StatusMemoryRead" xml:space="preserve">
+    <value>جُمعت عمليات كل تطبيق معًا</value>
+  </data>
+  <data name="StatusMemoryFailed" xml:space="preserve">
+    <value>تعذّرت قراءة استخدام الذاكرة</value>
+  </data>
+  <data name="FailedMemory.Text" xml:space="preserve">
+    <value>تعذّرت قراءة استخدام الذاكرة. اختر «تحديث» أو اضغط F5 للمحاولة مرة أخرى.</value>
+  </data>
+  <data name="ProcessCountOne" xml:space="preserve">
+    <value>عملية واحدة</value>
+  </data>
+  <data name="ProcessCountTwo" xml:space="preserve">
+    <value>عمليتان</value>
+  </data>
+  <data name="ProcessCountFew" xml:space="preserve">
+    <value>{0} عمليات</value>
+  </data>
+  <data name="ProcessCountMany" xml:space="preserve">
+    <value>{0} عملية</value>
+  </data>
+  <data name="ConfirmEndAppTitle" xml:space="preserve">
+    <value>هل تريد إنهاء هذا التطبيق وكل عملياته؟</value>
+  </data>
+  <data name="SettingsShortcutHeader.Text" xml:space="preserve">
+    <value>اختصار لوحة المفاتيح</value>
+  </data>
+  <data name="SettingsShortcutHelp.Text" xml:space="preserve">
+    <value>يفتح Tray's Funeral من أي تطبيق. اختر المفاتيح ثم «استخدام هذا الاختصار».</value>
+  </data>
+  <data name="KeyWindows.Content" xml:space="preserve">
+    <value>Windows</value>
+  </data>
+  <data name="KeyCtrl.Content" xml:space="preserve">
+    <value>Ctrl</value>
+  </data>
+  <data name="KeyAlt.Content" xml:space="preserve">
+    <value>Alt</value>
+  </data>
+  <data name="KeyShift.Content" xml:space="preserve">
+    <value>Shift</value>
+  </data>
+  <data name="HotkeyKeyBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>المفتاح</value>
+  </data>
+  <data name="ApplyHotkeyButton.Content" xml:space="preserve">
+    <value>استخدام هذا الاختصار</value>
+  </data>
+  <data name="RemoveHotkeyButton.Content" xml:space="preserve">
+    <value>إيقاف</value>
+  </data>
+  <data name="HotkeyInUse" xml:space="preserve">
+    <value>يُفتح بالضغط على {0}</value>
+  </data>
+  <data name="HotkeyConflict" xml:space="preserve">
+    <value>تطبيق آخر يستخدم {0}. اختر مفاتيح أخرى.</value>
+  </data>
+  <data name="HotkeyInvalid" xml:space="preserve">
+    <value>استخدم مفتاحًا مع Windows أو Ctrl أو Alt.</value>
+  </data>
+  <data name="HotkeyOff" xml:space="preserve">
+    <value>لا يوجد اختصار. افتح Tray's Funeral من أيقونته.</value>
+  </data>
+  <data name="ShowAllToggle.Header" xml:space="preserve">
+    <value>إظهار كل الأيقونات على شريط المهام</value>
+  </data>
+  <data name="ShowAllNoteWindows11" xml:space="preserve">
+    <value>يضبط أيقونة كل تطبيق لتظهر على شريط المهام كما تفعل «الإعدادات» لتطبيق واحد في كل مرة. وعند الإيقاف تعود كل أيقونة إلى ما كانت عليه.</value>
+  </data>
+  <data name="ShowAllNoteWindows10" xml:space="preserve">
+    <value>يشغّل إعداد Windows «إظهار كل الأيقونات والإعلامات على شريط المهام دائمًا». وعند الإيقاف يعود كما كان.</value>
+  </data>
+  <data name="TaskbarSettingsLink.Content" xml:space="preserve">
+    <value>إعدادات شريط المهام في Windows</value>
+  </data>
+  <data name="StartupToggle.Header" xml:space="preserve">
+    <value>البدء مع Windows</value>
+  </data>
+  <data name="StartupNoteBlocked" xml:space="preserve">
+    <value>أُوقف من «إدارة المهام». شغّله من هناك في «تطبيقات بدء التشغيل».</value>
+  </data>
+  <data name="StartupNoteUnavailable" xml:space="preserve">
+    <value>لا يمكن لهذه النسخة أن تبدأ مع Windows.</value>
+  </data>
+  <data name="MemoryDetail" xml:space="preserve">
+    <value>{0}، {1}</value>
+  </data>
+  <data name="ShowAllToggle.OnContent" xml:space="preserve">
+    <value>تشغيل</value>
+  </data>
+  <data name="ShowAllToggle.OffContent" xml:space="preserve">
+    <value>إيقاف</value>
+  </data>
+  <data name="StartupToggle.OnContent" xml:space="preserve">
+    <value>تشغيل</value>
+  </data>
+  <data name="StartupToggle.OffContent" xml:space="preserve">
+    <value>إيقاف</value>
   </data>
 </root>

@@ -7,6 +7,38 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Tray hub
+- One flyout for the whole notification area, opened from the tray icon or Win+Alt+A (changeable in Settings; a
+  shortcut another app already has is refused and the old one stays). The search box has focus: type, Enter runs the
+  first match, Down moves into the results.
+- Every tray app by name, hidden ones included. On Windows 11 the owning program comes from the NotifyIconSettings
+  records, confirmed with `Shell_NotifyIconGetRect`, instead of the window handle UI Automation does not have; the old
+  scan listed nothing on Windows 11 because of that. Icons whose program cannot be told are listed for clicking only.
+- Click a row (or Enter) and the app gets its own icon's click; "Open its menu" gives its right-click menu. Done with
+  UI Automation and ordinary mouse input, never inside Explorer.
+- Pin apps to the top; pinned apps stay listed, with Start, when they are not running.
+- Memory on each row is now all of the program's processes added up.
+- Quick tools: All icons (per-app IsPromoted on Windows 11, EnableAutoTray on Windows 10, with every old value saved
+  and written back when turned off), Keep awake, Volume mixer, Snipping Tool, Clipboard history, Task Manager,
+  Startup apps, and a Memory page listing the ten apps using the most memory, with End task.
+- Settings page: the shortcut, show all icons, and Start with Windows (startup task in the Store build, this user's
+  Run value in the zip build; off by default).
+- Row menus open from right-click, Shift+F10 or the Menu key on the focused row.
+- The flyout is sized for the display's scale instead of in physical pixels.
+- `--tray-report <file>` writes what the app sees in the notification area, for bug reports; the Screenshots workflow
+  runs it on Windows Server 2025 against a test icon and draws six screens in both languages and themes.
+- Research and plan: `docs/research/tray-replacement-2026-12.md`, `docs/VISION.md`.
+
+### Open-source launch
+- Search box on both pages, sort by tray order, name or memory, Restart and Open file location on the row menu, the
+  date a startup entry was disabled, and Narrator support (row names, announced status, separate empty, no match and
+  failed states). Ctrl+F and F5.
+- CI actions pinned by commit, `permissions: {}`, `windows-2025`; a release workflow that publishes unsigned x64 and
+  ARM64 zips with `SHA256SUMS` on `v*` tags, with the runtime licence and notice files inside.
+- Code of conduct (Contributor Covenant 2.1), donation channels that pay out to Egypt (`docs/DONATE.md`,
+  `.github/FUNDING.yml`), release, SignPath and winget steps (`docs/RELEASING.md`), contributor ideas, issue forms
+  and a pull request template.
+
 ### Look and copy
 - Fixed: the flyout never opened. It asked for `SystemAcrylicElementBackgroundBrush`, a UWP brush WinUI 3 does not have, and failed to load.
 - The flyout follows the Windows 11 flyout style: acrylic backdrop on the window, the type ramp, theme colours, one accent button, status as secondary text instead of green and grey badges, one End task or Start button per row, and a line that says why a list is empty.

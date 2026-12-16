@@ -53,6 +53,35 @@ public class StartupServiceTests
     }
 
     [Fact]
+    public async Task A_disabled_entry_says_when_it_was_disabled()
+    {
+        _store.Run[StartupScope.CurrentUser].AddRange([new StartupValue("On", Steam), new StartupValue("Off", Steam)]);
+        _store.Approvals[(StartupScope.CurrentUser, ApprovalList.Run, "Off")] = StartupApproval.Encode(false, Now.UtcDateTime);
+
+        var entries = await _service.LoadAsync();
+
+        Assert.Null(entries[0].DisabledAt);
+        Assert.Equal("", entries[0].DisabledOn);
+        Assert.Equal(Now.UtcDateTime, entries[1].DisabledAt);
+        Assert.Equal(Now.UtcDateTime.ToLocalTime().ToString("d", System.Globalization.CultureInfo.CurrentCulture), entries[1].DisabledOn);
+        Assert.Equal("LocationUserRun", entries[1].Note);
+    }
+
+    [Fact]
+    public async Task Each_entry_knows_the_file_it_starts()
+    {
+        _store.Run[StartupScope.CurrentUser].AddRange([
+            new StartupValue("Steam", Steam),
+            new StartupValue("Relative", "agent.exe --tray"),
+        ]);
+        _store.Shortcuts[StartupScope.CurrentUser].Add(new StartupShortcut("Notes.lnk", @"C:\Startup\Notes.lnk"));
+
+        var entries = await _service.LoadAsync();
+
+        Assert.Equal(new[] { @"C:\Program Files\Steam\steam.exe", null, @"C:\Startup\Notes.lnk" }, entries.Select(e => e.FilePath));
+    }
+
+    [Fact]
     public async Task Windows_components_are_read_only()
     {
         _store.Run[StartupScope.CurrentUser].Add(new StartupValue("Security", @"C:\Windows\system32\SecurityHealthSystray.exe"));

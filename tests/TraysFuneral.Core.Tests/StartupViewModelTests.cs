@@ -10,12 +10,13 @@ public class StartupViewModelTests
 {
     private readonly FakeStartupStore _store = new();
     private readonly FakeDialogService _dialogs = new();
+    private readonly FakeShellService _explorer = new();
     private readonly StartupViewModel _viewModel;
 
     public StartupViewModelTests()
     {
         var localizer = new FakeLocalizer();
-        _viewModel = new StartupViewModel(new StartupService(_store, TestSystem.Guard, localizer), _dialogs, localizer);
+        _viewModel = new StartupViewModel(new StartupService(_store, TestSystem.Guard, localizer), _dialogs, localizer, _explorer);
         _store.Run[StartupScope.CurrentUser].AddRange([
             new StartupValue("Steam", @"C:\Program Files\Steam\steam.exe"),
             new StartupValue("Discord", @"C:\Users\me\AppData\Local\Discord\Update.exe --processStart Discord.exe"),
@@ -125,6 +126,66 @@ public class StartupViewModelTests
     }
 
     [Fact]
+    public async Task The_search_box_narrows_the_list_and_bulk_actions_follow_it()
+    {
+        await _viewModel.RefreshCommand.ExecuteAsync(null);
+        _viewModel.ToggleSelectAllCommand.Execute(null);
+
+        _viewModel.FilterText = "discord";
+        Assert.Equal(new[] { "Discord" }, _viewModel.Entries.Select(e => e.Name));
+        await _viewModel.DisableSelectedCommand.ExecuteAsync(null);
+
+        Assert.DoesNotContain("Steam", Assert.Single(_dialogs.Requests).Message, StringComparison.Ordinal);
+        Assert.True(_store.IsEnabled(ApprovalList.Run, "Steam"));
+        Assert.False(_store.IsEnabled(ApprovalList.Run, "Discord"));
+    }
+
+    [Fact]
+    public async Task No_matches_is_not_empty()
+    {
+        await _viewModel.RefreshCommand.ExecuteAsync(null);
+
+        _viewModel.FilterText = "zoom";
+
+        Assert.True(_viewModel.NoMatches);
+        Assert.False(_viewModel.IsEmpty);
+    }
+
+    [Fact]
+    public async Task Open_file_location_shows_the_program_the_entry_starts()
+    {
+        await _viewModel.RefreshCommand.ExecuteAsync(null);
+
+        await _viewModel.OpenFileLocationCommand.ExecuteAsync(_viewModel.Entries[0]);
+
+        Assert.Equal(new[] { @"C:\Program Files\Steam\steam.exe" }, _explorer.Shown);
+    }
+
+    [Fact]
+    public async Task Open_file_location_reports_an_entry_without_a_path()
+    {
+        _store.Run[StartupScope.CurrentUser].Add(new StartupValue("Bare", "agent.exe"));
+        await _viewModel.RefreshCommand.ExecuteAsync(null);
+
+        await _viewModel.OpenFileLocationCommand.ExecuteAsync(_viewModel.Entries.Single(e => e.Name == "Bare"));
+
+        Assert.Empty(_explorer.Shown);
+        Assert.Equal("StatusOpenLocationFailed[Bare]", _viewModel.StatusText);
+    }
+
+    [Fact]
+    public async Task A_failed_load_says_so_in_the_list()
+    {
+        var failing = new StartupViewModel(new FailingStartupService(), _dialogs, new FakeLocalizer(), _explorer);
+
+        await failing.RefreshCommand.ExecuteAsync(null);
+
+        Assert.True(failing.LoadFailed);
+        Assert.False(failing.IsEmpty);
+        Assert.Equal("StatusStartupFailed", failing.StatusText);
+    }
+
+    [Fact]
     public void The_confirmation_lists_at_most_eight_names()
     {
         var names = Enumerable.Range(1, 10).Select(i => $"App {i}").ToList();
@@ -136,4 +197,14 @@ public class StartupViewModelTests
         Assert.EndsWith("ConfirmMore[2]", request.Message, StringComparison.Ordinal);
         Assert.Equal(("Title", "Button"), (request.Title, request.PrimaryButton));
     }
+}
+
+/// <summary>A startup service whose every load fails.</summary>
+internal sealed class FailingStartupService : IStartupService
+{
+    public Task<IReadOnlyList<StartupEntry>> LoadAsync(CancellationToken cancellationToken = default)
+        => Task.FromException<IReadOnlyList<StartupEntry>>(new InvalidOperationException("registry unavailable"));
+
+    public Task<bool> SetEnabledAsync(StartupEntry entry, bool enabled, CancellationToken cancellationToken = default)
+        => Task.FromResult(false);
 }
