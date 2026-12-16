@@ -34,4 +34,9 @@
   <ItemGroup>
     <Content Include="Assets\**" />
   </ItemGroup>
+
+  <!-- The licence and the third-party notices (packages and Saqr Icons) travel with every build and package. -->
+  <ItemGroup>
+    <Content Include="..\..\LICENSE;..\..\THIRD-PARTY-NOTICES.md" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

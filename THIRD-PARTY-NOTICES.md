@@ -17,9 +17,41 @@ Build-time only, not shipped: Microsoft.Windows.SDK.BuildTools (Microsoft Window
 
 The Windows App SDK license lets apps redistribute its runtime on condition that end users accept terms that protect Microsoft at least as much as that license. The Microsoft Store's standard application license terms are intended to cover this; confirm before you publish with custom terms. Full text: the `license.txt` file inside the Microsoft.WindowsAppSDK NuGet package.
 
+## Saqr Icons
+
+The interface icons are path data from Saqr Icons at commit `c51c2452f5b4608e3c944fbc9781f37bc9731cf0`, compiled into
+the app. Details in [docs/ICON-LICENSES.md](docs/ICON-LICENSES.md).
+
+Icons provided by Saqr Icons (https://icons.saqrcorp.tech/), based on Lucide (https://lucide.dev/). Licensed under
+CC BY 4.0 and ISC.
+
+- Saqr Tech's changes (stroke width, caps and joins): Creative Commons Attribution 4.0,
+  https://creativecommons.org/licenses/by/4.0/
+- Lucide: ISC License, below.
+- `arrow-left`, which Lucide derives from Feather: MIT License, copyright (c) 2013-present Cole Bemis (text in the
+  MIT License section below).
+
+```
+ISC License
+
+Copyright (c) 2026 Lucide Icons and Contributors
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+```
+
 ## MIT License
 
-Applies to H.NotifyIcon, CommunityToolkit.Mvvm, Interop.UIAutomationClient, System.Drawing.Common and Microsoft.Win32.SystemEvents, with the copyright lines above.
+Applies to H.NotifyIcon, CommunityToolkit.Mvvm, Interop.UIAutomationClient, System.Drawing.Common and Microsoft.Win32.SystemEvents, with the copyright lines above, and to the Feather-derived `arrow-left` icon, copyright (c) 2013-present Cole Bemis.
 
 ```
 Permission is hereby granted, free of charge, to any person obtaining a copy
