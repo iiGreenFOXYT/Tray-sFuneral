@@ -66,6 +66,7 @@ public sealed partial class MainWindow : Window
     }
 
     /// <summary>Opens the flyout, unless it is already open.</summary>
+    [RelayCommand]
     public void ShowFlyout()
     {
         if (_flyoutPanel is not null)
@@ -81,12 +82,8 @@ public sealed partial class MainWindow : Window
         _flyoutPanel.Activate();
     }
 
-    private void OnShowClick(object? sender, RoutedEventArgs e)
-    {
-        ShowFlyout();
-    }
-
-    private void OnExitClick(object? sender, RoutedEventArgs e)
+    [RelayCommand]
+    private void Exit()
     {
         TrayIcon.Dispose();
         Application.Current.Exit();
