@@ -32,6 +32,28 @@ public class TrayAppsViewModelTests
     }
 
     [Fact]
+    public async Task Empty_only_after_a_scan_that_found_nothing()
+    {
+        Assert.False(_viewModel.IsEmpty);
+
+        await _viewModel.RefreshCommand.ExecuteAsync(null);
+        Assert.True(_viewModel.IsEmpty);
+
+        await LoadAsync("Discord");
+        Assert.False(_viewModel.IsEmpty);
+    }
+
+    [Fact]
+    public async Task A_failed_scan_is_not_shown_as_empty()
+    {
+        _icons.Failure = new InvalidOperationException("UI Automation is not available");
+
+        await _viewModel.RefreshCommand.ExecuteAsync(null);
+
+        Assert.False(_viewModel.IsEmpty);
+    }
+
+    [Fact]
     public async Task Refresh_reports_a_failed_scan()
     {
         _icons.Failure = new InvalidOperationException("UI Automation is not available");

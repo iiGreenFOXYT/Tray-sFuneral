@@ -4,14 +4,47 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:icons="using:TraysFuneral.Icons"
     mc:Ignorable="d">
 
     <!--
+      Drawn like the flyouts Windows opens from the notification area: the acrylic backdrop on the window itself,
+      the type ramp styles, theme brushes for every colour, one accent button. See docs/research/design.md.
       All text comes from Strings/<language>/Resources.resw, through x:Uid or the view models.
-      x:Bind on a Window cannot use converters (a Window has no Resources), so visibility binds to bools,
-      which x:Bind turns into Visibility itself.
+      x:Bind on a Window cannot use converters (a Window has no Resources), so page visibility binds to bools,
+      which x:Bind turns into Visibility itself. Inside data templates, {Binding} uses the converters in App.xaml.
     -->
-    <Grid x:Name="RootGrid" Background="{ThemeResource AcrylicBackgroundFillColorDefaultBrush}">
+    <Window.SystemBackdrop>
+        <DesktopAcrylicBackdrop />
+    </Window.SystemBackdrop>
+
+    <Grid x:Name="RootGrid">
+        <Grid.Resources>
+            <Style x:Key="IconButtonStyle" TargetType="Button" BasedOn="{StaticResource DefaultButtonStyle}">
+                <Setter Property="Width" Value="32" />
+                <Setter Property="Height" Value="32" />
+                <Setter Property="Padding" Value="0" />
+                <Setter Property="Background" Value="Transparent" />
+                <Setter Property="BorderBrush" Value="Transparent" />
+            </Style>
+            <Style x:Key="SecondaryCaptionStyle" TargetType="TextBlock" BasedOn="{StaticResource CaptionTextBlockStyle}">
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+                <Setter Property="TextWrapping" Value="NoWrap" />
+                <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            </Style>
+            <Style x:Key="RowNameStyle" TargetType="TextBlock" BasedOn="{StaticResource BodyTextBlockStyle}">
+                <Setter Property="TextWrapping" Value="NoWrap" />
+                <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            </Style>
+            <Style x:Key="EmptyTextStyle" TargetType="TextBlock" BasedOn="{StaticResource BodyTextBlockStyle}">
+                <Setter Property="Foreground" Value="{ThemeResource TextFillColorSecondaryBrush}" />
+                <Setter Property="TextAlignment" Value="Center" />
+                <Setter Property="HorizontalAlignment" Value="Center" />
+                <Setter Property="VerticalAlignment" Value="Center" />
+                <Setter Property="Margin" Value="32" />
+            </Style>
+        </Grid.Resources>
+
         <Grid.KeyboardAccelerators>
             <KeyboardAccelerator Modifiers="Control" Key="A" Invoked="OnSelectAllInvoked" />
             <KeyboardAccelerator Key="Delete" Invoked="OnDeleteInvoked" />
@@ -24,8 +57,8 @@
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
 
-        <!-- Header -->
-        <Grid Grid.Row="0" Padding="16,12,8,8">
+        <!-- Header: back (startup page only), title, startup page, refresh -->
+        <Grid Grid.Row="0" Padding="12,8,8,4" ColumnSpacing="4">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
@@ -37,55 +70,49 @@
                 x:Name="BackButton"
                 x:Uid="BackButton"
                 Grid.Column="0"
-                Width="32" Height="32" Padding="0"
+                Style="{StaticResource IconButtonStyle}"
                 Visibility="{x:Bind ViewModel.ShowStartupPage, Mode=OneWay}"
                 Command="{x:Bind ViewModel.CloseStartupCommand}">
-                <FontIcon Glyph="&#xE72B;" FontSize="16" MirroredWhenRightToLeft="True" />
+                <icons:SaqrIcon Icon="arrow-left" MirroredWhenRightToLeft="True" />
             </Button>
 
             <TextBlock
                 Grid.Column="1"
                 Text="{x:Bind ViewModel.Header, Mode=OneWay}"
-                FontSize="16" FontWeight="SemiBold"
+                Style="{StaticResource BodyStrongTextBlockStyle}"
+                TextWrapping="NoWrap"
+                TextTrimming="CharacterEllipsis"
                 VerticalAlignment="Center"
-                Margin="8,0,0,0" />
+                Margin="4,0" />
 
             <Button
                 x:Uid="StartupButton"
                 Grid.Column="2"
-                Width="32" Height="32" Padding="0"
+                Style="{StaticResource IconButtonStyle}"
+                Visibility="{x:Bind ViewModel.ShowTrayPage, Mode=OneWay}"
                 Command="{x:Bind ViewModel.OpenStartupCommand}">
-                <FontIcon Glyph="&#xE713;" FontSize="16" />
+                <icons:SaqrIcon Icon="gauge" />
             </Button>
 
             <Button
                 x:Uid="RefreshButton"
                 Grid.Column="3"
-                Width="32" Height="32" Padding="0"
+                Style="{StaticResource IconButtonStyle}"
                 Command="{x:Bind ViewModel.RefreshCommand}">
-                <FontIcon Glyph="&#xE72C;" FontSize="16" />
+                <icons:SaqrIcon Icon="refresh-cw" />
             </Button>
         </Grid>
 
-        <!-- Main content: Tray app list -->
-        <Grid
-            Grid.Row="1"
-            Visibility="{x:Bind ViewModel.ShowTrayPage, Mode=OneWay}">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="*" />
-                <RowDefinition Height="Auto" />
-            </Grid.RowDefinitions>
-
+        <!-- Tray page -->
+        <Grid Grid.Row="1" Visibility="{x:Bind ViewModel.ShowTrayPage, Mode=OneWay}">
             <ListView
-                Grid.Row="0"
                 x:Name="TrayListView"
                 ItemsSource="{x:Bind ViewModel.Tray.Apps}"
                 SelectionMode="None"
-                ScrollViewer.VerticalScrollBarVisibility="Auto"
-                Padding="0">
+                Padding="4,0,4,8">
                 <ListView.ItemTemplate>
                     <DataTemplate>
-                        <Grid Padding="12,8" ColumnSpacing="8">
+                        <Grid Padding="0,6" ColumnSpacing="4" ToolTipService.ToolTip="{Binding ExePath}">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
@@ -93,77 +120,59 @@
                             </Grid.ColumnDefinitions>
 
                             <CheckBox
-                                Grid.Column="0"
                                 MinWidth="0"
                                 IsChecked="{Binding IsSelected, Mode=TwoWay}"
                                 AutomationProperties.Name="{Binding Name}"
                                 VerticalAlignment="Center" />
 
-                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="8,0,0,0">
-                                <TextBlock Text="{Binding Name}" FontSize="14" TextTrimming="CharacterEllipsis" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Name}" Style="{StaticResource RowNameStyle}" />
                                 <TextBlock
-                                    Text="{Binding ExePath}"
-                                    FontSize="11" Opacity="0.6"
-                                    TextTrimming="CharacterEllipsis" />
+                                    Text="{Binding IsRunning, Converter={StaticResource BoolToStatusTextConverter}}"
+                                    Style="{StaticResource SecondaryCaptionStyle}" />
                             </StackPanel>
 
-                            <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Spacing="4">
-                                <Border
-                                    Background="{Binding IsRunning, Converter={StaticResource BoolToStatusBrushConverter}}"
-                                    CornerRadius="4" Padding="6,2">
-                                    <TextBlock
-                                        Text="{Binding IsRunning, Converter={StaticResource BoolToStatusTextConverter}}"
-                                        FontSize="11" Foreground="White" />
-                                </Border>
+                            <!-- One action per row: End task while the app runs, Start once it has ended. -->
+                            <Button
+                                x:Uid="RowKillButton"
+                                Grid.Column="2"
+                                Style="{StaticResource IconButtonStyle}"
+                                Visibility="{Binding IsRunning, Converter={StaticResource BoolToVisibilityConverter}}"
+                                Command="{Binding DataContext.Tray.EndAppCommand, ElementName=RootGrid}"
+                                CommandParameter="{Binding}">
+                                <icons:SaqrIcon Icon="circle-stop" />
+                            </Button>
 
-                                <Button
-                                    x:Uid="RowKillButton"
-                                    Width="28" Height="28" Padding="0"
-                                    Command="{Binding DataContext.Tray.EndAppCommand, ElementName=RootGrid}"
-                                    CommandParameter="{Binding}">
-                                    <FontIcon Glyph="&#xE711;" FontSize="12" />
-                                </Button>
-
-                                <Button
-                                    x:Uid="RowStartButton"
-                                    Width="28" Height="28" Padding="0"
-                                    Command="{Binding DataContext.Tray.StartAppCommand, ElementName=RootGrid}"
-                                    CommandParameter="{Binding}">
-                                    <FontIcon Glyph="&#xE768;" FontSize="12" />
-                                </Button>
-                            </StackPanel>
+                            <Button
+                                x:Uid="RowStartButton"
+                                Grid.Column="2"
+                                Style="{StaticResource IconButtonStyle}"
+                                Visibility="{Binding IsRunning, Converter={StaticResource BoolToVisibilityConverter}, ConverterParameter=Invert}"
+                                Command="{Binding DataContext.Tray.StartAppCommand, ElementName=RootGrid}"
+                                CommandParameter="{Binding}">
+                                <icons:SaqrIcon Icon="circle-play" />
+                            </Button>
                         </Grid>
                     </DataTemplate>
                 </ListView.ItemTemplate>
             </ListView>
 
             <TextBlock
-                Grid.Row="1"
-                Text="{x:Bind ViewModel.Tray.StatusText, Mode=OneWay}"
-                FontSize="11" Opacity="0.7"
-                TextWrapping="Wrap"
-                Padding="12,0,12,8" />
+                x:Uid="EmptyTray"
+                Style="{StaticResource EmptyTextStyle}"
+                Visibility="{x:Bind ViewModel.Tray.IsEmpty, Mode=OneWay}" />
         </Grid>
 
-        <!-- Startup page content -->
-        <Grid
-            Grid.Row="1"
-            Visibility="{x:Bind ViewModel.ShowStartupPage, Mode=OneWay}">
-            <Grid.RowDefinitions>
-                <RowDefinition Height="*" />
-                <RowDefinition Height="Auto" />
-            </Grid.RowDefinitions>
-
+        <!-- Startup page -->
+        <Grid Grid.Row="1" Visibility="{x:Bind ViewModel.ShowStartupPage, Mode=OneWay}">
             <ListView
-                Grid.Row="0"
                 x:Name="StartupListView"
                 ItemsSource="{x:Bind ViewModel.Startup.Entries}"
                 SelectionMode="None"
-                ScrollViewer.VerticalScrollBarVisibility="Auto"
-                Padding="0">
+                Padding="4,0,4,8">
                 <ListView.ItemTemplate>
                     <DataTemplate>
-                        <Grid Padding="12,8" ColumnSpacing="8">
+                        <Grid Padding="0,6" ColumnSpacing="4" ToolTipService.ToolTip="{Binding Command}">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="*" />
@@ -171,94 +180,70 @@
                             </Grid.ColumnDefinitions>
 
                             <CheckBox
-                                Grid.Column="0"
                                 MinWidth="0"
                                 IsChecked="{Binding IsSelected, Mode=TwoWay}"
                                 IsEnabled="{Binding CanChange}"
                                 AutomationProperties.Name="{Binding Name}"
                                 VerticalAlignment="Center" />
 
-                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="8,0,0,0">
-                                <TextBlock Text="{Binding Name}" FontSize="14" TextTrimming="CharacterEllipsis" />
-                                <TextBlock Text="{Binding Command}" FontSize="11" Opacity="0.6" TextTrimming="CharacterEllipsis" />
-                                <TextBlock Text="{Binding Note}" FontSize="11" Opacity="0.6" TextTrimming="CharacterEllipsis" />
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock Text="{Binding Name}" Style="{StaticResource RowNameStyle}" />
+                                <TextBlock Text="{Binding Note}" Style="{StaticResource SecondaryCaptionStyle}" />
                             </StackPanel>
 
-                            <Border
+                            <TextBlock
                                 Grid.Column="2"
-                                Background="{Binding IsEnabled, Converter={StaticResource BoolToStatusBrushConverter}}"
-                                CornerRadius="4" Padding="6,2" VerticalAlignment="Center">
-                                <TextBlock
-                                    Text="{Binding IsEnabled, Converter={StaticResource BoolToEnabledTextConverter}}"
-                                    FontSize="11" Foreground="White" />
-                            </Border>
+                                Text="{Binding IsEnabled, Converter={StaticResource BoolToEnabledTextConverter}}"
+                                Style="{StaticResource SecondaryCaptionStyle}"
+                                VerticalAlignment="Center"
+                                Margin="8,0" />
                         </Grid>
                     </DataTemplate>
                 </ListView.ItemTemplate>
             </ListView>
 
             <TextBlock
-                Grid.Row="1"
-                Text="{x:Bind ViewModel.Startup.StatusText, Mode=OneWay}"
-                FontSize="11" Opacity="0.7"
-                TextWrapping="Wrap"
-                Padding="12,0,12,8" />
+                x:Uid="EmptyStartup"
+                Style="{StaticResource EmptyTextStyle}"
+                Visibility="{x:Bind ViewModel.Startup.IsEmpty, Mode=OneWay}" />
         </Grid>
 
-        <!-- Bottom action bar: Tray view -->
-        <Grid
+        <!-- Footer: what just happened, then the page's actions. The main action comes first, as in Windows dialogs. -->
+        <Border
             Grid.Row="2"
-            Padding="12,8,12,12"
-            ColumnSpacing="8"
-            Visibility="{x:Bind ViewModel.ShowTrayPage, Mode=OneWay}">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
+            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+            BorderThickness="0,1,0,0"
+            Padding="16,10,16,16">
+            <StackPanel Spacing="10">
+                <TextBlock
+                    Text="{x:Bind ViewModel.Tray.StatusText, Mode=OneWay}"
+                    Style="{StaticResource CaptionTextBlockStyle}"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    Visibility="{x:Bind ViewModel.ShowTrayPage, Mode=OneWay}" />
+                <TextBlock
+                    Text="{x:Bind ViewModel.Startup.StatusText, Mode=OneWay}"
+                    Style="{StaticResource CaptionTextBlockStyle}"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    Visibility="{x:Bind ViewModel.ShowStartupPage, Mode=OneWay}" />
 
-            <Button
-                x:Uid="KillSelectedButton"
-                Grid.Column="0"
-                HorizontalAlignment="Stretch"
-                Command="{x:Bind ViewModel.Tray.EndSelectedCommand}"
-                Style="{StaticResource AccentButtonStyle}" />
+                <StackPanel Orientation="Horizontal" Spacing="8" Visibility="{x:Bind ViewModel.ShowTrayPage, Mode=OneWay}">
+                    <Button
+                        x:Uid="KillSelectedButton"
+                        Command="{x:Bind ViewModel.Tray.EndSelectedCommand}"
+                        Style="{StaticResource AccentButtonStyle}" />
+                    <Button x:Uid="StartSelectedButton" Command="{x:Bind ViewModel.Tray.StartSelectedCommand}" />
+                    <Button x:Uid="KillAllButton" Command="{x:Bind ViewModel.Tray.EndAllCommand}" />
+                </StackPanel>
 
-            <Button
-                x:Uid="StartSelectedButton"
-                Grid.Column="1"
-                HorizontalAlignment="Stretch"
-                Command="{x:Bind ViewModel.Tray.StartSelectedCommand}" />
-
-            <Button
-                x:Uid="KillAllButton"
-                Grid.Column="2"
-                Command="{x:Bind ViewModel.Tray.EndAllCommand}" />
-        </Grid>
-
-        <!-- Bottom action bar: Startup view -->
-        <Grid
-            Grid.Row="2"
-            Padding="12,8,12,12"
-            ColumnSpacing="8"
-            Visibility="{x:Bind ViewModel.ShowStartupPage, Mode=OneWay}">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="*" />
-            </Grid.ColumnDefinitions>
-
-            <Button
-                x:Uid="DisableSelectedButton"
-                Grid.Column="0"
-                HorizontalAlignment="Stretch"
-                Command="{x:Bind ViewModel.Startup.DisableSelectedCommand}"
-                Style="{StaticResource AccentButtonStyle}" />
-
-            <Button
-                x:Uid="EnableSelectedButton"
-                Grid.Column="1"
-                HorizontalAlignment="Stretch"
-                Command="{x:Bind ViewModel.Startup.EnableSelectedCommand}" />
-        </Grid>
+                <StackPanel Orientation="Horizontal" Spacing="8" Visibility="{x:Bind ViewModel.ShowStartupPage, Mode=OneWay}">
+                    <Button
+                        x:Uid="DisableSelectedButton"
+                        Command="{x:Bind ViewModel.Startup.DisableSelectedCommand}"
+                        Style="{StaticResource AccentButtonStyle}" />
+                    <Button x:Uid="EnableSelectedButton" Command="{x:Bind ViewModel.Startup.EnableSelectedCommand}" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
     </Grid>
 </Window>

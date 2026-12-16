@@ -50,7 +50,7 @@
     <comment>Product name. Kept in Latin letters in every language.</comment>
   </data>
   <data name="AppDescription" xml:space="preserve">
-    <value>Close or restart the apps in your system tray and choose which apps start with Windows.</value>
+    <value>See the apps in your notification area, end the ones you don't need and start them again later. Choose which apps start with Windows.</value>
     <comment>Package description.</comment>
   </data>
   <data name="TrayMenuShow.Text" xml:space="preserve">
@@ -84,16 +84,16 @@
     <value>Refresh</value>
   </data>
   <data name="RowKillButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
-    <value>End this app</value>
+    <value>End task</value>
   </data>
   <data name="RowKillButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>End this app</value>
+    <value>End task</value>
   </data>
   <data name="RowStartButton.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
-    <value>Start this app</value>
+    <value>Start</value>
   </data>
   <data name="RowStartButton.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
-    <value>Start this app</value>
+    <value>Start</value>
   </data>
   <data name="KillSelectedButton.Content" xml:space="preserve">
     <value>End selected</value>
@@ -126,14 +126,14 @@
     <value>Ready</value>
   </data>
   <data name="StatusScanning" xml:space="preserve">
-    <value>Looking for tray apps</value>
+    <value>Looking for apps in the notification area</value>
   </data>
   <data name="StatusTrayFound" xml:space="preserve">
-    <value>Tray apps found: {0}</value>
+    <value>Apps in the notification area: {0}</value>
     <comment>{0} is a number.</comment>
   </data>
   <data name="StatusScanFailed" xml:space="preserve">
-    <value>Could not read the system tray</value>
+    <value>Couldn't read the notification area. Select Refresh to try again.</value>
   </data>
   <data name="StatusNothingSelected" xml:space="preserve">
     <value>Select at least one app first</value>
@@ -143,14 +143,14 @@
     <comment>{0} and {1} are numbers.</comment>
   </data>
   <data name="StatusEndFailed" xml:space="preserve">
-    <value>Could not end the selected apps. Windows components and apps running as administrator cannot be ended.</value>
+    <value>Couldn't end the selected apps. Apps running as administrator can't be ended from here.</value>
   </data>
   <data name="StatusEndedOne" xml:space="preserve">
     <value>Ended {0}</value>
     <comment>{0} is an app name.</comment>
   </data>
   <data name="StatusEndOneFailed" xml:space="preserve">
-    <value>Could not end {0}</value>
+    <value>Couldn't end {0}</value>
     <comment>{0} is an app name.</comment>
   </data>
   <data name="StatusStarted" xml:space="preserve">
@@ -158,14 +158,14 @@
     <comment>{0} and {1} are numbers.</comment>
   </data>
   <data name="StatusStartFailed" xml:space="preserve">
-    <value>Could not start the selected apps</value>
+    <value>Couldn't start the selected apps</value>
   </data>
   <data name="StatusStartedOne" xml:space="preserve">
     <value>Started {0}</value>
     <comment>{0} is an app name.</comment>
   </data>
   <data name="StatusStartOneFailed" xml:space="preserve">
-    <value>Could not start {0}</value>
+    <value>Couldn't start {0}</value>
     <comment>{0} is an app name.</comment>
   </data>
   <data name="StatusLoadingStartup" xml:space="preserve">
@@ -176,21 +176,21 @@
     <comment>{0} is a number.</comment>
   </data>
   <data name="StatusStartupFailed" xml:space="preserve">
-    <value>Could not read the startup list</value>
+    <value>Couldn't read the startup list</value>
   </data>
   <data name="StatusDisabledCount" xml:space="preserve">
     <value>Disabled {0} of {1}</value>
     <comment>{0} and {1} are numbers.</comment>
   </data>
   <data name="StatusDisableFailed" xml:space="preserve">
-    <value>Could not disable the selected apps</value>
+    <value>Couldn't disable the selected apps</value>
   </data>
   <data name="StatusEnabledCount" xml:space="preserve">
     <value>Enabled {0} of {1}</value>
     <comment>{0} and {1} are numbers.</comment>
   </data>
   <data name="StatusEnableFailed" xml:space="preserve">
-    <value>Could not enable the selected apps</value>
+    <value>Couldn't enable the selected apps</value>
   </data>
   <data name="LocationUserRun" xml:space="preserve">
     <value>Registry, this user</value>
@@ -217,7 +217,7 @@
     <value>End all listed apps?</value>
   </data>
   <data name="ConfirmEndMessage" xml:space="preserve">
-    <value>Unsaved work in these apps will be lost:</value>
+    <value>You'll lose any unsaved work in:</value>
     <comment>Followed by a list of app names.</comment>
   </data>
   <data name="ConfirmEndButton" xml:space="preserve">
@@ -227,7 +227,7 @@
     <value>Disable the selected startup apps?</value>
   </data>
   <data name="ConfirmDisableMessage" xml:space="preserve">
-    <value>These apps will not start with Windows until you enable them again:</value>
+    <value>These apps won't start with Windows until you enable them again:</value>
     <comment>Followed by a list of app names.</comment>
   </data>
   <data name="ConfirmDisableButton" xml:space="preserve">
@@ -239,5 +239,11 @@
   </data>
   <data name="DialogCancel" xml:space="preserve">
     <value>Cancel</value>
+  </data>
+  <data name="EmptyTray.Text" xml:space="preserve">
+    <value>No apps to show. Apps that are part of Windows aren't listed.</value>
+  </data>
+  <data name="EmptyStartup.Text" xml:space="preserve">
+    <value>No startup apps found.</value>
   </data>
 </root>

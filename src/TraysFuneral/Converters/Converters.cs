@@ -1,6 +1,5 @@
-using Microsoft.UI;
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Data;
-using Microsoft.UI.Xaml.Media;
 using TraysFuneral.Platform;
 
 namespace TraysFuneral.Converters;
@@ -29,15 +28,15 @@ public sealed partial class BoolToEnabledTextConverter : IValueConverter
         => throw new NotSupportedException();
 }
 
-/// <summary>Green for true, gray for false; used for both the running and the enabled badges.</summary>
-public sealed partial class BoolToStatusBrushConverter : IValueConverter
+/// <summary>
+/// Visible for true and collapsed for false; with ConverterParameter="Invert", the other way round.
+/// For {Binding} in data templates, where x:Bind's own bool to Visibility conversion is not available.
+/// </summary>
+public sealed partial class BoolToVisibilityConverter : IValueConverter
 {
-    private static readonly SolidColorBrush On = new(Colors.Green);
-    private static readonly SolidColorBrush Off = new(Colors.Gray);
-
     /// <inheritdoc />
     public object Convert(object value, Type targetType, object parameter, string language)
-        => value is true ? On : Off;
+        => (value is true) != (parameter is "Invert") ? Visibility.Visible : Visibility.Collapsed;
 
     /// <inheritdoc />
     public object ConvertBack(object value, Type targetType, object parameter, string language)

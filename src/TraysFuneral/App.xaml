@@ -11,7 +11,7 @@
 
             <converters:BoolToStatusTextConverter x:Key="BoolToStatusTextConverter" />
             <converters:BoolToEnabledTextConverter x:Key="BoolToEnabledTextConverter" />
-            <converters:BoolToStatusBrushConverter x:Key="BoolToStatusBrushConverter" />
+            <converters:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter" />
         </ResourceDictionary>
     </Application.Resources>
 </Application>

@@ -38,11 +38,16 @@ public sealed partial class TrayAppsViewModel : ObservableObject
         private set => SetProperty(ref _statusText, value);
     }
 
+    /// <summary>Gets whether the last scan worked and found nothing, so the page can say so instead of showing a blank list.</summary>
+    [ObservableProperty]
+    public partial bool IsEmpty { get; private set; }
+
     /// <summary>Scans the notification area again.</summary>
     [RelayCommand]
     private async Task RefreshAsync()
     {
         StatusText = _text.Get("StatusScanning");
+        IsEmpty = false;
         Apps.Clear();
 
         try
@@ -50,6 +55,7 @@ public sealed partial class TrayAppsViewModel : ObservableObject
             foreach (var app in await _service.ScanAsync())
                 Apps.Add(app);
 
+            IsEmpty = Apps.Count == 0;
             StatusText = _text.Format("StatusTrayFound", Apps.Count);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)

@@ -33,6 +33,19 @@ public class StartupViewModelTests
     }
 
     [Fact]
+    public async Task Empty_only_after_a_load_that_found_nothing()
+    {
+        await _viewModel.RefreshCommand.ExecuteAsync(null);
+        Assert.False(_viewModel.IsEmpty);
+
+        foreach (var list in _store.Run.Values)
+            list.Clear();
+        await _viewModel.RefreshCommand.ExecuteAsync(null);
+
+        Assert.True(_viewModel.IsEmpty);
+    }
+
+    [Fact]
     public async Task Select_all_skips_read_only_entries()
     {
         await _viewModel.RefreshCommand.ExecuteAsync(null);

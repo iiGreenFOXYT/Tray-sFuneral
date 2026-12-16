@@ -38,6 +38,10 @@ public sealed partial class StartupViewModel : ObservableObject
         private set => SetProperty(ref _statusText, value);
     }
 
+    /// <summary>Gets whether the last load worked and found nothing, so the page can say so instead of showing a blank list.</summary>
+    [ObservableProperty]
+    public partial bool IsEmpty { get; private set; }
+
     /// <summary>Loads every startup entry again.</summary>
     [RelayCommand]
     private async Task RefreshAsync()
@@ -106,11 +110,13 @@ public sealed partial class StartupViewModel : ObservableObject
 
     private async Task<bool> LoadAsync()
     {
+        IsEmpty = false;
         Entries.Clear();
         try
         {
             foreach (var entry in await _service.LoadAsync())
                 Entries.Add(entry);
+            IsEmpty = Entries.Count == 0;
             return true;
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
