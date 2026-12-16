@@ -10,10 +10,19 @@ Tray's Funeral is licensed under the MIT License (see LICENSE). It ships with th
 | CommunityToolkit.Mvvm | 8.4.2 | MIT | Copyright (c) .NET Foundation and Contributors |
 | Interop.UIAutomationClient | 10.19041.0 | MIT | Copyright (c) 2019 Roman |
 | System.Drawing.Common, Microsoft.Win32.SystemEvents (transitive) | 10.0.0 | MIT | Copyright (c) .NET Foundation and Contributors |
-| Microsoft.WindowsAppSDK and its component packages | 1.8.260921001 | Microsoft Software License Terms, Microsoft Windows App SDK | Copyright (c) Microsoft Corporation |
+| System.Numerics.Tensors (transitive, through Microsoft.WindowsAppSDK.ML) | 9.0.0 | MIT | Copyright (c) .NET Foundation and Contributors |
+| Microsoft.WindowsAppSDK and its component packages (AI, Base, DWrite, Foundation, InteractiveExperiences, ML, Runtime, Widgets, WinUI) | 1.8.260921001 | Microsoft Software License Terms, Microsoft Windows App SDK | Copyright (c) Microsoft Corporation |
 | Microsoft.Web.WebView2 (transitive, through the Windows App SDK) | 1.0.3179.45 | Microsoft BSD-style license | Copyright (C) Microsoft Corporation |
+| .NET runtime (only in the self-contained zips on GitHub Releases) | 10.0 | MIT | Copyright (c) .NET Foundation and Contributors |
 
-Build-time only, not shipped: Microsoft.Windows.SDK.BuildTools (Microsoft Windows SDK license terms), pulled in by the Windows App SDK. Test-only, not shipped: xunit and xunit.runner.visualstudio (Apache-2.0), Microsoft.NET.Test.Sdk (MIT).
+Some Microsoft packages carry third-party notices of their own, which apply to the copies of those components in a
+self-contained build: `ThirdPartyNotices.txt` in Microsoft.WindowsAppSDK.ML (ONNX Runtime, Intel MKL and others),
+`NOTICE.txt` in Microsoft.WindowsAppSDK and several of its components, `NOTICE.txt` in Microsoft.Web.WebView2, and `THIRD-PARTY-NOTICES.TXT` in the .NET runtime and in
+System.Numerics.Tensors. The zips on GitHub Releases include these files, with each package's licence, under
+`notices/<package>/` (`.github/workflows/release.yml`). For other builds, find them in the package folders that
+`dotnet restore` downloads.
+
+Build-time only, not shipped: Microsoft.Windows.SDK.BuildTools and Microsoft.Windows.SDK.BuildTools.MSIX (Microsoft Windows SDK license terms), pulled in by the Windows App SDK. Test-only, not shipped: xunit and xunit.runner.visualstudio (Apache-2.0), Microsoft.NET.Test.Sdk (MIT).
 
 The Windows App SDK license lets apps redistribute its runtime on condition that end users accept terms that protect Microsoft at least as much as that license. The Microsoft Store's standard application license terms are intended to cover this; confirm before you publish with custom terms. Full text: the `license.txt` file inside the Microsoft.WindowsAppSDK NuGet package.
 
@@ -51,7 +60,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 ## MIT License
 
-Applies to H.NotifyIcon, CommunityToolkit.Mvvm, Interop.UIAutomationClient, System.Drawing.Common and Microsoft.Win32.SystemEvents, with the copyright lines above, and to the Feather-derived `arrow-left` icon, copyright (c) 2013-present Cole Bemis.
+Applies to H.NotifyIcon, CommunityToolkit.Mvvm, Interop.UIAutomationClient, System.Drawing.Common, Microsoft.Win32.SystemEvents, System.Numerics.Tensors and the .NET runtime, with the copyright lines above, and to the Feather-derived `arrow-left` icon, copyright (c) 2013-present Cole Bemis.
 
 ```
 Permission is hereby granted, free of charge, to any person obtaining a copy

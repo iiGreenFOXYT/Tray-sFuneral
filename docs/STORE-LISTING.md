@@ -15,7 +15,7 @@ End or restart the apps in your notification area, and choose which apps start w
 
 Tray's Funeral lists the apps that have an icon in your notification area, including the ones in the overflow menu.
 End one from its row, or select several and end them together. Apps you end stay in the list, so you can start them
-again.
+again. Each row shows how much memory the app uses, and the menu on a row restarts the app or opens its folder.
 
 A second page lists the apps that start when you sign in, from the registry and from the Startup folders. Turn your
 own entries on or off. Tray's Funeral uses the same setting as Task Manager and Settings, so nothing is deleted and
@@ -34,10 +34,13 @@ Tray's Funeral is open source under the MIT License: https://github.com/iiGreenF
 
 - Lists every app with an icon in the notification area, including hidden icons
 - Ends one app from its row, or several at once after you confirm
-- Starts an ended app again from the same list
+- Starts an ended app again from the same list, or restarts a running one
+- Shows how much memory each app uses, and sorts by name or memory
+- Search box on both pages, and Open file location for any app or startup entry
 - Turns your startup apps on or off with the same setting Task Manager uses
 - Never lists Windows components, services or other users' apps
-- Keyboard shortcuts: Ctrl+A selects all, Delete ends or disables, Esc closes
+- Keyboard shortcuts: Ctrl+F searches, F5 refreshes, Ctrl+A selects all, Delete ends or disables, Esc closes
+- Works with Narrator: rows are read by name and status changes are announced
 - English and Arabic, with a right-to-left layout in Arabic
 
 **Search terms** [7 terms, 30 characters each]
@@ -67,6 +70,7 @@ First release.
 
 يعرض Tray's Funeral التطبيقات التي لها أيقونة في منطقة الإعلامات، ومنها الأيقونات المخفية في قائمة التجاوز. أنهِ
 أي تطبيق من سطره، أو حدّد عدة تطبيقات وأنهِها معًا. تبقى التطبيقات التي أنهيتها في القائمة، فتستطيع تشغيلها من جديد.
+ويعرض كل سطر الذاكرة التي يستخدمها التطبيق، ومن قائمة السطر تعيد تشغيله أو تفتح المجلد الذي فيه.
 
 وفي صفحة ثانية تجد التطبيقات التي تبدأ عند تسجيل دخولك، من السجل ومن مجلدات بدء التشغيل. شغّل إدخالاتك أو أوقفها.
 يستخدم Tray's Funeral الإعداد نفسه الذي يستخدمه «إدارة المهام» و«الإعدادات»، فلا يُحذف شيء، ويمكنك التراجع عن أي تغيير
@@ -85,10 +89,13 @@ Tray's Funeral مفتوح المصدر بترخيص MIT: https://github.com/iiGr
 
 - يعرض كل تطبيق له أيقونة في منطقة الإعلامات، ومنها الأيقونات المخفية
 - يُنهي تطبيقًا واحدًا من سطره، أو عدة تطبيقات معًا بعد تأكيدك
-- يعيد تشغيل التطبيق الذي أنهيته من القائمة نفسها
+- يشغّل من جديد التطبيق الذي أنهيته من القائمة نفسها، أو يعيد تشغيل تطبيق يعمل
+- يعرض الذاكرة التي يستخدمها كل تطبيق، ويرتّب القائمة بالاسم أو بالذاكرة
+- مربع بحث في الصفحتين، و«فتح موقع الملف» لأي تطبيق أو إدخال بدء تشغيل
 - يشغّل تطبيقات بدء التشغيل أو يوقفها بالإعداد نفسه الذي يستخدمه «إدارة المهام»
 - لا يعرض أبدًا مكونات Windows ولا الخدمات ولا تطبيقات المستخدمين الآخرين
-- اختصارات لوحة المفاتيح: Ctrl+A لتحديد الكل، وDelete للإنهاء أو التعطيل، وEsc للإغلاق
+- اختصارات لوحة المفاتيح: Ctrl+F للبحث، وF5 للتحديث، وCtrl+A لتحديد الكل، وDelete للإنهاء أو التعطيل، وEsc للإغلاق
+- يعمل مع «الراوي»: تُقرأ الأسطر بأسمائها ويُعلَن كل تغيير في سطر الحالة
 - بالعربية والإنجليزية، والواجهة العربية من اليمين إلى اليسار
 
 **كلمات البحث**

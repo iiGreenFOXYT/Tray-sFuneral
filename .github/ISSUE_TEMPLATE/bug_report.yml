@@ -38,6 +38,15 @@ body:
     validations:
       required: true
   - type: dropdown
+    id: page
+    attributes:
+      label: Which page
+      options:
+        - Tray apps
+        - Startup apps
+        - The tray icon or its menu
+        - Somewhere else
+  - type: dropdown
     id: language
     attributes:
       label: App language
@@ -49,6 +58,7 @@ body:
     attributes:
       label: How you installed it
       options:
+        - Zip from GitHub Releases
         - Microsoft Store
         - Build artifact from GitHub Actions
         - Built it myself

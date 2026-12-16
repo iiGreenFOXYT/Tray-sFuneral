@@ -85,9 +85,11 @@ jobs:
     # the zip too, under notices/<package>/. The runner's package cache only holds what this build restored.
     - name: Copy the runtime licences and notices
       shell: pwsh
+      env:
+        PLATFORM: ${{ matrix.platform }}
       run: |
         $root = (dotnet nuget locals global-packages --list) -replace '^global-packages:\s*', ''
-        $patterns = 'microsoft.windowsappsdk*', 'microsoft.web.webview2', 'microsoft.netcore.app.runtime.win-*', 'microsoft.windowsdesktop.app.runtime.win-*', 'system.numerics.tensors'
+        $patterns = 'microsoft.windowsappsdk*', 'microsoft.web.webview2', "microsoft.netcore.app.runtime.win-$env:PLATFORM", 'system.numerics.tensors'
         foreach ($pattern in $patterns) {
           foreach ($package in Get-ChildItem $root -Directory -Filter $pattern) {
             foreach ($version in Get-ChildItem $package.FullName -Directory) {

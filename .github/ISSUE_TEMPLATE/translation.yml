@@ -1,0 +1,50 @@
+name: Translation
+description: A wrong, unclear or missing word in English or Arabic, or a new language.
+labels: [translation]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The app's text lives in `src/TraysFuneral/Strings/en-US/Resources.resw` and
+        `src/TraysFuneral/Strings/ar/Resources.resw`. Each language is written for its own readers, not translated word
+        for word. You are also welcome to send a pull request directly; CONTRIBUTING.md, "Add or change a string",
+        explains how.
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind
+      options:
+        - A wrong or unclear word
+        - Text that does not fit or is cut off
+        - Right-to-left layout problem
+        - A new language
+    validations:
+      required: true
+  - type: dropdown
+    id: language
+    attributes:
+      label: Language
+      options:
+        - Arabic
+        - English
+        - Another language (say which below)
+    validations:
+      required: true
+  - type: textarea
+    id: where
+    attributes:
+      label: Where it appears
+      description: The page, button or message, and the resource key if you know it. A screenshot helps.
+    validations:
+      required: true
+  - type: textarea
+    id: now
+    attributes:
+      label: What it says now
+  - type: textarea
+    id: better
+    attributes:
+      label: What it should say
+      description: Your suggested wording, and why it reads better.
+    validations:
+      required: true
