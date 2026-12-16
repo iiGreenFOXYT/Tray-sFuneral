@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.Input;
 using Microsoft.UI;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Media.Imaging;
 using TraysFuneral.Platform;
 using TraysFuneral.Views;
 using Windows.Graphics;
@@ -19,6 +20,7 @@ public sealed partial class MainWindow : Window
 
     private readonly AppServices _services;
     private readonly Win32HotkeyRegistrar _hotkeys;
+    private readonly TaskbarTheme _taskbarTheme;
     private readonly CancellationTokenSource _stopping = new();
     private FlyoutPanel? _flyoutPanel;
     private DateTime _lastCloseTime = DateTime.MinValue;
@@ -28,13 +30,24 @@ public sealed partial class MainWindow : Window
     {
         _services = services;
         InitializeComponent();
+        var hWnd = WindowNative.GetWindowHandle(this);
+
+        // Set in code, not with x:Bind: x:Bind starts on a window's first activation, and this one is never activated.
+        TrayIcon.LeftClickCommand = ToggleFlyoutCommand;
+        ShowMenuItem.Command = ShowFlyoutCommand;
+        ExitMenuItem.Command = ExitCommand;
+
+        // The icon matches the taskbar: a white hat on a dark taskbar, a dark one on a light taskbar.
+        _taskbarTheme = new TaskbarTheme(hWnd);
+        _taskbarTheme.Changed += (_, _) => UpdateIcon();
+        UpdateIcon();
 
         // This window is never shown, so create the tray icon explicitly.
         TrayIcon.ForceCreate(enablesEfficiencyMode: false);
         HideFromUser();
 
         // The shortcut's messages come to this window, on the UI thread.
-        _hotkeys = new Win32HotkeyRegistrar(WindowNative.GetWindowHandle(this));
+        _hotkeys = new Win32HotkeyRegistrar(hWnd);
         services.UseHotkeys(_hotkeys);
         services.Hotkeys!.Pressed += (_, _) => ToggleFlyout();
         UpdateTooltip();
@@ -56,6 +69,13 @@ public sealed partial class MainWindow : Window
         => TrayIcon.ToolTipText = _services.Hotkeys?.Current is { } hotkey
             ? _services.Text.Format("TrayIconTooltipShortcut", hotkey)
             : _services.Text.Get("AppDisplayName");
+
+    /// <summary>Loads the tray glyph for the taskbar's theme; made by scripts/make-icons.py.</summary>
+    private void UpdateIcon()
+    {
+        var file = _taskbarTheme.IsLight ? "TrayIconLight.ico" : "TrayIconDark.ico";
+        TrayIcon.IconSource = new BitmapImage(new Uri($"ms-appx:///Assets/{file}"));
+    }
 
     private void HideFromUser()
     {
@@ -106,6 +126,10 @@ public sealed partial class MainWindow : Window
             UpdateTooltip(); // The shortcut may have changed on the settings page.
         };
         _flyoutPanel.Activate();
+
+        // The taskbar lets the icon's owner take the foreground after a click on it (AllowSetForegroundWindow), but
+        // Activate alone can leave focus on the taskbar, which then closes the flyout at once as a lost focus.
+        NativeMethods.SetForegroundWindow(WindowNative.GetWindowHandle(_flyoutPanel));
     }
 
     [RelayCommand]
@@ -115,6 +139,7 @@ public sealed partial class MainWindow : Window
         _stopping.Cancel();
         _services.KeepAwake.Set(false);
         _hotkeys.Dispose();
+        _taskbarTheme.Dispose();
         TrayIcon.Dispose();
         Application.Current.Exit();
     }

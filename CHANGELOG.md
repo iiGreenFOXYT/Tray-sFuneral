@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.1]
+
+### Fixes
+- The tray icon is a top hat with a gold band, white on a dark taskbar and dark on a light one, and it follows the
+  taskbar when you switch Windows between light and dark. The old icon read as an empty square at 16 px.
+- Clicking the tray icon opens the panel again, and Show and Exit in its right-click menu work. The commands were
+  bound with x:Bind on a window that is never activated, so they were never set.
+- The panel comes to the front when opened from the tray, instead of opening behind the window you were using, and no
+  longer closes before it was ever active.
+- The panel has no thin white frame, has rounded corners, and its edge matches a dark or light theme.
+- Shortcut hints such as "Ctrl+A" no longer pop up over the panel's buttons.
+
 ## [0.1.0]
 
 The first release.

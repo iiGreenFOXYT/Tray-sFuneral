@@ -45,7 +45,7 @@ internal static class TrayReport
             text.AppendLine($"UI Automation failed: {ex}");
         }
 
-        DumpRegistry(text);
+        DumpRegistry(text, path);
 
         if (appsSection is not null)
         {
@@ -136,7 +136,11 @@ internal static class TrayReport
         }
     }
 
-    private static void DumpRegistry(StringBuilder text)
+    /// <summary>
+    /// Lists every icon Windows keeps settings for. Our own icon's IconSnapshot (the picture the taskbar last drew for it)
+    /// is saved beside the report as tray-icon-snapshot.png, so CI shows what the taskbar actually painted.
+    /// </summary>
+    private static void DumpRegistry(StringBuilder text, string reportPath)
     {
         text.AppendLine(@"== HKCU\Control Panel\NotifyIconSettings");
         try
@@ -157,6 +161,16 @@ internal static class TrayReport
                     var values = icon.GetValueNames()
                         .Select(v => icon.GetValue(v) is byte[] bytes ? $"{v}=<{bytes.Length} bytes>" : $"{v}={icon.GetValue(v)}");
                     text.AppendLine($"  {name}: {string.Join("; ", values)}");
+
+                    if (icon.GetValue("ExecutablePath") is string exe
+                        && exe.Contains("TraysFuneral", StringComparison.OrdinalIgnoreCase)
+                        && icon.GetValue("IconSnapshot") is byte[] { Length: > 0 } snapshot)
+                    {
+                        var file = Path.Combine(Path.GetDirectoryName(Path.GetFullPath(reportPath)) ?? ".", "tray-icon-snapshot.png");
+                        Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+                        File.WriteAllBytes(file, snapshot);
+                        text.AppendLine($"    our IconSnapshot saved to {file}");
+                    }
                 }
             }
 

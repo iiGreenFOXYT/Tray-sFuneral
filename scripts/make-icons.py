@@ -6,7 +6,8 @@
 
 Reads assets/brand/logo.png and assets/brand/banner.png (never changed) and writes
 src/TraysFuneral/Assets/: the MSIX tiles at scale 100 to 400, the Square44x44 targetsize
-icons (plain, altform-unplated and altform-lightunplated) and TraysFuneral.ico for the tray icon and the exe.
+icons (plain, altform-unplated and altform-lightunplated), TraysFuneral.ico for the exe, and the notification
+area icon: TrayIconDark.ico (a white hat, for a dark taskbar) and TrayIconLight.ico (a dark hat, for a light one).
 """
 
 from pathlib import Path
@@ -21,6 +22,14 @@ SCALES = (100, 125, 150, 200, 400)
 TARGET_SIZES = (16, 20, 24, 30, 32, 36, 40, 48, 60, 64, 72, 80, 96, 256)
 ICO_SIZES = (16, 20, 24, 32, 40, 48, 64, 256)
 BACKGROUND = (0, 0, 0, 255)
+
+# The notification area icon: Windows asks for 16, 20 and 24 px (100%, 125% and 150%) and 32 px, simple enough to
+# read at that size (learn.microsoft.com/windows/win32/uxguide/winenv-notification). The full logo on its black
+# plate read as an empty dark square on a dark taskbar, so the tray gets a glyph instead: the logo's top hat with its
+# gold band, in the taskbar's own text colour, one file per taskbar theme.
+TRAY_SIZES = (16, 20, 24, 32, 40, 48, 64)
+TRAY_GOLD = (236, 186, 96, 255)  # The band's colour in assets/brand/logo.png.
+TRAY_INKS = {"TrayIconDark.ico": (255, 255, 255, 255), "TrayIconLight.ico": (28, 28, 28, 255)}
 
 
 def rounded_plate(art: Image.Image, size: int, fill: float) -> Image.Image:
@@ -42,6 +51,27 @@ def fit(art: Image.Image, size: tuple[int, int], fill: float) -> Image.Image:
     scaled = art.resize((max(1, round(art.width * ratio)), max(1, round(art.height * ratio))), Image.LANCZOS)
     canvas.alpha_composite(scaled, ((size[0] - scaled.width) // 2, (size[1] - scaled.height) // 2))
     return canvas
+
+
+def tray_glyph(size: int, ink: tuple[int, int, int, int]) -> Image.Image:
+    """A top hat: crown flaring a little to the top, a gold band, a wide brim. Every edge is snapped to the
+    icon's own pixel grid before drawing at 8x, so the small sizes stay sharp instead of blurring to grey."""
+    ss = 8
+    big = size * ss
+
+    def px(f: float) -> int:
+        return round(f * size) * ss
+
+    image = Image.new("RGBA", (big, big), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(image)
+    crown_top, crown_bottom = px(0.10), px(0.76)
+    draw.polygon(
+        [(px(0.22), crown_top), (px(0.78), crown_top), (px(0.72), crown_bottom), (px(0.28), crown_bottom)], fill=ink
+    )
+    draw.rectangle((px(0.27), px(0.56), px(0.73) - 1, px(0.70) - 1), fill=TRAY_GOLD)
+    brim = (px(0.04), px(0.72), px(0.96) - 1, px(0.88) - 1)
+    draw.rounded_rectangle(brim, radius=(brim[3] - brim[1]) // 2, fill=ink)
+    return image.resize((size, size), Image.LANCZOS)
 
 
 def save(image: Image.Image, name: str) -> None:
@@ -78,6 +108,12 @@ def main() -> None:
     icons[-1].save(
         OUT / "TraysFuneral.ico", sizes=[(n, n) for n in ICO_SIZES], append_images=icons[:-1], bitmap_format="bmp"
     )
+
+    for name, ink in TRAY_INKS.items():
+        glyphs = [tray_glyph(size, ink) for size in TRAY_SIZES]
+        glyphs[-1].save(
+            OUT / name, sizes=[(n, n) for n in TRAY_SIZES], append_images=glyphs[:-1], bitmap_format="bmp"
+        )
 
 
 if __name__ == "__main__":

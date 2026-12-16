@@ -105,12 +105,53 @@ public sealed partial class FlyoutPanel : Window
         var x = Math.Max(workArea.X, workArea.X + workArea.Width - width - margin);
         var y = Math.Max(workArea.Y, workArea.Y + workArea.Height - height - margin);
         appWindow.MoveAndResize(new RectInt32(x, y, width, height));
+
+        DrawLikeAFlyout(hWnd);
+        RootGrid.Loaded += (_, _) => MatchFrameTheme(hWnd);
+        RootGrid.ActualThemeChanged += (_, _) => MatchFrameTheme(hWnd);
+    }
+
+    private const int GwlStyle = -16;
+    private const nint WsDlgFrame = 0x00400000;
+    private const uint SwpFlags = 0x0020 | 0x0002 | 0x0001 | 0x0004 | 0x0010; // FRAMECHANGED, NOMOVE, NOSIZE, NOZORDER, NOACTIVATE
+    private const uint DwmwaUseImmersiveDarkMode = 20;
+    private const uint DwmwaWindowCornerPreference = 33;
+    private const int DwmwcpRound = 2;
+
+    /// <summary>
+    /// A window with no title bar keeps a thin white frame (WS_DLGFRAME, microsoft-ui-xaml #9621 and #11172). Without it,
+    /// and with rounded corners asked of DWM, the panel looks like the flyouts Windows opens from the notification area.
+    /// Failures leave the window as it was.
+    /// </summary>
+    private static void DrawLikeAFlyout(nint hWnd)
+    {
+        var style = NativeMethods.GetWindowLongPtr(hWnd, GwlStyle);
+        if (style != 0 && (style & WsDlgFrame) != 0)
+        {
+            NativeMethods.SetWindowLongPtr(hWnd, GwlStyle, style & ~WsDlgFrame);
+            NativeMethods.SetWindowPos(hWnd, 0, 0, 0, 0, 0, SwpFlags);
+        }
+
+        var corner = DwmwcpRound;
+        _ = NativeMethods.DwmSetWindowAttribute(hWnd, DwmwaWindowCornerPreference, ref corner, sizeof(int));
+    }
+
+    /// <summary>The frame DWM draws round the panel follows the panel's own theme, so a dark panel has no light edge.</summary>
+    private void MatchFrameTheme(nint hWnd)
+    {
+        var dark = RootGrid.ActualTheme == ElementTheme.Dark ? 1 : 0;
+        _ = NativeMethods.DwmSetWindowAttribute(hWnd, DwmwaUseImmersiveDarkMode, ref dark, sizeof(int));
     }
 
     private void OnActivated(object sender, WindowActivatedEventArgs args)
     {
         if (args.WindowActivationState == WindowActivationState.Deactivated)
         {
+            // A window can report Deactivated before it was ever active (the click that opened it still belongs to the
+            // taskbar); closing then would make the flyout vanish as it opens.
+            if (!_focusedOnce)
+                return;
+
             // Anything else taking focus closes the flyout, as the tray flyouts in Windows do.
             if (!StaysOpen && ViewModel.CanCloseOnDeactivate)
                 Close();

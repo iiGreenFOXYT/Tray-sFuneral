@@ -14,7 +14,7 @@
     <EnableMsixTooling>true</EnableMsixTooling>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <!-- The version of this source. A release tag passes its own VersionPrefix and VersionSuffix (release.yml). -->
-    <VersionPrefix>0.1.0</VersionPrefix>
+    <VersionPrefix>0.1.1</VersionPrefix>
     <!-- Program.cs holds Main, so Velopack and the single-instance check run before any window or XAML loads. -->
     <DefineConstants>$(DefineConstants);DISABLE_XAML_GENERATED_MAIN</DefineConstants>
     <!--
