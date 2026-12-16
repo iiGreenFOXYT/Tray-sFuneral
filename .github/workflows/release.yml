@@ -81,6 +81,26 @@ jobs:
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         if (-not (Test-Path publish/TraysFuneral.exe)) { throw 'publish/TraysFuneral.exe is missing' }
 
+    # A self-contained build carries the .NET runtime and the Windows App SDK, so their licence and notice files go in
+    # the zip too, under notices/<package>/. The runner's package cache only holds what this build restored.
+    - name: Copy the runtime licences and notices
+      shell: pwsh
+      run: |
+        $root = (dotnet nuget locals global-packages --list) -replace '^global-packages:\s*', ''
+        $patterns = 'microsoft.windowsappsdk*', 'microsoft.web.webview2', 'microsoft.netcore.app.runtime.win-*', 'microsoft.windowsdesktop.app.runtime.win-*', 'system.numerics.tensors'
+        foreach ($pattern in $patterns) {
+          foreach ($package in Get-ChildItem $root -Directory -Filter $pattern) {
+            foreach ($version in Get-ChildItem $package.FullName -Directory) {
+              $files = Get-ChildItem $version.FullName -File | Where-Object { $_.Name -match '^(license|notice|thirdpartynotices|third-party-notices|license-.*)\.(txt|md)$' }
+              if (-not $files) { continue }
+              $target = Join-Path publish "notices/$($package.Name)"
+              New-Item -ItemType Directory -Force $target | Out-Null
+              $files | Copy-Item -Destination $target
+            }
+          }
+        }
+        Get-ChildItem publish/notices -Recurse -File | ForEach-Object { $_.FullName.Substring((Resolve-Path publish).Path.Length + 1) }
+
     - name: Show XAML compiler errors
       if: failure()
       shell: pwsh
