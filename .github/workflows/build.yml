@@ -46,7 +46,6 @@ jobs:
         -p:Platform=${{ matrix.platform }}
         -p:WindowsPackageType=None
         -p:WindowsAppSDKSelfContained=true
-        -v:normal
 
     # Under dotnet build the XAML compiler only says "exited with code 1"; its real errors are in output.json.
     - name: Show XAML compiler errors
