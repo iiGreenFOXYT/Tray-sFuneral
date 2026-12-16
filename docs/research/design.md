@@ -113,7 +113,7 @@ command line arguments") with one generic line ("Seamlessly blends in with Windo
 | Sign | Where it was | Now |
 | --- | --- | --- |
 | Coloured status pills with white text | Green "Running" and grey "Stopped" badge on every row; same for Enabled and Disabled | Status is a secondary caption under the name, and the row's one button switches between End task and Start |
-| Accent or acrylic brush painted on the whole panel | `SystemAcrylicElementBackgroundBrush` on the root grid | The window's own `DesktopAcrylicBackdrop`, the way Windows' flyouts are drawn |
+| Accent or acrylic brush painted on the whole panel | `SystemAcrylicElementBackgroundBrush` on the root grid. That brush is from UWP and does not exist in WinUI 3, so the flyout failed to open at all (found by the screenshot run) | The window's own `DesktopAcrylicBackdrop`, the way Windows' flyouts are drawn |
 | Sizes and greys picked by hand | `FontSize="11"` captions (below Windows' 12 px minimum), `FontSize="16"` header, `Opacity="0.6"` for secondary text | The type ramp styles (Caption, Body, Body Strong) and the theme's secondary text brush |
 | Buttons stretched to equal widths | The footer's buttons split the width whatever their labels | Buttons sized to their labels, the main action first as in Windows dialogs, one accent button |
 | Two lines of grey detail under every name | Full program path, or command line plus location, on every row | One caption line (status, or where the entry lives); the path or command is the row's tooltip |

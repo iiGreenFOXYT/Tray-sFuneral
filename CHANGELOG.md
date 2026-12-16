@@ -8,6 +8,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Look and copy
+- Fixed: the flyout never opened. It asked for `SystemAcrylicElementBackgroundBrush`, a UWP brush WinUI 3 does not have, and failed to load.
 - The flyout follows the Windows 11 flyout style: acrylic backdrop on the window, the type ramp, theme colours, one accent button, status as secondary text instead of green and grey badges, one End task or Start button per row, and a line that says why a list is empty.
 - Interface icons from Saqr Icons (`scripts/sync-icons.mjs`, `SaqrIcon`), replacing Segoe glyph codes.
 - README, app strings in English and Arabic, and a new Store listing (`docs/STORE-LISTING.md`) rewritten to state what the app does and nothing else. Research behind it in `docs/research/design.md`.
