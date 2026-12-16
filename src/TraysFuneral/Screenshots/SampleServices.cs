@@ -31,7 +31,7 @@ internal sealed class SampleTrayAppService : ITrayAppService
 internal sealed class SampleStartupService(ILocalizer text) : IStartupService
 {
     public Task<IReadOnlyList<StartupEntry>> LoadAsync(CancellationToken cancellationToken = default)
-        => Task.FromResult<IReadOnlyList<StartupEntry>>(
+        => Task.FromResult<IReadOnlyList<StartupEntry>>((StartupEntry[])
         [
             Entry("OneDrive", @"""C:\Program Files\Microsoft OneDrive\OneDrive.exe"" /background", StartupLocation.UserRun, true, true),
             Entry("Steam", @"""C:\Program Files (x86)\Steam\steam.exe"" -silent", StartupLocation.UserRun, false, true),
