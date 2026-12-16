@@ -45,4 +45,5 @@ text in the app sells anything, and the common actions are one click or one key 
 It never injects code into Explorer, patches system files or replaces the taskbar. That rules out hiding the stock
 tray, replacing the chevron's flyout, reordering icons and showing the tray on every monitor; see
 `docs/research/tray-replacement-2026-12.md`, section 3. It never ends Windows components, services or other users'
-apps, never changes a startup entry in a way Task Manager cannot undo, and makes no network calls.
+apps, and never changes a startup entry in a way Task Manager cannot undo. Its only network use is the update check
+against this project's GitHub releases, in Setup and portable copies, which can be turned off; the Store build has none.

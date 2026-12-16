@@ -48,8 +48,9 @@ jobs:
       if: matrix.platform == 'x64'
       run: dotnet test tests/TraysFuneral.Core.Tests/TraysFuneral.Core.Tests.csproj --configuration Release
 
-    # v1.2.0 gives version 1.2.0; v1.2.0-beta.1 gives 1.2.0 with the suffix beta.1. Pull requests build as 0.0.0-ci.
-    # A tag must match the version in TraysFuneral.csproj and Package.appxmanifest, so a forgotten bump stops here.
+    # v1.2.0 gives version 1.2.0; v1.2.0-beta.1 gives 1.2.0 with the suffix beta.1. Pull requests build the csproj's
+    # version with the suffix ci (0.1.0-ci). A tag must match the version in TraysFuneral.csproj and
+    # Package.appxmanifest, so a forgotten bump stops here.
     - name: Work out the version
       id: version
       shell: pwsh
@@ -57,32 +58,30 @@ jobs:
         REF_NAME: ${{ github.ref_name }}
         REF_TYPE: ${{ github.ref_type }}
       run: |
-        $version = if ($env:REF_TYPE -eq 'tag') { $env:REF_NAME.TrimStart('v') } else { '0.0.0-ci' }
-        if ($version -notmatch '^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$') { throw "Tag $env:REF_NAME is not v<major>.<minor>.<patch>" }
+        $project = ([xml](Get-Content src/TraysFuneral/TraysFuneral.csproj)).Project.PropertyGroup.VersionPrefix | Where-Object { $_ } | Select-Object -First 1
+        $manifest = ([xml](Get-Content src/TraysFuneral/Package.appxmanifest)).Package.Identity.Version
+        $version = if ($env:REF_TYPE -eq 'tag') { $env:REF_NAME.TrimStart('v') } else { "$project-ci" }
+        if ($version -notmatch '^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$') { throw "Version $version (from $env:REF_NAME) is not <major>.<minor>.<patch>" }
         $prefix, $suffix = $version.Split('-', 2)
-        if ($env:REF_TYPE -eq 'tag') {
-          $project = ([xml](Get-Content src/TraysFuneral/TraysFuneral.csproj)).Project.PropertyGroup.VersionPrefix | Where-Object { $_ } | Select-Object -First 1
-          $manifest = ([xml](Get-Content src/TraysFuneral/Package.appxmanifest)).Package.Identity.Version
-          if ($project -ne $prefix) { throw "TraysFuneral.csproj has VersionPrefix $project; set it to $prefix before tagging." }
-          if ($manifest -ne "$prefix.0") { throw "Package.appxmanifest has Version $manifest; set it to $prefix.0 before tagging." }
-        }
+        if ($project -ne $prefix) { throw "TraysFuneral.csproj has VersionPrefix $project; set it to $prefix before tagging." }
+        if ($manifest -ne "$prefix.0") { throw "Package.appxmanifest has Version $manifest; set it to $prefix.0 before tagging." }
         "version=$version" >> $env:GITHUB_OUTPUT
         "prefix=$prefix" >> $env:GITHUB_OUTPUT
         "suffix=$suffix" >> $env:GITHUB_OUTPUT
 
     # The version's section of CHANGELOG.md is the release notes: in the GitHub release and in the update feed, where
-    # the app shows them before "Restart to update". Pull requests use the Unreleased section.
+    # the app shows them before "Restart to update". Pull requests use the first section that has text in it.
     - name: Take the release notes from CHANGELOG.md
       shell: pwsh
       env:
         VERSION: ${{ steps.version.outputs.version }}
         REF_TYPE: ${{ github.ref_type }}
       run: |
-        $heading = if ($env:REF_TYPE -eq 'tag') { [regex]::Escape($env:VERSION) } else { 'Unreleased' }
+        $heading = if ($env:REF_TYPE -eq 'tag') { [regex]::Escape($env:VERSION) } else { '[^\]]+' }
         $changelog = (Get-Content CHANGELOG.md -Raw) -replace "`r`n", "`n"
-        $match = [regex]::Match($changelog, "(?ms)^## \[$heading\][^\n]*\n(.*?)(?=^## \[|\z)")
-        if (-not $match.Success -or -not $match.Groups[1].Value.Trim()) { throw "CHANGELOG.md has no section headed ## [$heading]." }
-        $match.Groups[1].Value.Trim() | Set-Content -Encoding utf8NoBOM notes.md
+        $sections = [regex]::Matches($changelog, "(?ms)^## \[$heading\][^\n]*\n(.*?)(?=^## \[|\z)") | Where-Object { $_.Groups[1].Value.Trim() }
+        if (-not $sections) { throw "CHANGELOG.md has no section headed ## [$env:VERSION] with text in it." }
+        @($sections)[0].Groups[1].Value.Trim() | Set-Content -Encoding utf8NoBOM notes.md
         Get-Content notes.md | Select-Object -First 20
 
     # Self-contained: the zip runs on a PC without the .NET or Windows App SDK runtimes installed.

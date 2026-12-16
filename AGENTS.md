@@ -26,28 +26,31 @@ keyboard first, one click to the common actions.
 | Icons | `python scripts/make-icons.py` (Pillow), after changing `assets/brand/` |
 | Interface icons | add the name to `scripts/sync-icons.mjs`, run `node scripts/sync-icons.mjs` |
 | Store package | Visual Studio, see `docs/STORE.md` |
-| Release | push a `v*` tag; `.github/workflows/release.yml` (`docs/RELEASING.md`) |
+| Release | set the version in the csproj and manifest, push a `v*` tag; `.github/workflows/release.yml` packs with Velopack (`docs/RELEASING.md`) |
 
 CI: `build.yml` runs the tests and builds Release for x64 and arm64; `screenshots.yml` draws every screen in both
-languages and themes and runs `--tray-report` against a test icon on `windows-2025`; `release.yml` publishes zips on
-tags. Actions are pinned by commit and every workflow starts with `permissions: {}`.
+languages and themes and runs `--tray-report` against a test icon on `windows-2025`; `release.yml` packs Setup.exe,
+the portable zip, update packages and feeds with Velopack and publishes them on tags. Actions are pinned by commit and every workflow starts with `permissions: {}`.
 
 Checking app code on Linux: the WinUI project cannot build there (the XAML compiler is a Windows program), but its
 C# can be type-checked with a scratch project that compiles `Platform/`, `Converters/`, `Icons/`, `Screenshots/`,
 `Views/*.cs` and the code-behind against the same packages, with a stub partial class per XAML file holding the
-`x:Name` fields, and `-p:AppxGeneratePriEnabled=false`. XAML itself is only checked by CI.
+`x:Name` fields, and `-p:AppxGeneratePriEnabled=false`. Define `DISABLE_XAML_GENERATED_MAIN` and `UPDATER` (and
+reference Velopack) to check the updater; check once more without `UPDATER` for the Store build. XAML itself is only
+checked by CI.
 
 ## Layout
 
 | Path | What |
 | --- | --- |
 | `src/TraysFuneral.Core/Abstractions/` | Interfaces for Windows: tray icons (`ITrayIconSource`, `ITrayShell`, `INotifyIconStore`, `ITrayIconInvoker`), `IProcessHost`, `IStartupStore`, `IShellService`, `ISystemLauncher`, `IKeepAwake`, `IHotkeyRegistrar`, `ISelfStartup`, `ISettingsFile`, `IDialogService`, `ILocalizer` |
-| `src/TraysFuneral.Core/Services/` | `TrayIconResolver` (which program owns each icon), `TrayAppService`, `ShowAllIconsService`, `MemoryService`, `HotkeyService`, `KeepAwakeService`, `SettingsService`, `StartupService` |
-| `src/TraysFuneral.Core/ViewModels/` | `TrayAppsViewModel` (the hub: tools, pins, search, clicks), `MemoryViewModel`, `SettingsViewModel`, `StartupViewModel`, `ShellViewModel` (pages, header, shortcuts), `QuickToolItem` |
+| `src/TraysFuneral.Core/Services/` | `TrayIconResolver` (which program owns each icon), `TrayAppService`, `ShowAllIconsService`, `MemoryService`, `HotkeyService`, `KeepAwakeService`, `SettingsService`, `StartupService`, `UpdateService` (when to check, metered connections, channel, Restart to update) |
+| `src/TraysFuneral.Core/ViewModels/` | `TrayAppsViewModel` (the hub: tools, pins, search, clicks), `MemoryViewModel`, `SettingsViewModel`, `UpdatesViewModel` (Settings, Updates; disposed with its flyout), `StartupViewModel`, `ShellViewModel` (pages, header, shortcuts), `QuickToolItem` |
 | `src/TraysFuneral.Core/Safety/` | `ProcessGuard` (the one gate), `ExclusionList`, StartupApproved values, command line parsing |
 | `src/TraysFuneral.Core/Presentation/` | Search matching, memory amounts, Windows path rules, Arabic plural keys (`Plural`) |
+| `src/TraysFuneral/Program.cs` | `Main`: crash handlers, Velopack's install and uninstall steps, one copy per session (`SingleInstance`), then WinUI |
 | `src/TraysFuneral/AppServices.cs` | Composition root: one instance per app, picks the implementation for each interface |
-| `src/TraysFuneral/Platform/` | Windows implementations, one API each: UI Automation (`UiaTrayIconSource`), `Shell_NotifyIconGetRect` (`WindowsTrayShell`), the registry, `RegisterHotKey`, `SetThreadExecutionState`, `Process`, ms-settings and ms-screenclip, `TrayReport` |
+| `src/TraysFuneral/Platform/` | Windows implementations, one API each: UI Automation (`UiaTrayIconSource`), `Shell_NotifyIconGetRect` (`WindowsTrayShell`), the registry, `RegisterHotKey`, `SetThreadExecutionState`, `Process`, ms-settings and ms-screenclip, `TrayReport`, Velopack (`VelopackUpdater`, `NoUpdater`, `UninstallCleanup`), `NetworkInformation` (`WindowsNetworkStatus`), `AppLog`, `AppData` |
 | `src/TraysFuneral/Views/FlyoutPanel.xaml(.cs)` | The flyout; code-behind is wiring and window placement only |
 | `src/TraysFuneral/MainWindow.xaml(.cs)` | Hidden window that owns the tray icon and receives the shortcut |
 | `src/TraysFuneral/Strings/en-US`, `ar` | Every user-facing string |
@@ -91,7 +94,14 @@ C# can be type-checked with a scratch project that compiles `Platform/`, `Conver
   `x:Uid`; code uses `ILocalizer`. Counted text uses `Plural.Key` (One, Two, Few, Many). Arabic punctuation in
   Arabic strings («،»). Layout direction comes from the `FlowDirection` string; use `MirroredWhenRightToLeft` on
   directional icons.
-- **No network.** The app makes no network calls and the manifest asks for no network capability. Keep it that way.
+- **Network: the updater only.** The one network use is the updater (`Platform/VelopackUpdater.cs`): this
+  repository's GitHub Releases, HTTPS only (`HttpsOnlyDownloader`), every package checked against the SHA in the
+  feed. Automatic checks are off on metered connections and when the user turns them off; the Store build has no
+  updater at all (`UPDATER` is defined, and Velopack referenced, only when `WindowsPackageType` is `None`), and its
+  manifest asks for no network capability. Add no other network call.
+- **Crashes and logs.** Errors go to `AppLog` (`%LOCALAPPDATA%\TraysFuneralData\logs`): `app.log` and one
+  `crash-*.txt` per crash. Never log what the user typed, window titles or anything sent anywhere; logs never leave
+  the PC. App data lives in `TraysFuneralData`, not `TraysFuneral`, which Setup.exe owns and empties on reinstall.
 - **Dependencies.** Every package has a line in `docs/DEPENDENCIES.md`; shipped ones also go in
   `THIRD-PARTY-NOTICES.md`. New packages must have a licence compatible with MIT distribution. Never copy GPL code.
 - **Icons.** Never edit `src/TraysFuneral/Assets/` by hand; change `scripts/make-icons.py` or the brand art and rerun

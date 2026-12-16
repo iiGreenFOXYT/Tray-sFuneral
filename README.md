@@ -94,15 +94,30 @@ the plan is in [docs/VISION.md](docs/VISION.md).
 
 ## Install
 
-Releases are on the [Releases page](https://github.com/iiGreenFOXYT/Tray-sFuneral/releases): a zip for x64 and one
-for ARM64, with `SHA256SUMS`. Extract the zip to a folder and run `TraysFuneral.exe`; nothing is installed. To remove
-it, choose **Exit** from its tray icon and delete the folder.
+Releases are on the [Releases page](https://github.com/iiGreenFOXYT/Tray-sFuneral/releases).
 
-The zips are not code signed yet, so SmartScreen may warn the first time you run one. Check the download against
-`SHA256SUMS` (`Get-FileHash .\TraysFuneral-*.zip`) before choosing **More info** and **Run anyway**. A signed
-Microsoft Store version is being prepared ([docs/STORE.md](docs/STORE.md), [docs/RELEASING.md](docs/RELEASING.md)).
+- **Setup:** download `TraysFuneral-win-x64-Setup.exe` (most PCs) or `TraysFuneral-win-arm64-Setup.exe` (Windows on
+  Arm) and run it. It installs for your Windows account only, with no administrator prompt, and adds Tray's Funeral
+  to the Start menu. Remove it from Settings, Apps; that also puts back the icon settings "All icons" changed.
+- **Portable:** download `TraysFuneral-win-x64-Portable.zip` (or the arm64 one), extract it to a folder and run
+  `TraysFuneral.exe`. To remove it, choose **Exit** from its tray icon and delete the folder.
+
+Both update themselves from the Releases page. A little after start-up and then once a day the app checks quietly,
+skipping metered connections, and downloads a new version in the background; **Restart to update** in Settings
+installs it, or it installs the next time the app starts. Settings, Updates also has Check for updates, automatic
+checks on or off, and Stable or Pre-release. Updates are HTTPS only, and each download is checked against the SHA-256
+in the release's update feed. This is the only time the app uses the network. How it works:
+[docs/RELEASING.md](docs/RELEASING.md).
+
+The builds are not code signed yet, so SmartScreen may warn the first time you run Setup or the app. Check the
+download against `SHA256SUMS` (`Get-FileHash .\TraysFuneral-win-x64-Setup.exe`) before choosing **More info** and
+**Run anyway**. A signed Microsoft Store version is being prepared ([docs/STORE.md](docs/STORE.md)); it is updated by
+the Store and has no updater of its own.
 
 It runs on Windows 10 version 2004 (build 19041) or later and Windows 11, on x64 or ARM64.
+
+If the app crashes, it writes a report on your PC (Settings, Crash reports, Open the log folder). Attach it to an
+[issue](https://github.com/iiGreenFOXYT/Tray-sFuneral/issues) or send it to karemyossry147@gmail.com.
 
 ## Build
 

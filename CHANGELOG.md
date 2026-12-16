@@ -7,6 +7,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.0]
+
+The first release.
+
+### Install and updates
+- Setup.exe for x64 and ARM64: installs for your Windows account only, with no administrator prompt, and adds a Start
+  menu shortcut. A portable zip runs from any folder. Both update themselves from GitHub Releases with Velopack.
+- Updates check quietly a little after start-up and then once a day, never on a metered connection, and download in
+  the background. Settings, Updates has Check for updates, the version, automatic checks on or off (on by default),
+  Stable or Pre-release, the new version's release notes and Restart to update. An update that is not installed
+  with Restart to update installs the next time the app starts.
+- Updates are small delta packages when possible. Every download is HTTPS only and checked against the SHA-256 in the
+  release feed. The builds are not code signed yet.
+- The Microsoft Store build has no updater; the Store updates it.
+- Uninstalling puts back every icon value "All icons" changed and removes the Start with Windows entry.
+- Settings and logs moved to `%LOCALAPPDATA%\TraysFuneralData`, because Setup.exe owns `%LOCALAPPDATA%\TraysFuneral`.
+  An existing `settings.json` is copied over on the first start.
+
+### Fixes and polish
+- A second start (the Start menu shortcut while the app runs, for example) opens the hub of the copy that runs instead
+  of adding a second tray icon that cannot get the shortcut.
+- Crashes are written to a report in the log folder on your PC, with the version and Windows build; nothing is sent.
+  Settings has Open the log folder. An error on the UI thread no longer closes the app unless errors keep coming.
+- The hub, startup and memory pages show a progress bar while their list loads.
+- After a page change the keyboard focus goes to the new page, so it is never left on a button that just disappeared.
+- Pages fade in and rise a few pixels when they appear, only when Windows' Animation effects setting is on.
+- Tray discovery on Windows 11 reads every icon's name and position in one UI Automation call instead of two per icon,
+  and gives up after 5 seconds when Explorer does not answer, instead of 20.
+- No background GC thread and no JIT profiling pass for this small, mostly idle app; releases are ReadyToRun so start-up
+  does not wait for the JIT.
+
 ### Tray hub
 - One flyout for the whole notification area, opened from the tray icon or Win+Alt+A (changeable in Settings; a
   shortcut another app already has is refused and the old one stays). The search box has focus: type, Enter runs the
@@ -34,7 +65,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   date a startup entry was disabled, and Narrator support (row names, announced status, separate empty, no match and
   failed states). Ctrl+F and F5.
 - CI actions pinned by commit, `permissions: {}`, `windows-2025`; a release workflow that publishes unsigned x64 and
-  ARM64 zips with `SHA256SUMS` on `v*` tags, with the runtime licence and notice files inside.
+  ARM64 builds with `SHA256SUMS` on `v*` tags, with the runtime licence and notice files inside.
 - Code of conduct (Contributor Covenant 2.1), donation channels that pay out to Egypt (`docs/DONATE.md`,
   `.github/FUNDING.yml`), release, SignPath and winget steps (`docs/RELEASING.md`), contributor ideas, issue forms
   and a pull request template.

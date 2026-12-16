@@ -26,7 +26,7 @@ internal static class TrayReport
 
         try
         {
-            var automation = new CUIAutomation();
+            var automation = UiaTrayIconSource.Create();
             try
             {
                 DumpWindow(automation, "Shell_TrayWnd", text);
@@ -59,7 +59,7 @@ internal static class TrayReport
     }
 
     /// <summary>Opens the hidden icons flyout the way <see cref="UiaTrayIconSource"/> does, so its icons are in the tree.</summary>
-    private static string OpenHiddenIcons(CUIAutomation automation)
+    private static string OpenHiddenIcons(IUIAutomation automation)
     {
         try
         {
@@ -78,7 +78,7 @@ internal static class TrayReport
         }
     }
 
-    private static void DumpWindow(CUIAutomation automation, string className, StringBuilder text)
+    private static void DumpWindow(IUIAutomation automation, string className, StringBuilder text)
     {
         var hWnd = NativeMethods.FindWindow(className, null);
         text.AppendLine($"== Window {className}: {(hWnd == 0 ? "not found" : $"0x{hWnd:X}")}");
