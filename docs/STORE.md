@@ -66,7 +66,7 @@ Partner Center asks why. Suggested text: "Tray's Funeral is a startup manager. I
 - Check the icons and tiles on a real Start menu, taskbar and tray. They are generated from `assets/brand/` by `scripts/make-icons.py` at scales 100 to 400, with targetsize icons and a multi-size `.ico`. Use the logo and banner (or the Store logo at 300 by 300 and up) for the Store listing art.
 - The brand art includes the Windows logo. Microsoft's trademark guidelines do not allow the Windows logo in another product's logo or icons, and certification may reject it; consider a version without it before you submit.
 - Run the Windows App Certification Kit on the package.
-- Write the Store listing in English and Arabic: description, at least one screenshot per language, and search terms. Say plainly that the app ends other apps and changes startup settings.
+- Paste the Store listing from [STORE-LISTING.md](STORE-LISTING.md), in English and Arabic. The screenshots are in `docs/screenshots/` (made by the `Screenshots` workflow, see [SCREENSHOTS.md](SCREENSHOTS.md)); the Store wants at least one per language.
 - Add a privacy policy URL. The app sends nothing over the network, but the Windows App SDK may send diagnostic data to Microsoft (see THIRD-PARTY-NOTICES.md).
 - Fill in the age rating questionnaire and pricing.
 - Install the Store build on a clean Windows 10 and Windows 11 machine and go through the checklist in the pull request that added this file.
