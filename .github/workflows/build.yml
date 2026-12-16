@@ -47,6 +47,12 @@ jobs:
         -p:WindowsPackageType=None
         -p:WindowsAppSDKSelfContained=true
 
+    # Under dotnet build the XAML compiler only says "exited with code 1"; its real errors are in output.json.
+    - name: Show XAML compiler errors
+      if: failure()
+      shell: pwsh
+      run: Get-ChildItem obj -Recurse -Filter output.json | ForEach-Object { Write-Host "== $($_.FullName)"; Get-Content $_.FullName }
+
     - name: Upload build
       uses: actions/upload-artifact@v5
       with:
