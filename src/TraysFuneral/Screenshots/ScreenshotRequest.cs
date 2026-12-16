@@ -16,6 +16,13 @@ internal sealed record ScreenshotRequest(string Language, ApplicationTheme Theme
     /// <summary>Gets the file name stem, for example <c>ar-dark</c>.</summary>
     public string Suffix => $"{Language}-{Theme}".ToLowerInvariant();
 
+    /// <summary>Writes <paramref name="error"/> to <c>error-&lt;suffix&gt;.txt</c> in the output folder, for CI to show.</summary>
+    public void WriteError(Exception error)
+    {
+        Directory.CreateDirectory(Folder);
+        File.AppendAllText(Path.Combine(Folder, $"error-{Suffix}.txt"), error + Environment.NewLine);
+    }
+
     /// <summary>Reads the request from the command line, or returns null for a normal start.</summary>
     public static ScreenshotRequest? Parse(IReadOnlyList<string> args)
     {

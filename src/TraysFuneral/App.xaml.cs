@@ -16,6 +16,8 @@ public partial class App : Application
     {
         if (_screenshot is not null)
         {
+            UnhandledException += (_, e) => _screenshot.WriteError(e.Exception);
+
             // Both must be set before any resource or control loads.
             ApplicationLanguages.PrimaryLanguageOverride = _screenshot.Language;
             RequestedTheme = _screenshot.Theme;

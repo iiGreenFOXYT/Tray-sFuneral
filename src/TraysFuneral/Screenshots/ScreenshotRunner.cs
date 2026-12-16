@@ -20,6 +20,19 @@ internal static class ScreenshotRunner
     /// <summary>Runs the capture; the app exits when it is done.</summary>
     public static void Start(ScreenshotRequest request)
     {
+        try
+        {
+            Open(request);
+        }
+        catch (Exception ex)
+        {
+            request.WriteError(ex);
+            Application.Current.Exit();
+        }
+    }
+
+    private static void Open(ScreenshotRequest request)
+    {
         var services = AppServices.CreateSample();
         var dialogs = new ContentDialogService(services.Text);
         var panel = new FlyoutPanel(services.CreateShell(dialogs), dialogs) { StaysOpen = true };
@@ -43,7 +56,7 @@ internal static class ScreenshotRunner
         }
         catch (Exception ex)
         {
-            await File.WriteAllTextAsync(Path.Combine(request.Folder, $"error-{request.Suffix}.txt"), ex.ToString());
+            request.WriteError(ex);
         }
         finally
         {

@@ -43,15 +43,24 @@ jobs:
       run: |
         $exe = Get-ChildItem src/TraysFuneral/bin/x64/Release -Recurse -Filter TraysFuneral.exe | Select-Object -First 1
         $out = Join-Path $PWD 'screenshots'
+        New-Item -ItemType Directory -Force $out | Out-Null
+        Write-Host "App: $($exe.FullName)"
         foreach ($lang in 'en-US', 'ar') {
           foreach ($theme in 'Light', 'Dark') {
             $p = Start-Process $exe.FullName -ArgumentList '--screenshot', $lang, $theme, "`"$out`"" -PassThru
-            if (-not $p.WaitForExit(60000)) { $p.Kill(); Write-Host "Timed out: $lang $theme" }
+            if ($p.WaitForExit(60000)) { Write-Host "$lang $theme exited with $($p.ExitCode)" }
+            else { $p.Kill(); Write-Host "Timed out: $lang $theme" }
           }
         }
         Get-ChildItem $out | Format-Table Name, Length
-        Get-ChildItem $out -Filter error-*.txt | ForEach-Object { Get-Content $_.FullName; exit 1 }
-        if ((Get-ChildItem $out -Filter *.png).Count -ne 8) { exit 1 }
+        $errors = Get-ChildItem $out -Filter error-*.txt
+        $errors | ForEach-Object { Write-Host "== $($_.Name)"; Get-Content $_.FullName }
+        if ($errors -or (Get-ChildItem $out -Filter *.png).Count -ne 8) {
+          # A crash before the app's own handler runs only shows up in the event log.
+          Get-WinEvent -FilterHashtable @{ LogName = 'Application'; StartTime = (Get-Date).AddMinutes(-10) } -ErrorAction SilentlyContinue |
+            Where-Object { $_.LevelDisplayName -in 'Error', 'Critical' } | Select-Object -First 6 | Format-List TimeCreated, ProviderName, Message
+          exit 1
+        }
 
     - name: Upload screenshots
       if: always()
