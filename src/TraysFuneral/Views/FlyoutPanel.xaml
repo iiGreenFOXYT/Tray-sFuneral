@@ -11,7 +11,7 @@
       x:Bind on a Window cannot use converters (a Window has no Resources), so visibility binds to bools,
       which x:Bind turns into Visibility itself.
     -->
-    <Grid x:Name="RootGrid" Background="{ThemeResource SystemAcrylicElementBackgroundBrush}">
+    <Grid x:Name="RootGrid" Background="{ThemeResource AcrylicBackgroundFillColorDefaultBrush}">
         <Grid.KeyboardAccelerators>
             <KeyboardAccelerator Modifiers="Control" Key="A" Invoked="OnSelectAllInvoked" />
             <KeyboardAccelerator Key="Delete" Invoked="OnDeleteInvoked" />
