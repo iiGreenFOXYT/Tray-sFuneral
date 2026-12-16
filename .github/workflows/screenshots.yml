@@ -109,8 +109,9 @@ jobs:
         $app = Start-Process $exe -PassThru
         Start-Sleep -Seconds 10
         function Find-Ours {
-          $all = $A::RootElement.FindAll('Descendants', [System.Windows.Automation.Condition]::TrueCondition)
-          foreach ($e in $all) { try { if ($e.Current.Name -like "Tray's Funeral*" -and $e.Current.ClassName -notlike 'WinUI*') { return $e } } catch {} }
+          # Windows 11 names a notify icon by its tooltip ("<space>Tray's Funeral (Win+Alt+A)"), id NotifyItemIcon.
+          $icons = $A::RootElement.FindAll('Descendants', (New-Object System.Windows.Automation.PropertyCondition $A::AutomationIdProperty, 'NotifyItemIcon'))
+          foreach ($e in $icons) { if ($e.Current.Name -like "*Tray's Funeral*") { return $e } }
           return $null
         }
         function Save-Screen($name) {
@@ -123,7 +124,7 @@ jobs:
         Save-Screen 'tray-before-click'
         $icon = Find-Ours
         if (-not $icon) {
-          $chevron = $A::RootElement.FindFirst('Descendants', (New-Object System.Windows.Automation.PropertyCondition $A::ClassNameProperty, 'SystemTray.NormalButton'))
+          $chevron = $A::RootElement.FindFirst('Descendants', (New-Object System.Windows.Automation.PropertyCondition $A::AutomationIdProperty, 'SystemTrayIcon'))
           if ($chevron) { $chevron.GetCurrentPattern([System.Windows.Automation.InvokePattern]::Pattern).Invoke(); Start-Sleep -Seconds 1 }
           $icon = Find-Ours
         }
