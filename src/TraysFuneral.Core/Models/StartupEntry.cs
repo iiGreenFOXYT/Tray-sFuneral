@@ -43,7 +43,7 @@ public sealed partial class StartupEntry : ObservableObject
     /// <summary>Gets whether this app may enable or disable the entry. False for all-users entries and Windows components.</summary>
     public bool CanChange { get; init; }
 
-    /// <summary>Gets the localized line that says where the entry lives, or why it is read only, and when it was disabled.</summary>
+    /// <summary>Gets the localized line that says where the entry lives, or why it is read only.</summary>
     public required string Note { get; init; }
 
     /// <summary>
@@ -57,6 +57,9 @@ public sealed partial class StartupEntry : ObservableObject
     /// Null when it is enabled or Windows did not record a time.
     /// </summary>
     public DateTime? DisabledAt { get; init; }
+
+    /// <summary>Gets <see cref="DisabledAt"/> as a short date in the user's regional format, or an empty string.</summary>
+    public string DisabledOn { get; init; } = "";
 
     /// <summary>Gets or sets whether Windows starts this entry.</summary>
     [ObservableProperty]

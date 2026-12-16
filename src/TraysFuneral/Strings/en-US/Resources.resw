@@ -291,9 +291,6 @@
   <data name="MemoryGigabytes" xml:space="preserve">
     <value>{0} GB</value>
   </data>
-  <data name="NoteDisabledOn" xml:space="preserve">
-    <value>{0}. Disabled on {1}</value>
-  </data>
   <data name="StatusRestartedOne" xml:space="preserve">
     <value>Restarted {0}</value>
   </data>

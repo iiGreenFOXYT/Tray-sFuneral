@@ -83,9 +83,10 @@ public sealed class StartupService(IStartupStore store, ProcessGuard guard, ILoc
                 Command = value.Command,
                 Location = location,
                 CanChange = !isProtected && location == StartupLocation.UserRun,
-                Note = NoteFor(location, isProtected, disabledAt),
+                Note = NoteFor(location, isProtected),
                 FilePath = ProgramPath(value.Command),
                 DisabledAt = disabledAt,
+                DisabledOn = ShortDate(disabledAt),
                 IsEnabled = StartupApproval.IsEnabled(approval),
             });
         }
@@ -103,7 +104,7 @@ public sealed class StartupService(IStartupStore store, ProcessGuard guard, ILoc
                 Command = value.Command,
                 Location = StartupLocation.LegacyDisabled,
                 CanChange = !isProtected,
-                Note = NoteFor(StartupLocation.LegacyDisabled, isProtected, disabledAt: null),
+                Note = NoteFor(StartupLocation.LegacyDisabled, isProtected),
                 FilePath = ProgramPath(value.Command),
                 IsEnabled = false,
             });
@@ -125,31 +126,29 @@ public sealed class StartupService(IStartupStore store, ProcessGuard guard, ILoc
                 Command = shortcut.FullPath,
                 Location = location,
                 CanChange = !isProtected && location == StartupLocation.UserFolder,
-                Note = NoteFor(location, isProtected, disabledAt),
+                Note = NoteFor(location, isProtected),
                 FilePath = WindowsPath.IsFullPath(shortcut.FullPath) ? shortcut.FullPath : null,
                 DisabledAt = disabledAt,
+                DisabledOn = ShortDate(disabledAt),
                 IsEnabled = StartupApproval.IsEnabled(approval),
             });
         }
     }
 
-    private string NoteFor(StartupLocation location, bool isProtected, DateTime? disabledAt)
-    {
-        var place = text.Get(isProtected
-            ? "LocationProtected"
-            : location switch
-            {
-                StartupLocation.UserRun => "LocationUserRun",
-                StartupLocation.MachineRun => "LocationMachineRun",
-                StartupLocation.UserFolder => "LocationUserFolder",
-                StartupLocation.CommonFolder => "LocationCommonFolder",
-                _ => "LocationLegacy",
-            });
+    private string NoteFor(StartupLocation location, bool isProtected) => text.Get(isProtected
+        ? "LocationProtected"
+        : location switch
+        {
+            StartupLocation.UserRun => "LocationUserRun",
+            StartupLocation.MachineRun => "LocationMachineRun",
+            StartupLocation.UserFolder => "LocationUserFolder",
+            StartupLocation.CommonFolder => "LocationCommonFolder",
+            _ => "LocationLegacy",
+        });
 
-        return disabledAt is { } disabled
-            ? text.Format("NoteDisabledOn", place, disabled.ToLocalTime().ToString("d", CultureInfo.CurrentCulture))
-            : place;
-    }
+    /// <summary>A UTC time as a short local date in the user's regional format, or an empty string.</summary>
+    internal static string ShortDate(DateTime? utc)
+        => utc is { } value ? value.ToLocalTime().ToString("d", CultureInfo.CurrentCulture) : "";
 
     /// <summary>The program a startup command runs, with environment variables expanded, when it is a full path.</summary>
     private static string? ProgramPath(string command)

@@ -61,10 +61,10 @@ public class StartupServiceTests
         var entries = await _service.LoadAsync();
 
         Assert.Null(entries[0].DisabledAt);
-        Assert.Equal("LocationUserRun", entries[0].Note);
+        Assert.Equal("", entries[0].DisabledOn);
         Assert.Equal(Now.UtcDateTime, entries[1].DisabledAt);
-        var date = Now.UtcDateTime.ToLocalTime().ToString("d", System.Globalization.CultureInfo.CurrentCulture);
-        Assert.Equal($"NoteDisabledOn[LocationUserRun,{date}]", entries[1].Note);
+        Assert.Equal(Now.UtcDateTime.ToLocalTime().ToString("d", System.Globalization.CultureInfo.CurrentCulture), entries[1].DisabledOn);
+        Assert.Equal("LocationUserRun", entries[1].Note);
     }
 
     [Fact]

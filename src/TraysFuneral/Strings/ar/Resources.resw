@@ -272,9 +272,6 @@
   <data name="MemoryGigabytes" xml:space="preserve">
     <value>{0} غيغابايت</value>
   </data>
-  <data name="NoteDisabledOn" xml:space="preserve">
-    <value>{0}. عُطّل في {1}</value>
-  </data>
   <data name="StatusRestartedOne" xml:space="preserve">
     <value>أُعيد تشغيل {0}</value>
   </data>

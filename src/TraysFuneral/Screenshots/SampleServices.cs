@@ -66,7 +66,6 @@ internal sealed class SampleStartupService(ILocalizer text) : IStartupService
     private StartupEntry Entry(string name, string command, StartupLocation location, bool enabled, bool canChange,
         string? noteKey = null, DateTime? disabledAt = null)
     {
-        var where = text.Get(noteKey ?? (location == StartupLocation.UserRun ? "LocationUserRun" : "LocationUserFolder"));
         return new StartupEntry
         {
             Name = name,
@@ -76,9 +75,8 @@ internal sealed class SampleStartupService(ILocalizer text) : IStartupService
             CanChange = canChange,
             IsEnabled = enabled,
             DisabledAt = disabledAt,
-            Note = disabledAt is { } date
-                ? text.Format("NoteDisabledOn", where, date.ToLocalTime().ToString("d", CultureInfo.CurrentCulture))
-                : where,
+            DisabledOn = disabledAt is { } date ? date.ToLocalTime().ToString("d", CultureInfo.CurrentCulture) : "",
+            Note = text.Get(noteKey ?? (location == StartupLocation.UserRun ? "LocationUserRun" : "LocationUserFolder")),
         };
     }
 }

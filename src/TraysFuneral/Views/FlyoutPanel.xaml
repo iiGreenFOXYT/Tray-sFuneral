@@ -261,12 +261,17 @@
                                 <TextBlock Text="{Binding Note}" Style="{StaticResource SecondaryCaptionStyle}" />
                             </StackPanel>
 
-                            <TextBlock
-                                Grid.Column="2"
-                                Text="{Binding IsEnabled, Converter={StaticResource BoolToEnabledTextConverter}}"
-                                Style="{StaticResource SecondaryCaptionStyle}"
-                                VerticalAlignment="Center"
-                                Margin="8,0" />
+                            <!-- Enabled or Disabled, and under it the date Windows recorded when the entry was disabled. -->
+                            <StackPanel Grid.Column="2" VerticalAlignment="Center" Margin="8,0">
+                                <TextBlock
+                                    Text="{Binding IsEnabled, Converter={StaticResource BoolToEnabledTextConverter}}"
+                                    Style="{StaticResource SecondaryCaptionStyle}"
+                                    HorizontalAlignment="Right" />
+                                <TextBlock
+                                    Text="{Binding DisabledOn}"
+                                    Style="{StaticResource SecondaryCaptionStyle}"
+                                    HorizontalAlignment="Right" />
+                            </StackPanel>
                         </Grid>
                     </DataTemplate>
                 </ListView.ItemTemplate>
