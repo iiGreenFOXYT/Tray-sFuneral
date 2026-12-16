@@ -15,10 +15,11 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+Set-Location $PSScriptRoot
 
 Write-Host "Building Tray's Funeral: Configuration=$Configuration, Platform=$Platform"
 
-dotnet build TraysFuneral.csproj --configuration $Configuration -p:Platform=$Platform -p:WindowsPackageType=None -p:WindowsAppSDKSelfContained=true
+dotnet build src/TraysFuneral/TraysFuneral.csproj --configuration $Configuration -p:Platform=$Platform -p:WindowsPackageType=None -p:WindowsAppSDKSelfContained=true
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-Write-Host "Build complete. Output: $(Join-Path $PWD "bin\$Platform\$Configuration")"
+Write-Host "Build complete. Output: $(Join-Path $PSScriptRoot "src\TraysFuneral\bin\$Platform\$Configuration")"

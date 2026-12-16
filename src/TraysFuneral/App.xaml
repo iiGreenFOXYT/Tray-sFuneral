@@ -1,0 +1,19 @@
+<Application
+    x:Class="TraysFuneral.App"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:converters="using:TraysFuneral.Converters">
+    <Application.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <converters:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter" />
+            <converters:InverseBoolToVisibilityConverter x:Key="InverseBoolToVisibilityConverter" />
+            <converters:BoolToStatusTextConverter x:Key="BoolToStatusTextConverter" />
+            <converters:BoolToEnabledTextConverter x:Key="BoolToEnabledTextConverter" />
+            <converters:BoolToStatusBrushConverter x:Key="BoolToStatusBrushConverter" />
+        </ResourceDictionary>
+    </Application.Resources>
+</Application>

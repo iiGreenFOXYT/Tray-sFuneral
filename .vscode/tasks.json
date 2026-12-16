@@ -7,7 +7,7 @@
       "type": "process",
       "args": [
         "build",
-        "TraysFuneral.csproj",
+        "src/TraysFuneral/TraysFuneral.csproj",
         "-p:Platform=x64",
         "-p:WindowsPackageType=None",
         "-p:WindowsAppSDKSelfContained=true"
@@ -24,7 +24,7 @@
       "type": "process",
       "args": [
         "test",
-        "tests/TraysFuneral.Tests/TraysFuneral.Tests.csproj"
+        "tests/TraysFuneral.Core.Tests/TraysFuneral.Core.Tests.csproj"
       ],
       "problemMatcher": "$msCompile",
       "group": "test"
@@ -35,7 +35,7 @@
       "type": "process",
       "args": [
         "clean",
-        "TraysFuneral.csproj",
+        "src/TraysFuneral/TraysFuneral.csproj",
         "-p:Platform=x64"
       ],
       "group": "build"

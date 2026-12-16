@@ -35,13 +35,13 @@ jobs:
 
     - name: Run tests
       if: matrix.platform == 'x64'
-      run: dotnet test tests/TraysFuneral.Tests/TraysFuneral.Tests.csproj --configuration Release
+      run: dotnet test tests/TraysFuneral.Core.Tests/TraysFuneral.Core.Tests.csproj --configuration Release
 
     # An unpackaged, self-contained build that runs straight from the artifact.
     # Store packages (MSIX) are made in Visual Studio; see docs/STORE.md.
     - name: Build app
       run: >
-        dotnet build TraysFuneral.csproj
+        dotnet build src/TraysFuneral/TraysFuneral.csproj
         --configuration Release
         -p:Platform=${{ matrix.platform }}
         -p:WindowsPackageType=None
@@ -52,13 +52,13 @@ jobs:
     - name: Show XAML compiler errors
       if: failure()
       shell: pwsh
-      run: Get-ChildItem obj -Recurse -Filter output.json | ForEach-Object { Write-Host "== $($_.FullName)"; Get-Content $_.FullName }
+      run: Get-ChildItem src/TraysFuneral/obj -Recurse -Filter output.json | ForEach-Object { Write-Host "== $($_.FullName)"; Get-Content $_.FullName }
 
     - name: Upload build
       uses: actions/upload-artifact@v5
       with:
         name: TraysFuneral-Release-${{ matrix.platform }}
-        path: bin/${{ matrix.platform }}/Release/
+        path: src/TraysFuneral/bin/${{ matrix.platform }}/Release/
         if-no-files-found: error
         retention-days: 14
 
