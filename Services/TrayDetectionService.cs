@@ -87,22 +87,28 @@ public class TrayDetectionService
 
                 try
                 {
-                    var process = Process.GetProcessById(pid);
-                    var name = GetAppName(process, child);
-                    var exePath = GetExePath(process);
+                    using var process = Process.GetProcessById(pid);
 
-                    if (!ExclusionList.ShouldExclude(name) && !ExclusionList.ShouldExclude(process.ProcessName))
+                    // Windows components (explorer.exe owns most tray buttons), services, other users'
+                    // processes and this app are never listed, so they can never be ended.
+                    if (!ProcessSafety.CanTouch(process, out var exePath) || exePath is null)
+                        continue;
+
+                    var name = GetAppName(exePath, process, child);
+                    if (ExclusionList.ShouldHide(name) || ExclusionList.ShouldHide(process.ProcessName))
+                        continue;
+
+                    results.Add(new TrayApp
                     {
-                        results.Add(new TrayApp
-                        {
-                            Pid = pid,
-                            Name = name,
-                            ExePath = exePath,
-                            Tooltip = child.Current.Name,
-                            IsRunning = true,
-                            IsSelected = false
-                        });
-                    }
+                        Pid = pid,
+                        StartTime = ProcessControlService.TryGetStartTime(process),
+                        ProcessName = process.ProcessName,
+                        Name = name,
+                        ExePath = exePath,
+                        Tooltip = child.Current.Name,
+                        IsRunning = true,
+                        IsSelected = false
+                    });
                 }
                 catch (ArgumentException)
                 {
@@ -138,7 +144,7 @@ public class TrayDetectionService
         }
     }
 
-    private static string GetAppName(Process process, AutomationElement element)
+    private static string GetAppName(string exePath, Process process, AutomationElement element)
     {
         var tooltip = element.Current.Name;
         if (!string.IsNullOrWhiteSpace(tooltip) && tooltip.Length < 100)
@@ -146,29 +152,16 @@ public class TrayDetectionService
 
         try
         {
-            var name = process.MainModule?.FileVersionInfo?.FileDescription;
+            var name = FileVersionInfo.GetVersionInfo(exePath).FileDescription;
             if (!string.IsNullOrWhiteSpace(name))
                 return name;
         }
-        catch (Exception ex)
+        catch (FileNotFoundException ex)
         {
             System.Diagnostics.Debug.WriteLine($"Error getting file description: {ex.Message}");
         }
 
         return process.ProcessName;
-    }
-
-    private static string GetExePath(Process process)
-    {
-        try
-        {
-            return process.MainModule?.FileName ?? string.Empty;
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"Error getting executable path: {ex.Message}");
-            return string.Empty;
-        }
     }
 
     [DllImport("user32.dll")]

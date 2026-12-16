@@ -7,15 +7,15 @@
     <Grid>
         <tb:TaskbarIcon
             x:Name="TrayIcon"
-            ToolTipText="Tray'sFuneral"
             IconSource="/Assets/TraysFuneral.ico"
-            LeftClick="{x:Bind ToggleFlyoutCommand}"
+            LeftClickCommand="{x:Bind ToggleFlyoutCommand}"
+            NoLeftClickDelay="True"
             MenuActivation="RightClick">
             <tb:TaskbarIcon.ContextMenu>
                 <MenuFlyout>
-                    <MenuFlyoutItem Text="Show Tray'sFuneral" Click="OnShowClick" />
+                    <MenuFlyoutItem x:Uid="TrayMenuShow" Click="OnShowClick" />
                     <MenuFlyoutSeparator />
-                    <MenuFlyoutItem Text="Exit" Click="OnExitClick" />
+                    <MenuFlyoutItem x:Uid="TrayMenuExit" Click="OnExitClick" />
                 </MenuFlyout>
             </tb:TaskbarIcon.ContextMenu>
         </tb:TaskbarIcon>

@@ -1,230 +1,164 @@
+using System.Diagnostics;
+using System.Security;
 using Microsoft.Win32;
+using TraysFuneral.Helpers;
 using TraysFuneral.Models;
 
 namespace TraysFuneral.Services;
 
 /// <summary>
-/// Service for managing Windows startup applications.
-/// Reads/writes to registry and startup folders.
+/// Lists and switches Windows startup entries.
+/// Enabling and disabling uses the StartupApproved values that Task Manager and Settings use,
+/// so nothing is deleted or moved and every change can be undone from any of the three.
+/// Only this user's entries can be changed; all-users entries and Windows components are read only.
 /// </summary>
 public class StartupService
 {
     private const string RunKey = @"Software\Microsoft\Windows\CurrentVersion\Run";
-    private const string DisabledKey = @"Software\Microsoft\Windows\CurrentVersion\Run_TraysFuneralDisabled";
+    private const string LegacyDisabledKey = @"Software\Microsoft\Windows\CurrentVersion\Run_TraysFuneralDisabled";
+    private const string ApprovedRunKey = @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run";
+    private const string ApprovedFolderKey = @"Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\StartupFolder";
 
     /// <summary>
-    /// Retrieves all startup entries from registry and startup folders.
+    /// Retrieves all startup entries from the registry and the Startup folders.
     /// </summary>
-    /// <returns>List of startup entries with deduplication</returns>
     public List<StartupEntry> GetStartupEntries()
     {
         var entries = new List<StartupEntry>();
-        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-
-        try
-        {
-            entries.AddRange(GetRegistryEntries(Registry.CurrentUser, RunKey, "HKCU Run", true, seen));
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"Error reading HKCU Run key: {ex.Message}");
-        }
-
-        try
-        {
-            entries.AddRange(GetRegistryEntries(Registry.LocalMachine, RunKey, "HKLM Run", true, seen));
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"Error reading HKLM Run key: {ex.Message}");
-        }
-
-        try
-        {
-            entries.AddRange(GetRegistryEntries(Registry.CurrentUser, DisabledKey, "HKCU Disabled", false, seen));
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"Error reading disabled key: {ex.Message}");
-        }
-
-        try
-        {
-            entries.AddRange(GetFolderEntries(
-                Environment.GetFolderPath(Environment.SpecialFolder.Startup), "User Startup", true, seen));
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"Error reading user startup folder: {ex.Message}");
-        }
-
-        try
-        {
-            entries.AddRange(GetFolderEntries(
-                Environment.GetFolderPath(Environment.SpecialFolder.CommonStartup), "Common Startup", true, seen));
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"Error reading common startup folder: {ex.Message}");
-        }
-
+        AddRegistryEntries(entries, Registry.CurrentUser, RunKey, StartupLocation.UserRun);
+        AddRegistryEntries(entries, Registry.LocalMachine, RunKey, StartupLocation.MachineRun);
+        AddRegistryEntries(entries, Registry.CurrentUser, LegacyDisabledKey, StartupLocation.LegacyDisabled);
+        AddFolderEntries(entries, Environment.SpecialFolder.Startup, StartupLocation.UserFolder);
+        AddFolderEntries(entries, Environment.SpecialFolder.CommonStartup, StartupLocation.CommonFolder);
         return entries;
     }
 
     /// <summary>
     /// Enables or disables a startup entry.
     /// </summary>
-    /// <param name="entry">The startup entry to modify</param>
-    /// <param name="enabled">True to enable, false to disable</param>
-    /// <returns>True if successful, false otherwise</returns>
+    /// <returns>True if Windows now has the requested state, false otherwise.</returns>
     public bool TrySetEnabled(StartupEntry entry, bool enabled)
     {
+        if (!entry.CanChange)
+            return false;
+
         try
         {
-            if (enabled)
-                EnableEntry(entry);
-            else
-                DisableEntry(entry);
-            return true;
+            switch (entry.Location)
+            {
+                case StartupLocation.UserRun:
+                    WriteApproval(ApprovedRunKey, entry.ValueName, enabled);
+                    return true;
+                case StartupLocation.UserFolder:
+                    WriteApproval(ApprovedFolderKey, entry.ValueName, enabled);
+                    return true;
+                case StartupLocation.LegacyDisabled when enabled:
+                    return RestoreLegacy(entry.ValueName);
+                default:
+                    return false;
+            }
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is UnauthorizedAccessException or SecurityException or IOException)
         {
-            System.Diagnostics.Debug.WriteLine($"Error setting startup entry {entry.Name}: {ex.Message}");
+            Debug.WriteLine($"Error changing startup entry {entry.Name}: {ex.Message}");
             return false;
         }
     }
 
-    [Obsolete("Use TrySetEnabled instead")]
-    public void SetEnabled(StartupEntry entry, bool enabled) => TrySetEnabled(entry, enabled);
-
-    private void EnableEntry(StartupEntry entry)
+    private static void WriteApproval(string keyPath, string valueName, bool enabled)
     {
-        if (entry.Source.Contains("Disabled"))
-        {
-            using var disabledKey = Registry.CurrentUser.OpenSubKey(DisabledKey, true);
-            var value = disabledKey?.GetValue(entry.Name) as string;
-            disabledKey?.DeleteValue(entry.Name, false);
-
-            if (value is not null)
-            {
-                using var runKey = Registry.CurrentUser.OpenSubKey(RunKey, true);
-                runKey?.SetValue(entry.Name, value);
-                return;
-            }
-        }
-
-        if (entry.Source.Contains("HKLM"))
-        {
-            using var runKey = Registry.LocalMachine.OpenSubKey(RunKey, true);
-            runKey?.SetValue(entry.Name, entry.ExePath);
-        }
-        else if (entry.Source.Contains("HKCU"))
-        {
-            using var runKey = Registry.CurrentUser.OpenSubKey(RunKey, true);
-            runKey?.SetValue(entry.Name, entry.ExePath);
-        }
+        using var key = Registry.CurrentUser.CreateSubKey(keyPath, writable: true);
+        key.SetValue(valueName, StartupApproval.Encode(enabled, DateTime.UtcNow), RegistryValueKind.Binary);
     }
 
-    private void DisableEntry(StartupEntry entry)
+    private static bool RestoreLegacy(string valueName)
     {
-        if (entry.Source.Contains("HKCU") || entry.Source.Contains("HKLM"))
-        {
-            using var sourceKey = entry.Source.Contains("HKLM")
-                ? Registry.LocalMachine.OpenSubKey(RunKey, true)
-                : Registry.CurrentUser.OpenSubKey(RunKey, true);
+        using var legacy = Registry.CurrentUser.OpenSubKey(LegacyDisabledKey, writable: true);
+        if (legacy?.GetValue(valueName) is not string command)
+            return false;
 
-            var value = sourceKey?.GetValue(entry.Name) as string;
-            sourceKey?.DeleteValue(entry.Name, false);
-
-            if (value is not null && entry.Source.Contains("HKCU"))
-            {
-                using var disabledKey = Registry.CurrentUser.CreateSubKey(DisabledKey);
-                disabledKey?.SetValue(entry.Name, value);
-            }
-        }
+        using (var run = Registry.CurrentUser.CreateSubKey(RunKey, writable: true))
+            run.SetValue(valueName, command);
+        WriteApproval(ApprovedRunKey, valueName, enabled: true);
+        legacy.DeleteValue(valueName, throwOnMissingValue: false);
+        return true;
     }
 
-    private static List<StartupEntry> GetRegistryEntries(
-        RegistryKey baseKey, string subKey, string source, bool enabled, HashSet<string> seen)
+    private static void AddRegistryEntries(List<StartupEntry> entries, RegistryKey root, string subKey, StartupLocation location)
     {
-        var results = new List<StartupEntry>();
-
         try
         {
-            using var key = baseKey.OpenSubKey(subKey);
-            if (key is null) return results;
+            using var key = root.OpenSubKey(subKey);
+            if (key is null) return;
+
+            using var approved = location == StartupLocation.LegacyDisabled ? null : root.OpenSubKey(ApprovedRunKey);
 
             foreach (var valueName in key.GetValueNames())
             {
-                if (!seen.Add(valueName)) continue;
+                if (key.GetValue(valueName) is not string command || string.IsNullOrWhiteSpace(command))
+                    continue;
 
-                var value = key.GetValue(valueName) as string;
-                if (string.IsNullOrWhiteSpace(value)) continue;
-
-                results.Add(new StartupEntry
+                var isProtected = ProcessSafety.IsProtectedStartupTarget(command);
+                entries.Add(new StartupEntry
                 {
                     Name = valueName,
-                    ExePath = value,
-                    Source = source,
-                    IsEnabled = enabled,
-                    IsSelected = false,
-                    Arguments = null
+                    ValueName = valueName,
+                    Command = command,
+                    Location = location,
+                    CanChange = !isProtected && location is StartupLocation.UserRun or StartupLocation.LegacyDisabled,
+                    Note = NoteFor(location, isProtected),
+                    IsEnabled = location != StartupLocation.LegacyDisabled
+                                && StartupApproval.IsEnabled(approved?.GetValue(valueName) as byte[]),
                 });
             }
         }
-        catch (UnauthorizedAccessException ex)
+        catch (Exception ex) when (ex is UnauthorizedAccessException or SecurityException or IOException)
         {
-            System.Diagnostics.Debug.WriteLine($"Access denied reading {source}: {ex.Message}");
+            Debug.WriteLine($"Error reading {location}: {ex.Message}");
         }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"Error reading registry entries from {source}: {ex.Message}");
-        }
-
-        return results;
     }
 
-    private static List<StartupEntry> GetFolderEntries(
-        string folderPath, string source, bool enabled, HashSet<string> seen)
+    private static void AddFolderEntries(List<StartupEntry> entries, Environment.SpecialFolder folder, StartupLocation location)
     {
-        var results = new List<StartupEntry>();
-
         try
         {
-            if (!Directory.Exists(folderPath)) return results;
+            var path = Environment.GetFolderPath(folder);
+            if (string.IsNullOrEmpty(path) || !Directory.Exists(path)) return;
 
-            foreach (var file in Directory.GetFiles(folderPath, "*.lnk"))
+            var root = location == StartupLocation.UserFolder ? Registry.CurrentUser : Registry.LocalMachine;
+            using var approved = root.OpenSubKey(ApprovedFolderKey);
+
+            foreach (var file in Directory.GetFiles(path, "*.lnk"))
             {
-                try
+                var fileName = Path.GetFileName(file);
+                var name = Path.GetFileNameWithoutExtension(file);
+                var isProtected = ExclusionList.IsProtectedProcess(name);
+                entries.Add(new StartupEntry
                 {
-                    var name = Path.GetFileNameWithoutExtension(file);
-                    if (!seen.Add(name)) continue;
-
-                    results.Add(new StartupEntry
-                    {
-                        Name = name,
-                        ExePath = file,
-                        Source = source,
-                        IsEnabled = enabled,
-                        IsSelected = false,
-                        Arguments = null
-                    });
-                }
-                catch (Exception ex)
-                {
-                    System.Diagnostics.Debug.WriteLine($"Error processing startup file {file}: {ex.Message}");
-                }
+                    Name = name,
+                    ValueName = fileName,
+                    Command = file,
+                    Location = location,
+                    CanChange = !isProtected && location == StartupLocation.UserFolder,
+                    Note = NoteFor(location, isProtected),
+                    IsEnabled = StartupApproval.IsEnabled(approved?.GetValue(fileName) as byte[]),
+                });
             }
         }
-        catch (UnauthorizedAccessException ex)
+        catch (Exception ex) when (ex is UnauthorizedAccessException or SecurityException or IOException)
         {
-            System.Diagnostics.Debug.WriteLine($"Access denied reading {source} folder: {ex.Message}");
+            Debug.WriteLine($"Error reading {location}: {ex.Message}");
         }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"Error reading folder entries from {source}: {ex.Message}");
-        }
-
-        return results;
     }
+
+    private static string NoteFor(StartupLocation location, bool isProtected) => Strings.Get(isProtected
+        ? "LocationProtected"
+        : location switch
+        {
+            StartupLocation.UserRun => "LocationUserRun",
+            StartupLocation.MachineRun => "LocationMachineRun",
+            StartupLocation.UserFolder => "LocationUserFolder",
+            StartupLocation.CommonFolder => "LocationCommonFolder",
+            _ => "LocationLegacy",
+        });
 }

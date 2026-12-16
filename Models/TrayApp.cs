@@ -8,9 +8,20 @@ namespace TraysFuneral.Models;
 public partial class TrayApp : ObservableObject
 {
     /// <summary>
-    /// Gets the Process ID of the tray application.
+    /// Gets or sets the Process ID. Updated when the app is started again from the list.
     /// </summary>
-    public int Pid { get; init; }
+    public int Pid { get; set; }
+
+    /// <summary>
+    /// Gets or sets when the process started, used with <see cref="ProcessName"/> to make sure
+    /// a PID that Windows has reused for another program is never ended by mistake.
+    /// </summary>
+    public DateTime? StartTime { get; set; }
+
+    /// <summary>
+    /// Gets the process name as Windows reports it, without ".exe".
+    /// </summary>
+    public required string ProcessName { get; init; }
 
     /// <summary>
     /// Gets the display name of the tray application.
@@ -38,14 +49,4 @@ public partial class TrayApp : ObservableObject
     /// </summary>
     [ObservableProperty]
     private bool _isRunning;
-
-    /// <summary>
-    /// Gets whether this application can be killed (must be running).
-    /// </summary>
-    public bool IsKillable => IsRunning;
-
-    /// <summary>
-    /// Gets whether this application can be started (must not be running and have valid path).
-    /// </summary>
-    public bool IsStartable => !IsRunning && !string.IsNullOrEmpty(ExePath);
 }

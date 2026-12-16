@@ -4,10 +4,16 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-    mc:Ignorable="d"
-    Title="Tray'sFuneral">
+    mc:Ignorable="d">
 
+    <!-- All text comes from Strings/<language>/Resources.resw through x:Uid or Helpers/Strings.cs. -->
     <Grid x:Name="RootGrid" Background="{ThemeResource SystemAcrylicElementBackgroundBrush}">
+        <Grid.KeyboardAccelerators>
+            <KeyboardAccelerator Modifiers="Control" Key="A" Invoked="OnSelectAllInvoked" />
+            <KeyboardAccelerator Key="Delete" Invoked="OnDeleteInvoked" />
+            <KeyboardAccelerator Key="Escape" Invoked="OnEscapeInvoked" />
+        </Grid.KeyboardAccelerators>
+
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
@@ -25,36 +31,35 @@
 
             <Button
                 x:Name="BackButton"
+                x:Uid="BackButton"
                 Grid.Column="0"
                 Width="32" Height="32" Padding="0"
                 Visibility="{x:Bind ViewModel.ShowStartupPage, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}"
-                Command="{x:Bind ViewModel.CloseStartupCommand}"
-                ToolTipService.ToolTip="Back">
-                <TextBlock Text="&#xE96F;" FontFamily="{ThemeResource SymbolThemeFontFamily}" FontSize="16" />
+                Command="{x:Bind ViewModel.CloseStartupCommand}">
+                <FontIcon Glyph="&#xE72B;" FontSize="16" MirroredWhenRightToLeft="True" />
             </Button>
 
             <TextBlock
                 x:Name="HeaderTextBlock"
                 Grid.Column="1"
-                Text="Tray'sFuneral"
                 FontSize="16" FontWeight="SemiBold"
                 VerticalAlignment="Center"
                 Margin="8,0,0,0" />
 
             <Button
+                x:Uid="StartupButton"
                 Grid.Column="2"
                 Width="32" Height="32" Padding="0"
-                Command="{x:Bind ViewModel.OpenStartupCommand}"
-                ToolTipService.ToolTip="Startup Apps">
-                <TextBlock Text="&#xE713;" FontFamily="{ThemeResource SymbolThemeFontFamily}" FontSize="16" />
+                Command="{x:Bind ViewModel.OpenStartupCommand}">
+                <FontIcon Glyph="&#xE713;" FontSize="16" />
             </Button>
 
             <Button
+                x:Uid="RefreshButton"
                 Grid.Column="3"
                 Width="32" Height="32" Padding="0"
-                Command="{x:Bind ViewModel.RefreshCommand}"
-                ToolTipService.ToolTip="Refresh">
-                <TextBlock Text="&#xE72C;" FontFamily="{ThemeResource SymbolThemeFontFamily}" FontSize="16" />
+                Click="OnRefreshClick">
+                <FontIcon Glyph="&#xE72C;" FontSize="16" />
             </Button>
         </Grid>
 
@@ -85,13 +90,15 @@
 
                             <CheckBox
                                 Grid.Column="0"
+                                MinWidth="0"
                                 IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                AutomationProperties.Name="{Binding Name}"
                                 VerticalAlignment="Center" />
 
                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="8,0,0,0">
                                 <TextBlock Text="{Binding Name}" FontSize="14" TextTrimming="CharacterEllipsis" />
                                 <TextBlock
-                                    Text="{Binding Tooltip}"
+                                    Text="{Binding ExePath}"
                                     FontSize="11" Opacity="0.6"
                                     TextTrimming="CharacterEllipsis" />
                             </StackPanel>
@@ -106,19 +113,19 @@
                                 </Border>
 
                                 <Button
+                                    x:Uid="RowKillButton"
                                     Width="28" Height="28" Padding="0"
                                     Command="{Binding DataContext.KillAppCommand, ElementName=RootGrid}"
-                                    CommandParameter="{Binding}"
-                                    ToolTipService.ToolTip="Kill">
-                                    <TextBlock Text="&#xE711;" FontFamily="{ThemeResource SymbolThemeFontFamily}" FontSize="12" />
+                                    CommandParameter="{Binding}">
+                                    <FontIcon Glyph="&#xE711;" FontSize="12" />
                                 </Button>
 
                                 <Button
+                                    x:Uid="RowStartButton"
                                     Width="28" Height="28" Padding="0"
                                     Command="{Binding DataContext.StartAppCommand, ElementName=RootGrid}"
-                                    CommandParameter="{Binding}"
-                                    ToolTipService.ToolTip="Start">
-                                    <TextBlock Text="&#xE768;" FontFamily="{ThemeResource SymbolThemeFontFamily}" FontSize="12" />
+                                    CommandParameter="{Binding}">
+                                    <FontIcon Glyph="&#xE768;" FontSize="12" />
                                 </Button>
                             </StackPanel>
                         </Grid>
@@ -129,7 +136,8 @@
             <TextBlock
                 Grid.Row="1"
                 Text="{x:Bind ViewModel.StatusText, Mode=OneWay}"
-                FontSize="11" Opacity="0.5"
+                FontSize="11" Opacity="0.7"
+                TextWrapping="Wrap"
                 Padding="12,0,12,8" />
         </Grid>
 
@@ -160,12 +168,16 @@
 
                             <CheckBox
                                 Grid.Column="0"
+                                MinWidth="0"
                                 IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                                IsEnabled="{Binding CanChange}"
+                                AutomationProperties.Name="{Binding Name}"
                                 VerticalAlignment="Center" />
 
                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="8,0,0,0">
                                 <TextBlock Text="{Binding Name}" FontSize="14" TextTrimming="CharacterEllipsis" />
-                                <TextBlock Text="{Binding ExePath}" FontSize="11" Opacity="0.5" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{Binding Command}" FontSize="11" Opacity="0.6" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text="{Binding Note}" FontSize="11" Opacity="0.6" TextTrimming="CharacterEllipsis" />
                             </StackPanel>
 
                             <Border
@@ -184,7 +196,8 @@
             <TextBlock
                 Grid.Row="1"
                 Text="{x:Bind StartupVm.StatusText, Mode=OneWay}"
-                FontSize="11" Opacity="0.5"
+                FontSize="11" Opacity="0.7"
+                TextWrapping="Wrap"
                 Padding="12,0,12,8" />
         </Grid>
 
@@ -201,19 +214,21 @@
             </Grid.ColumnDefinitions>
 
             <Button
+                x:Uid="KillSelectedButton"
                 Grid.Column="0"
-                Content="Kill Selected"
+                HorizontalAlignment="Stretch"
                 Command="{x:Bind ViewModel.KillSelectedCommand}"
                 Style="{StaticResource AccentButtonStyle}" />
 
             <Button
+                x:Uid="StartSelectedButton"
                 Grid.Column="1"
-                Content="Start Selected"
+                HorizontalAlignment="Stretch"
                 Command="{x:Bind ViewModel.StartSelectedCommand}" />
 
             <Button
+                x:Uid="KillAllButton"
                 Grid.Column="2"
-                Content="Kill All"
                 Command="{x:Bind ViewModel.KillAllCommand}" />
         </Grid>
 
@@ -229,14 +244,16 @@
             </Grid.ColumnDefinitions>
 
             <Button
+                x:Uid="DisableSelectedButton"
                 Grid.Column="0"
-                Content="Disable Selected"
+                HorizontalAlignment="Stretch"
                 Command="{x:Bind StartupVm.DisableSelectedCommand}"
                 Style="{StaticResource AccentButtonStyle}" />
 
             <Button
+                x:Uid="EnableSelectedButton"
                 Grid.Column="1"
-                Content="Enable Selected"
+                HorizontalAlignment="Stretch"
                 Command="{x:Bind StartupVm.EnableSelectedCommand}" />
         </Grid>
     </Grid>

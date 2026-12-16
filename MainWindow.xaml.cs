@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
+using TraysFuneral.Helpers;
 using TraysFuneral.Views;
 using Windows.Graphics;
 using WinRT.Interop;
@@ -15,6 +16,10 @@ public sealed partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        TrayIcon.ToolTipText = Strings.Get("AppDisplayName");
+
+        // This window is never shown, so create the tray icon explicitly.
+        TrayIcon.ForceCreate(enablesEfficiencyMode: false);
         HideFromUser();
     }
 

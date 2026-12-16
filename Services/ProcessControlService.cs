@@ -1,99 +1,116 @@
+using System.ComponentModel;
 using System.Diagnostics;
+using TraysFuneral.Models;
 
 namespace TraysFuneral.Services;
 
 /// <summary>
-/// Service for managing process lifecycle operations (kill, start, restart).
+/// Ends and starts tray applications. Every action goes through <see cref="ProcessSafety"/> first.
 /// </summary>
 public class ProcessControlService
 {
     private const int ProcessExitTimeoutMs = 5000;
-    private const int RestartDelayMs = 500;
 
     /// <summary>
-    /// Attempts to terminate a process by its Process ID.
+    /// Ends the process behind <paramref name="app"/>.
     /// </summary>
-    /// <param name="pid">The Process ID to terminate</param>
-    /// <returns>True if the process was successfully terminated, false otherwise</returns>
-    public bool TryKillProcess(int pid)
+    /// <returns>True if the app is no longer running, false if it is protected or would not end.</returns>
+    public async Task<bool> TryKillAsync(TrayApp app)
     {
+        Process process;
         try
         {
-            using var process = Process.GetProcessById(pid);
-            process.Kill();
-            var exited = process.WaitForExit(ProcessExitTimeoutMs);
-            return exited;
+            process = Process.GetProcessById(app.Pid);
         }
         catch (ArgumentException)
         {
-            // Process not found - already terminated
-            return true;
+            return true; // Already gone.
         }
-        catch (InvalidOperationException)
+
+        using (process)
         {
-            // Process already exited
-            return true;
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"Error killing process {pid}: {ex.Message}");
-            return false;
+            try
+            {
+                if (!IsSameProcess(process, app))
+                    return true; // The app we listed has exited and Windows gave its PID to another program.
+
+                if (!ProcessSafety.CanTouch(process, out _))
+                {
+                    Debug.WriteLine($"Refusing to end protected process {app.ProcessName} ({app.Pid})");
+                    return false;
+                }
+
+                process.Kill();
+                using var timeout = new CancellationTokenSource(ProcessExitTimeoutMs);
+                await process.WaitForExitAsync(timeout.Token);
+                return true;
+            }
+            catch (OperationCanceledException)
+            {
+                Debug.WriteLine($"Process {app.Pid} did not exit in time");
+                return false;
+            }
+            catch (InvalidOperationException)
+            {
+                return true; // Exited while we were looking at it.
+            }
+            catch (Exception ex) when (ex is Win32Exception or NotSupportedException)
+            {
+                Debug.WriteLine($"Error ending process {app.Pid}: {ex.Message}");
+                return false;
+            }
         }
     }
 
     /// <summary>
-    /// Attempts to start a process from the specified executable path.
+    /// Starts <paramref name="app"/> again from its executable and records the new PID.
     /// </summary>
-    /// <param name="exePath">Full path to the executable</param>
-    /// <returns>True if the process was started successfully, false otherwise</returns>
-    public bool TryStartProcess(string exePath)
+    public bool TryStart(TrayApp app)
     {
-        if (string.IsNullOrWhiteSpace(exePath))
+        if (string.IsNullOrWhiteSpace(app.ExePath))
             return false;
 
         try
         {
-            var info = new ProcessStartInfo
+            using var process = Process.Start(new ProcessStartInfo
             {
-                FileName = exePath,
+                FileName = app.ExePath,
                 UseShellExecute = true
-            };
-            return Process.Start(info) is not null;
+            });
+            if (process is null)
+                return false;
+
+            app.Pid = process.Id;
+            app.StartTime = TryGetStartTime(process);
+            return true;
         }
-        catch (System.ComponentModel.Win32Exception ex)
+        catch (Exception ex) when (ex is Win32Exception or InvalidOperationException or FileNotFoundException)
         {
-            System.Diagnostics.Debug.WriteLine($"Error starting process {exePath}: {ex.Message}");
-            return false;
-        }
-        catch (Exception ex)
-        {
-            System.Diagnostics.Debug.WriteLine($"Unexpected error starting process {exePath}: {ex.Message}");
+            Debug.WriteLine($"Error starting {app.ExePath}: {ex.Message}");
             return false;
         }
     }
 
-    /// <summary>
-    /// Attempts to restart a process by terminating it and starting it again.
-    /// </summary>
-    /// <param name="pid">The Process ID to restart</param>
-    /// <param name="exePath">Full path to the executable to restart</param>
-    /// <returns>True if both kill and start operations succeeded, false otherwise</returns>
-    public bool TryRestartProcess(int pid, string exePath)
+    public static DateTime? TryGetStartTime(Process process)
     {
-        if (!TryKillProcess(pid))
-            return false;
-
-        System.Threading.Thread.Sleep(RestartDelayMs);
-        return TryStartProcess(exePath);
+        try
+        {
+            return process.StartTime;
+        }
+        catch (Exception ex) when (ex is Win32Exception or InvalidOperationException or NotSupportedException)
+        {
+            return null;
+        }
     }
 
-    // Legacy methods for backward compatibility
-    [Obsolete("Use TryKillProcess instead")]
-    public void KillProcess(int pid) => TryKillProcess(pid);
+    private static bool IsSameProcess(Process process, TrayApp app)
+    {
+        if (!string.Equals(process.ProcessName, app.ProcessName, StringComparison.OrdinalIgnoreCase))
+            return false;
 
-    [Obsolete("Use TryStartProcess instead")]
-    public void StartProcess(string exePath) => TryStartProcess(exePath);
+        if (app.StartTime is not { } expected)
+            return true;
 
-    [Obsolete("Use TryRestartProcess instead")]
-    public void RestartProcess(int pid, string exePath) => TryRestartProcess(pid, exePath);
+        return TryGetStartTime(process) is not { } actual || actual == expected;
+    }
 }

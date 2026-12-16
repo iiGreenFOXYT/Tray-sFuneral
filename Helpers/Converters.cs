@@ -42,24 +42,24 @@ public class NullToVisibilityConverter : IValueConverter
 }
 
 /// <summary>
-/// Converts boolean values to status text ("Running" or "Stopped").
+/// Converts boolean values to the localized "Running" or "Stopped" text.
 /// </summary>
 public class BoolToStatusTextConverter : IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, string language)
-        => (value is true) ? "Running" : "Stopped";
+        => Strings.Get(value is true ? "StatusRunning" : "StatusStopped");
 
     public object ConvertBack(object value, Type targetType, object parameter, string language)
         => throw new NotImplementedException();
 }
 
 /// <summary>
-/// Converts boolean values to enabled text ("Enabled" or "Disabled").
+/// Converts boolean values to the localized "Enabled" or "Disabled" text.
 /// </summary>
 public class BoolToEnabledTextConverter : IValueConverter
 {
     public object Convert(object value, Type targetType, object parameter, string language)
-        => (value is true) ? "Enabled" : "Disabled";
+        => Strings.Get(value is true ? "StatusEnabled" : "StatusDisabled");
 
     public object ConvertBack(object value, Type targetType, object parameter, string language)
         => throw new NotImplementedException();

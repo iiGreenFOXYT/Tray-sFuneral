@@ -1,185 +1,96 @@
-# Tray's Funeral 🎩⚰️
+# Tray's Funeral
 
-A WinUI 3 desktop application for managing system tray icons and startup applications on Windows.
+Tray's Funeral is a small Windows app that lives in the system tray. Click its icon to see the apps that have an icon in your tray, end the ones you do not need, and start them again later. A second page lists the apps that start with Windows and lets you switch this user's entries on or off.
 
-## Features
+The app is in English and Arabic. It follows the Windows display language, and the Arabic layout runs right to left.
 
-### 🎯 Tray Icon Management
-- **Scan & Detect**: Automatically detect all running tray applications
-- **Kill Process**: Terminate selected or all tray applications
-- **Restart**: Stop and restart individual tray apps
-- **Bulk Operations**: Select multiple apps and perform batch actions
+## What it does
 
-### ⚙️ Startup Manager
-- **View Startup Apps**: List all applications configured to run on system startup
-- **Enable/Disable**: Control which apps launch at startup
-- **Multi-Location**: Manage apps from both HKCU and HKLM registry, plus startup folders
-- **Exclusion List**: Built-in exclusion list for critical system apps
+**Tray apps**
 
-## System Requirements
+- Lists the apps that show an icon in the notification area, including hidden (overflow) icons.
+- Ends one app from its row, or several at once with **End selected** or **End all**.
+- Starts an ended app again from its row or with **Start selected**.
+- Asks before **End selected** and **End all**, and lists the apps it is about to end.
 
-- **OS**: Windows 10 21H2 or later (Build 19041+)
-- **.NET**: .NET 10.0 or later
-- **Architecture**: x86, x64, or ARM64
+**Startup apps**
 
-## Installation
+- Lists startup entries from the registry (this user and all users) and from both Startup folders.
+- Enables or disables this user's entries. It uses the same switch as Task Manager and Settings, so nothing is deleted and a change can be undone from any of them.
+- Shows all-users entries as read only, because changing them needs administrator rights.
+- Asks before disabling, and lists the entries it is about to disable.
 
-### From Source
-```bash
+**Safety**
+
+- Windows components are never listed and never ended: `explorer.exe`, `csrss.exe`, `dwm.exe`, `svchost.exe` and the others in `Helpers/ExclusionList.cs`, plus anything that runs from the Windows folder.
+- Services, other users' processes and Tray's Funeral itself are never listed.
+- Before ending a process the app checks that the process ID still belongs to the same program, so a reused ID never ends the wrong app.
+- Startup entries that point at Windows components are read only.
+
+## Keyboard shortcuts
+
+These work while the Tray's Funeral window is open.
+
+| Keys | Tray apps page | Startup apps page |
+| --- | --- | --- |
+| `Ctrl+A` | Select all, or clear the selection | Select all entries you can change, or clear the selection |
+| `Delete` | End the selected apps (asks first) | Disable the selected entries (asks first) |
+| `Esc` | Close the window | Go back to the tray apps page |
+
+## Using it
+
+- **Left-click** the tray icon to open or close the window.
+- **Right-click** the tray icon for **Open Tray's Funeral** and **Exit**.
+- The gear button opens the startup page; the back arrow returns. The refresh button reloads the page you are on.
+- The window closes when you click elsewhere, like the other tray flyouts in Windows.
+
+## Requirements
+
+- Windows 10 version 2004 (build 19041) or later, or Windows 11.
+- x64 or ARM64. (The project also builds for x86, but CI does not test it.)
+
+## Building
+
+WinUI 3 compiles its XAML only on Windows. You need the .NET 10 SDK; Visual Studio 2022 or later with the "Windows application development" workload is needed for Store packages.
+
+```powershell
 git clone https://github.com/iiGreenFOXYT/Tray-sFuneral.git
 cd Tray-sFuneral
-dotnet build --configuration Release
-dotnet publish
+.\build-windows.ps1                    # Release, x64
+.\build-windows.ps1 -Platform arm64    # Release, ARM64
 ```
 
-### From Releases
-Download the latest `.exe` from the [Releases](https://github.com/iiGreenFOXYT/Tray-sFuneral/releases) page.
+The script makes an unpackaged build you can run directly from `bin\<platform>\Release\`. In VS Code, press F5 to build and run the x64 Debug version.
 
-## Usage
+Run the tests (they run on any OS):
 
-### Launch the Application
-Simply run `TraysFuneral.exe` - it will minimize to the system tray immediately.
-
-### Access the Menu
-- **Left-click** the tray icon to open the flyout panel
-- **Refresh**: Click "Refresh" to scan current tray applications
-- **Kill Apps**: Select apps and click "Kill Selected" or "Kill All"
-- **Startup Tab**: Switch tabs to manage startup applications
-
-### Keyboard Shortcuts
-| Shortcut | Action |
-|----------|--------|
-| `Ctrl+A` | Select/Deselect all |
-| `Del` | Kill selected process |
-| `Esc` | Close flyout |
-
-## Project Structure
-
-```
-├── Models/                 # Data models (TrayApp, StartupEntry)
-├── Services/              # Business logic services
-│   ├── ProcessControlService.cs      # Process management
-│   ├── TrayDetectionService.cs       # Tray icon detection
-│   └── StartupService.cs             # Startup registry ops
-├── ViewModels/            # MVVM ViewModels
-│   ├── FlyoutViewModel.cs            # Tray management
-│   └── StartupViewModel.cs           # Startup manager
-├── Views/                 # WinUI 3 Views
-│   └── FlyoutPanel.xaml            # Main flyout UI
-├── Helpers/              # Utility classes
-│   ├── Converters.cs               # Value converters
-│   ├── ExclusionList.cs            # Excluded app names
-│   └── NativeMethods.cs            # P/Invoke definitions
-└── App.xaml.cs            # Application entry point
-```
-
-## Architecture
-
-### Design Patterns
-- **MVVM**: Model-View-ViewModel pattern via MVVM Community Toolkit
-- **Dependency Injection**: Services are registered and injected
-- **Observer Pattern**: ObservableObject for reactive UI binding
-- **Relay Commands**: Command binding via RelayCommand
-
-### Key Components
-
-#### ProcessControlService
-Manages process lifecycle operations:
-- Kill process by PID
-- Start process from executable path
-- Restart process (kill + start)
-
-#### TrayDetectionService
-Scans and identifies tray applications:
-- Uses Windows Automation UI to enumerate notification areas
-- Supports overflow tray (hidden icons)
-- Associates UIAutomation elements with process IDs
-
-#### StartupService
-Manages startup registry entries:
-- Reads from `HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Run`
-- Reads from `HKEY_LOCAL_MACHINE\Software\Microsoft\Windows\CurrentVersion\Run`
-- Scans startup folders (`%APPDATA%\Microsoft\Windows\Start Menu\Programs\Startup`)
-- Enables/disables entries by moving between Run and Run_TraysFuneralDisabled keys
-
-## Building & Development
-
-> **Important:** This project uses WinUI 3. Building locally requires a Windows environment because the XAML compiler is Windows-only.
-
-### Build
-```bash
-dotnet build                          # Debug build
-dotnet build --configuration Release  # Release build
-```
-
-### Windows Local Build
-Use the provided PowerShell script on Windows:
 ```powershell
-.uild-windows.ps1 -Configuration Release -Runtime win-x64
+dotnet test tests/TraysFuneral.Tests/TraysFuneral.Tests.csproj
 ```
 
-### Run
-```bash
-dotnet run
-```
+Every push and pull request builds Release for x64 and ARM64 on GitHub Actions and uploads each build as an artifact named `TraysFuneral-Release-<platform>`.
 
-### Debugging
-- **F5**: Start debugging (with breakpoints)
-- **Attach**: Attach debugger to running process
-- **Console Output**: Check debug output for logging
+For the Microsoft Store package, see [docs/STORE.md](docs/STORE.md).
 
-## GitHub Actions CI/CD
+## Project layout
 
-Automatic builds run on:
-- Push to `master`, `main`, or `develop` branches
-- Pull requests to these branches
-- Builds all platforms: x86, x64, ARM64
-
-[View Workflow Status](https://github.com/iiGreenFOXYT/Tray-sFuneral/actions)
+| Path | What |
+| --- | --- |
+| `App.xaml`, `MainWindow.xaml` | App start and the hidden window that owns the tray icon |
+| `Views/FlyoutPanel.xaml` | The window with both pages, the shortcuts and the confirmation dialog |
+| `ViewModels/` | Commands and state for each page (CommunityToolkit.Mvvm) |
+| `Services/` | Tray detection (UI Automation), ending and starting processes, startup entries, the safety gate |
+| `Helpers/ExclusionList.cs` | Which processes and startup entries are protected or hidden |
+| `Strings/en-US`, `Strings/ar` | Every user-facing string |
+| `tests/TraysFuneral.Tests` | Tests for the safety rules, startup values and string parity |
+| `docs/` | Store steps and dependencies |
 
 ## Troubleshooting
 
-### No tray apps detected
-- Try clicking refresh multiple times
-- Some apps may not appear in the standard notification area
-- Check with "Customize system tray icons" in Windows Settings
-
-### "Access Denied" when killing processes
-- Some system processes cannot be terminated
-- Run as Administrator for full access
-- Check Process Security settings
-
-### Startup manager shows nothing
-- Run with Administrator privileges
-- Some entries may be in alternate registry keys
-
-## Contributing
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit changes (`git commit -m 'Add amazing feature'`)
-4. Push to branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
-
-## Dependencies
-
-| Package | Version | Purpose |
-|---------|---------|---------|
-| Microsoft.WindowsAppSDK | 1.6+ | WinUI 3 framework |
-| CommunityToolkit.Mvvm | 8.4+ | MVVM utilities |
-| H.NotifyIcon.WinUI | 2.4+ | System tray icon control |
-| Microsoft.Windows.SDK.BuildTools | 10.0+ | Windows SDK tooling |
+- **An app is missing from the tray list.** Some apps draw their icon in a way UI Automation cannot read, and apps hidden by the exclusion list never appear. Press refresh.
+- **"Could not end" an app.** Apps running as administrator cannot be ended from a normal app, and Windows components are refused on purpose.
+- **A startup entry cannot be changed.** All-users entries need administrator rights; change them in Task Manager instead.
 
 ## License
 
-MIT License - See LICENSE file for details
-
-## Author
-
-**iiGreenFOXYT** - [GitHub Profile](https://github.com/iiGreenFOXYT)
-
-## Acknowledgments
-
-- WinUI 3 Community for excellent documentation
-- MVVM Community Toolkit for productivity tools
-- H.Notifyicon for tray support
+Copyright (c) 2026 iiGreenFOXYT. All rights reserved. This is proprietary software; see [LICENSE](LICENSE). Third-party packages keep their own licenses, listed in [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md).

@@ -1,0 +1,28 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+    Tests for the parts of the app that are plain C#: the safety rules and the startup value format.
+    They compile the app's source files directly, so they run on any OS without WinUI.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Include="..\..\Helpers\ExclusionList.cs" Link="App\ExclusionList.cs" />
+    <Compile Include="..\..\Helpers\StartupCommand.cs" Link="App\StartupCommand.cs" />
+    <Compile Include="..\..\Helpers\StartupApproval.cs" Link="App\StartupApproval.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.0.1" />
+    <PackageReference Include="xunit" Version="2.9.3" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+</Project>

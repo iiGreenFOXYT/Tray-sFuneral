@@ -1,41 +1,32 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using TraysFuneral.Helpers;
 using TraysFuneral.Models;
 using TraysFuneral.Services;
 
 namespace TraysFuneral.ViewModels;
 
 /// <summary>
-/// ViewModel for managing tray application detection and process control.
+/// ViewModel for the tray app list: finds tray apps, ends them and starts them again.
 /// </summary>
 public partial class FlyoutViewModel : ObservableObject
 {
-    private readonly TrayDetectionService _detectionService;
-    private readonly ProcessControlService _processService;
-
-    public FlyoutViewModel()
-    {
-        _detectionService = new TrayDetectionService();
-        _processService = new ProcessControlService();
-    }
+    private readonly TrayDetectionService _detectionService = new();
+    private readonly ProcessControlService _processService = new();
 
     public ObservableCollection<TrayApp> TrayApps { get; } = new();
 
-    [ObservableProperty]
-    private bool _selectAll;
-
-    [ObservableProperty]
-    private int _runningCount;
+    /// <summary>
+    /// Set by the view. Asked before every bulk action; nothing happens unless it returns true.
+    /// </summary>
+    public Func<ConfirmRequest, Task<bool>>? Confirm { get; set; }
 
     [ObservableProperty]
     private bool _showStartupPage;
 
     [ObservableProperty]
-    private string _statusText = "Ready";
-
-    [ObservableProperty]
-    private bool _isLoading;
+    private string _statusText = Strings.Get("StatusReady");
 
     /// <summary>
     /// Scans for tray applications and updates the view.
@@ -43,123 +34,152 @@ public partial class FlyoutViewModel : ObservableObject
     [RelayCommand]
     private void Refresh()
     {
-        StatusText = "Scanning tray icons...";
-        IsLoading = true;
+        StatusText = Strings.Get("StatusScanning");
         TrayApps.Clear();
 
         try
         {
-            var apps = _detectionService.ScanTrayIcons();
-            foreach (var app in apps)
-            {
+            foreach (var app in _detectionService.ScanTrayIcons())
                 TrayApps.Add(app);
-            }
 
-            RunningCount = TrayApps.Count(a => a.IsRunning);
-            StatusText = $"Detected {TrayApps.Count} tray app(s)";
+            StatusText = Strings.Format("StatusTrayFound", TrayApps.Count);
         }
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"Error refreshing tray icons: {ex.Message}");
-            StatusText = "Error scanning tray icons";
-        }
-        finally
-        {
-            IsLoading = false;
+            StatusText = Strings.Get("StatusScanFailed");
         }
     }
 
     /// <summary>
-    /// Toggles selection of all tray applications.
+    /// Selects every app, or clears the selection when every app is already selected.
     /// </summary>
     [RelayCommand]
     private void ToggleSelectAll()
     {
-        SelectAll = !SelectAll;
+        var select = TrayApps.Any(a => !a.IsSelected);
         foreach (var app in TrayApps)
-        {
-            app.IsSelected = SelectAll;
-        }
+            app.IsSelected = select;
     }
 
     /// <summary>
-    /// Kills all selected running applications.
+    /// Ends the selected running apps after the user confirms.
     /// </summary>
     [RelayCommand]
-    private void KillSelected()
+    private async Task KillSelectedAsync()
     {
         var selected = TrayApps.Where(a => a.IsSelected && a.IsRunning).ToList();
-        int successCount = 0;
-
-        foreach (var app in selected)
+        if (selected.Count == 0)
         {
-            if (_processService.TryKillProcess(app.Pid))
-            {
-                app.IsRunning = false;
-                successCount++;
-            }
+            StatusText = Strings.Get("StatusNothingSelected");
+            return;
         }
 
-        RunningCount = TrayApps.Count(a => a.IsRunning);
-        StatusText = successCount > 0 
-            ? $"Killed {successCount}/{selected.Count} app(s)" 
-            : "Failed to kill selected apps";
+        await KillManyAsync(selected, "ConfirmEndTitle");
     }
 
     /// <summary>
-    /// Kills all running tray applications.
+    /// Ends every running app in the list after the user confirms.
     /// </summary>
     [RelayCommand]
-    private void KillAll()
+    private async Task KillAllAsync()
     {
         var running = TrayApps.Where(a => a.IsRunning).ToList();
-        int successCount = 0;
-
-        foreach (var app in running)
-        {
-            if (_processService.TryKillProcess(app.Pid))
-            {
-                app.IsRunning = false;
-                successCount++;
-            }
-        }
-
-        RunningCount = 0;
-        StatusText = successCount > 0 
-            ? $"Killed {successCount}/{running.Count} app(s)" 
-            : "Failed to kill any running apps";
+        if (running.Count > 0)
+            await KillManyAsync(running, "ConfirmEndAllTitle");
     }
 
     /// <summary>
-    /// Starts all selected stopped applications.
+    /// Ends one app from its row.
+    /// </summary>
+    [RelayCommand]
+    private async Task KillAppAsync(TrayApp? app)
+    {
+        if (app is null || !app.IsRunning) return;
+
+        if (await _processService.TryKillAsync(app))
+        {
+            app.IsRunning = false;
+            StatusText = Strings.Format("StatusEndedOne", app.Name);
+        }
+        else
+        {
+            StatusText = Strings.Format("StatusEndOneFailed", app.Name);
+        }
+    }
+
+    /// <summary>
+    /// Starts the selected stopped apps again.
     /// </summary>
     [RelayCommand]
     private void StartSelected()
     {
         var selected = TrayApps.Where(a => a.IsSelected && !a.IsRunning && !string.IsNullOrEmpty(a.ExePath)).ToList();
-        int successCount = 0;
+        if (selected.Count == 0)
+        {
+            StatusText = Strings.Get("StatusNothingSelected");
+            return;
+        }
 
+        var started = 0;
         foreach (var app in selected)
         {
-            if (_processService.TryStartProcess(app.ExePath))
+            if (_processService.TryStart(app))
             {
                 app.IsRunning = true;
-                successCount++;
+                started++;
             }
         }
 
-        RunningCount = TrayApps.Count(a => a.IsRunning);
-        StatusText = successCount > 0 
-            ? $"Started {successCount}/{selected.Count} app(s)" 
-            : "Failed to start any applications";
+        StatusText = started > 0
+            ? Strings.Format("StatusStarted", started, selected.Count)
+            : Strings.Get("StatusStartFailed");
     }
 
     /// <summary>
-    /// Navigates to the startup manager page.
+    /// Starts one app again from its row.
     /// </summary>
     [RelayCommand]
-    private void ShowStartupManager()
+    private void StartApp(TrayApp? app)
     {
-        ShowStartupPage = true;
+        if (app is null || app.IsRunning) return;
+
+        if (_processService.TryStart(app))
+        {
+            app.IsRunning = true;
+            StatusText = Strings.Format("StatusStartedOne", app.Name);
+        }
+        else
+        {
+            StatusText = Strings.Format("StatusStartOneFailed", app.Name);
+        }
+    }
+
+    [RelayCommand]
+    private void OpenStartup() => ShowStartupPage = true;
+
+    [RelayCommand]
+    private void CloseStartup() => ShowStartupPage = false;
+
+    private async Task KillManyAsync(List<TrayApp> apps, string titleKey)
+    {
+        var request = ConfirmRequest.For(titleKey, "ConfirmEndMessage", "ConfirmEndButton", apps.Select(a => a.Name).ToList());
+        if (Confirm is null || !await Confirm(request))
+            return;
+
+        var ended = 0;
+        foreach (var app in apps)
+        {
+            if (await _processService.TryKillAsync(app))
+            {
+                app.IsRunning = false;
+                app.IsSelected = false;
+                ended++;
+            }
+        }
+
+        StatusText = ended > 0
+            ? Strings.Format("StatusEnded", ended, apps.Count)
+            : Strings.Get("StatusEndFailed");
     }
 }

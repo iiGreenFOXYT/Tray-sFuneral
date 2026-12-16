@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Store readiness
+- English and Arabic for every user-facing string (`Strings/en-US`, `Strings/ar`), with right-to-left layout in Arabic.
+- Keyboard shortcuts: Ctrl+A, Delete and Esc.
+- Confirmation before End selected, End all and Disable selected.
+- Safety gate for processes: Windows components, services, other users' processes, anything in the Windows folder and this app are never listed or ended; a reused process ID is never ended.
+- Startup manager uses the StartupApproved values Task Manager uses; all-users entries and Windows components are read only. Startup folder entries can now really be disabled.
+- Fixed build errors: missing implicit usings, missing commands bound in XAML, the tray icon click binding, and window sizing APIs that do not exist in WinUI 3.
+- Manifest: placeholder Store identity, no `internetClient`, unvirtualized registry writes for the startup keys. Removed the missing publish profile reference.
+- CI builds Release for x64 and arm64, runs the tests and uploads each build.
+- Proprietary license, third-party notices, `docs/STORE.md`, `docs/DEPENDENCIES.md`, `AGENTS.md`, `.gitignore`.
+- Removed: the obsolete `KillProcess`, `StartProcess`, `RestartProcess` and `SetEnabled` methods, and the unused `EnableAll` and `DisableAll` commands.
+
 ### Added
 - **Comprehensive Documentation**: Added XML documentation to all public classes and methods
   - Services: ProcessControlService, StartupService, TrayDetectionService

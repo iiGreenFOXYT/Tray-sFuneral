@@ -1,32 +1,28 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
+using TraysFuneral.Helpers;
 using TraysFuneral.Models;
 using TraysFuneral.Services;
 
 namespace TraysFuneral.ViewModels;
 
 /// <summary>
-/// ViewModel for managing Windows startup applications.
+/// ViewModel for the startup page: lists startup entries and enables or disables this user's ones.
 /// </summary>
 public partial class StartupViewModel : ObservableObject
 {
-    private readonly StartupService _startupService;
-
-    public StartupViewModel()
-    {
-        _startupService = new StartupService();
-    }
+    private readonly StartupService _startupService = new();
 
     public ObservableCollection<StartupEntry> StartupEntries { get; } = new();
 
-    [ObservableProperty]
-    private string _statusText = "Ready";
+    /// <summary>
+    /// Set by the view. Asked before disabling; nothing happens unless it returns true.
+    /// </summary>
+    public Func<ConfirmRequest, Task<bool>>? Confirm { get; set; }
 
     [ObservableProperty]
-    private bool _isLoading;
-
-    public event Action? NavigateBackRequested;
+    private string _statusText = Strings.Get("StatusReady");
 
     /// <summary>
     /// Loads all startup entries and displays them.
@@ -34,129 +30,77 @@ public partial class StartupViewModel : ObservableObject
     [RelayCommand]
     private void Refresh()
     {
-        StatusText = "Loading startup entries...";
-        IsLoading = true;
+        StatusText = Strings.Get("StatusLoadingStartup");
         StartupEntries.Clear();
 
         try
         {
-            var entries = _startupService.GetStartupEntries();
-            foreach (var entry in entries)
-            {
+            foreach (var entry in _startupService.GetStartupEntries())
                 StartupEntries.Add(entry);
-            }
 
-            StatusText = $"{StartupEntries.Count} startup app(s)";
+            StatusText = Strings.Format("StatusStartupFound", StartupEntries.Count);
         }
         catch (Exception ex)
         {
             System.Diagnostics.Debug.WriteLine($"Error loading startup entries: {ex.Message}");
-            StatusText = "Error loading startup applications";
-        }
-        finally
-        {
-            IsLoading = false;
+            StatusText = Strings.Get("StatusStartupFailed");
         }
     }
 
     /// <summary>
-    /// Disables all selected startup entries.
+    /// Selects every entry this app may change, or clears the selection when all are selected.
     /// </summary>
     [RelayCommand]
-    private void DisableSelected()
+    private void ToggleSelectAll()
     {
-        var selected = StartupEntries.Where(e => e.IsSelected && e.IsEnabled).ToList();
-        int successCount = 0;
-
-        foreach (var entry in selected)
-        {
-            if (_startupService.TrySetEnabled(entry, false))
-            {
-                entry.IsEnabled = false;
-                successCount++;
-            }
-        }
-
-        StatusText = successCount > 0
-            ? $"Disabled {successCount}/{selected.Count} app(s) from startup"
-            : "Failed to disable selected apps";
+        var changeable = StartupEntries.Where(e => e.CanChange).ToList();
+        var select = changeable.Any(e => !e.IsSelected);
+        foreach (var entry in changeable)
+            entry.IsSelected = select;
     }
 
     /// <summary>
-    /// Enables all selected startup entries.
+    /// Disables the selected entries after the user confirms.
+    /// </summary>
+    [RelayCommand]
+    private async Task DisableSelectedAsync()
+    {
+        var selected = StartupEntries.Where(e => e.IsSelected && e.IsEnabled && e.CanChange).ToList();
+        if (selected.Count == 0)
+        {
+            StatusText = Strings.Get("StatusNothingSelected");
+            return;
+        }
+
+        var request = ConfirmRequest.For("ConfirmDisableTitle", "ConfirmDisableMessage", "ConfirmDisableButton",
+            selected.Select(e => e.Name).ToList());
+        if (Confirm is null || !await Confirm(request))
+            return;
+
+        var done = selected.Count(e => _startupService.TrySetEnabled(e, false));
+        Refresh();
+        StatusText = done > 0
+            ? Strings.Format("StatusDisabledCount", done, selected.Count)
+            : Strings.Get("StatusDisableFailed");
+    }
+
+    /// <summary>
+    /// Enables the selected entries.
     /// </summary>
     [RelayCommand]
     private void EnableSelected()
     {
-        var selected = StartupEntries.Where(e => e.IsSelected && !e.IsEnabled).ToList();
-        int successCount = 0;
-
-        foreach (var entry in selected)
+        var selected = StartupEntries.Where(e => e.IsSelected && !e.IsEnabled && e.CanChange).ToList();
+        if (selected.Count == 0)
         {
-            if (_startupService.TrySetEnabled(entry, true))
-            {
-                entry.IsEnabled = true;
-                successCount++;
-            }
+            StatusText = Strings.Get("StatusNothingSelected");
+            return;
         }
 
-        StatusText = successCount > 0
-            ? $"Enabled {successCount}/{selected.Count} app(s) at startup"
-            : "Failed to enable selected apps";
-    }
-
-    /// <summary>
-    /// Disables all startup entries at once.
-    /// </summary>
-    [RelayCommand]
-    private void DisableAll()
-    {
-        var enabled = StartupEntries.Where(e => e.IsEnabled).ToList();
-        int successCount = 0;
-
-        foreach (var entry in enabled)
-        {
-            if (_startupService.TrySetEnabled(entry, false))
-            {
-                entry.IsEnabled = false;
-                successCount++;
-            }
-        }
-
-        StatusText = successCount > 0
-            ? $"Disabled {successCount}/{enabled.Count} startup app(s)"
-            : "No startup apps to disable";
-    }
-
-    /// <summary>
-    /// Enables all startup entries at once.
-    /// </summary>
-    [RelayCommand]
-    private void EnableAll()
-    {
-        var disabled = StartupEntries.Where(e => !e.IsEnabled).ToList();
-        int successCount = 0;
-
-        foreach (var entry in disabled)
-        {
-            if (_startupService.TrySetEnabled(entry, true))
-            {
-                entry.IsEnabled = true;
-                successCount++;
-            }
-        }
-
-        StatusText = successCount > 0
-            ? $"Enabled {successCount}/{disabled.Count} startup app(s)"
-            : "All apps already enabled";
-    }
-
-    /// <summary>
-    /// Navigates back to the tray manager.
-    /// </summary>
-    [RelayCommand]
-    private void GoBack()
-    {
-        NavigateBackRequested?.Invoke();
+        var done = selected.Count(e => _startupService.TrySetEnabled(e, true));
+        Refresh();
+        StatusText = done > 0
+            ? Strings.Format("StatusEnabledCount", done, selected.Count)
+            : Strings.Get("StatusEnableFailed");
     }
 }
