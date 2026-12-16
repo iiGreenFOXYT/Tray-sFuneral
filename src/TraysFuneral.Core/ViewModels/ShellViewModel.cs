@@ -39,7 +39,11 @@ public sealed partial class ShellViewModel : ObservableObject
     /// <summary>Gets or sets whether the startup page shows instead of the tray page.</summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Header))]
+    [NotifyPropertyChangedFor(nameof(ShowTrayPage))]
     public partial bool ShowStartupPage { get; set; }
+
+    /// <summary>Gets whether the tray page shows. Always the opposite of <see cref="ShowStartupPage"/>.</summary>
+    public bool ShowTrayPage => !ShowStartupPage;
 
     /// <summary>
     /// Gets whether the window may close when it loses focus. A confirmation dialog keeps it open,

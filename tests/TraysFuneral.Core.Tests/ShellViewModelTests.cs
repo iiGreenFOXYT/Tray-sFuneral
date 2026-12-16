@@ -37,15 +37,18 @@ public class ShellViewModelTests
     }
 
     [Fact]
-    public void The_header_follows_the_page()
+    public void The_header_and_visible_page_follow_the_page()
     {
         var changed = new List<string?>();
         _shell.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
 
         Assert.Equal("AppDisplayName", _shell.Header);
+        Assert.True(_shell.ShowTrayPage);
         _shell.OpenStartupCommand.Execute(null);
         Assert.Equal("HeaderStartup", _shell.Header);
+        Assert.False(_shell.ShowTrayPage);
         Assert.Contains(nameof(ShellViewModel.Header), changed);
+        Assert.Contains(nameof(ShellViewModel.ShowTrayPage), changed);
 
         _shell.CloseStartupCommand.Execute(null);
         Assert.Equal("AppDisplayName", _shell.Header);

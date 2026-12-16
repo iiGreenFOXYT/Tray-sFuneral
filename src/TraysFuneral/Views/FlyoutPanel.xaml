@@ -6,7 +6,11 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d">
 
-    <!-- All text comes from Strings/<language>/Resources.resw, through x:Uid or the view models. -->
+    <!--
+      All text comes from Strings/<language>/Resources.resw, through x:Uid or the view models.
+      x:Bind on a Window cannot use converters (a Window has no Resources), so visibility binds to bools,
+      which x:Bind turns into Visibility itself.
+    -->
     <Grid x:Name="RootGrid" Background="{ThemeResource SystemAcrylicElementBackgroundBrush}">
         <Grid.KeyboardAccelerators>
             <KeyboardAccelerator Modifiers="Control" Key="A" Invoked="OnSelectAllInvoked" />
@@ -34,7 +38,7 @@
                 x:Uid="BackButton"
                 Grid.Column="0"
                 Width="32" Height="32" Padding="0"
-                Visibility="{x:Bind ViewModel.ShowStartupPage, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}"
+                Visibility="{x:Bind ViewModel.ShowStartupPage, Mode=OneWay}"
                 Command="{x:Bind ViewModel.CloseStartupCommand}">
                 <FontIcon Glyph="&#xE72B;" FontSize="16" MirroredWhenRightToLeft="True" />
             </Button>
@@ -66,7 +70,7 @@
         <!-- Main content: Tray app list -->
         <Grid
             Grid.Row="1"
-            Visibility="{x:Bind ViewModel.ShowStartupPage, Converter={StaticResource InverseBoolToVisibilityConverter}, Mode=OneWay}">
+            Visibility="{x:Bind ViewModel.ShowTrayPage, Mode=OneWay}">
             <Grid.RowDefinitions>
                 <RowDefinition Height="*" />
                 <RowDefinition Height="Auto" />
@@ -144,7 +148,7 @@
         <!-- Startup page content -->
         <Grid
             Grid.Row="1"
-            Visibility="{x:Bind ViewModel.ShowStartupPage, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}">
+            Visibility="{x:Bind ViewModel.ShowStartupPage, Mode=OneWay}">
             <Grid.RowDefinitions>
                 <RowDefinition Height="*" />
                 <RowDefinition Height="Auto" />
@@ -206,7 +210,7 @@
             Grid.Row="2"
             Padding="12,8,12,12"
             ColumnSpacing="8"
-            Visibility="{x:Bind ViewModel.ShowStartupPage, Converter={StaticResource InverseBoolToVisibilityConverter}, Mode=OneWay}">
+            Visibility="{x:Bind ViewModel.ShowTrayPage, Mode=OneWay}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="*" />
@@ -237,7 +241,7 @@
             Grid.Row="2"
             Padding="12,8,12,12"
             ColumnSpacing="8"
-            Visibility="{x:Bind ViewModel.ShowStartupPage, Converter={StaticResource BoolToVisibilityConverter}, Mode=OneWay}">
+            Visibility="{x:Bind ViewModel.ShowStartupPage, Mode=OneWay}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="*" />

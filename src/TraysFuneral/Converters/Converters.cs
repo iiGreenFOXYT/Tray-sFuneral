@@ -1,34 +1,9 @@
 using Microsoft.UI;
-using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Data;
 using Microsoft.UI.Xaml.Media;
 using TraysFuneral.Platform;
 
 namespace TraysFuneral.Converters;
-
-/// <summary>True shows the element; false collapses it.</summary>
-public sealed partial class BoolToVisibilityConverter : IValueConverter
-{
-    /// <inheritdoc />
-    public object Convert(object value, Type targetType, object parameter, string language)
-        => value is true ? Visibility.Visible : Visibility.Collapsed;
-
-    /// <inheritdoc />
-    public object ConvertBack(object value, Type targetType, object parameter, string language)
-        => value is Visibility.Visible;
-}
-
-/// <summary>False shows the element; true collapses it.</summary>
-public sealed partial class InverseBoolToVisibilityConverter : IValueConverter
-{
-    /// <inheritdoc />
-    public object Convert(object value, Type targetType, object parameter, string language)
-        => value is false ? Visibility.Visible : Visibility.Collapsed;
-
-    /// <inheritdoc />
-    public object ConvertBack(object value, Type targetType, object parameter, string language)
-        => value is not Visibility.Visible;
-}
 
 /// <summary>Shows a running flag as the localized "Running" or "Stopped".</summary>
 public sealed partial class BoolToStatusTextConverter : IValueConverter
