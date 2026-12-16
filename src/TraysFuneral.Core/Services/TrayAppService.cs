@@ -56,6 +56,18 @@ public sealed class TrayAppService(ITrayIconSource icons, IProcessHost processes
             },
             cancellationToken);
 
+    /// <inheritdoc />
+    public async Task<RestartResult> RestartAsync(TrayApp app, CancellationToken cancellationToken = default)
+    {
+        // Without a program path it could not be started again, so it is not ended either.
+        if (string.IsNullOrWhiteSpace(app.ExePath) || !await EndAsync(app, cancellationToken).ConfigureAwait(false))
+            return RestartResult.NotEnded;
+
+        return await StartAsync(app, cancellationToken).ConfigureAwait(false)
+            ? RestartResult.Restarted
+            : RestartResult.NotStarted;
+    }
+
     private List<TrayApp> ToApps(IReadOnlyList<TrayIcon> found)
     {
         var seen = new HashSet<int>();
@@ -85,6 +97,7 @@ public sealed class TrayAppService(ITrayIconSource icons, IProcessHost processes
                 ExePath = exePath,
                 Tooltip = icon.Tooltip,
                 IsRunning = true,
+                MemoryBytes = process.MemoryBytes,
             });
         }
 

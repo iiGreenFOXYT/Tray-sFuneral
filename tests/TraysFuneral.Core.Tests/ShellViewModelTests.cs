@@ -17,8 +17,8 @@ public class ShellViewModelTests
     {
         var text = new FakeLocalizer();
         _shell = new ShellViewModel(
-            new TrayAppsViewModel(new TrayAppService(_icons, _host, TestSystem.Guard), _dialogs, text),
-            new StartupViewModel(new StartupService(_store, TestSystem.Guard, text), _dialogs, text),
+            new TrayAppsViewModel(new TrayAppService(_icons, _host, TestSystem.Guard), _dialogs, text, new FakeShellService()),
+            new StartupViewModel(new StartupService(_store, TestSystem.Guard, text), _dialogs, text, new FakeShellService()),
             _dialogs,
             text);
 
@@ -94,6 +94,40 @@ public class ShellViewModelTests
 
         Assert.True(_shell.HandleEscape());
         Assert.Equal(1, closed);
+    }
+
+    [Fact]
+    public async Task Esc_clears_the_search_box_before_anything_else()
+    {
+        await _shell.InitializeAsync();
+        var closed = 0;
+        _shell.CloseRequested += (_, _) => closed++;
+        _shell.Tray.FilterText = "disc";
+
+        Assert.True(_shell.HandleEscape());
+        Assert.Equal("", _shell.Tray.FilterText);
+        Assert.Equal(0, closed);
+
+        _shell.OpenStartupCommand.Execute(null);
+        _shell.Startup.FilterText = "steam";
+        Assert.True(_shell.HandleEscape());
+        Assert.Equal("", _shell.Startup.FilterText);
+        Assert.True(_shell.ShowStartupPage);
+    }
+
+    [Fact]
+    public async Task F5_reloads_the_page_that_shows()
+    {
+        await _shell.InitializeAsync();
+        _host.Add(2001, "Steam");
+        _icons.Icons.Add(new TrayIcon(2001, "Steam"));
+
+        Assert.True(_shell.HandleRefresh());
+        await Task.Delay(50);
+
+        Assert.Equal(2, _shell.Tray.Apps.Count);
+        _dialogs.IsOpen = true;
+        Assert.False(_shell.HandleRefresh());
     }
 
     [Fact]

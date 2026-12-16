@@ -21,4 +21,10 @@ public interface ITrayAppService
     /// <summary>Starts <paramref name="app"/> again and records its new process ID and start time on it.</summary>
     /// <returns>True when the program started.</returns>
     Task<bool> StartAsync(TrayApp app, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    /// Ends <paramref name="app"/> and starts it again from the same program. Nothing starts if it could not be ended.
+    /// </summary>
+    /// <returns>Whether it restarted, could not be ended, or ended and did not start.</returns>
+    Task<RestartResult> RestartAsync(TrayApp app, CancellationToken cancellationToken = default);
 }

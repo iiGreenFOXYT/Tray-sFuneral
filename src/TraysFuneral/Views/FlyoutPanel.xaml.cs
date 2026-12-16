@@ -1,7 +1,11 @@
+using System.ComponentModel;
 using Microsoft.UI;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation.Peers;
+using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Input;
+using TraysFuneral.Core.Models;
 using TraysFuneral.Core.ViewModels;
 using TraysFuneral.Platform;
 using Windows.Graphics;
@@ -30,6 +34,8 @@ public sealed partial class FlyoutPanel : Window
         dialogs.Attach(RootGrid);
 
         viewModel.CloseRequested += (_, _) => Close();
+        viewModel.Tray.PropertyChanged += (_, e) => AnnounceStatus(e, TrayStatusText);
+        viewModel.Startup.PropertyChanged += (_, e) => AnnounceStatus(e, StartupStatusText);
         RootGrid.Loaded += async (_, _) => await viewModel.InitializeAsync();
         Activated += OnActivated;
 
@@ -77,12 +83,71 @@ public sealed partial class FlyoutPanel : Window
         TrayListView.Focus(FocusState.Programmatic);
     }
 
+    /// <summary>Whether the user is typing in a search box, where Ctrl+A and Delete edit the text.</summary>
+    private bool IsTyping()
+        => RootGrid.XamlRoot is { } root && FocusManager.GetFocusedElement(root) is TextBox;
+
     private void OnSelectAllInvoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
-        => args.Handled = ViewModel.HandleSelectAll();
+        => args.Handled = !IsTyping() && ViewModel.HandleSelectAll();
 
     private void OnDeleteInvoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
-        => args.Handled = ViewModel.HandleDelete();
+        => args.Handled = !IsTyping() && ViewModel.HandleDelete();
 
     private void OnEscapeInvoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
         => args.Handled = ViewModel.HandleEscape();
+
+    private void OnRefreshInvoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+        => args.Handled = ViewModel.HandleRefresh();
+
+    private void OnFindInvoked(KeyboardAccelerator sender, KeyboardAcceleratorInvokedEventArgs args)
+    {
+        var box = ViewModel.ShowStartupPage ? StartupFilterBox : TrayFilterBox;
+        box.Focus(FocusState.Keyboard);
+        box.SelectAll();
+        args.Handled = true;
+    }
+
+    /// <summary>Points the row menu's items at the row's app, and offers Restart only while it runs.</summary>
+    private void OnTrayRowMenuOpening(object sender, object e)
+    {
+        if (sender is not MenuFlyout { Target: FrameworkElement { DataContext: TrayApp app } } menu
+            || menu.Items is not [MenuFlyoutItem restart, MenuFlyoutItem openLocation])
+            return;
+
+        restart.Command = ViewModel.Tray.RestartAppCommand;
+        restart.CommandParameter = app;
+        restart.Visibility = app.IsRunning ? Visibility.Visible : Visibility.Collapsed;
+        openLocation.Command = ViewModel.Tray.OpenFileLocationCommand;
+        openLocation.CommandParameter = app;
+    }
+
+    /// <summary>Points the row menu's item at the row's startup entry.</summary>
+    private void OnStartupRowMenuOpening(object sender, object e)
+    {
+        if (sender is not MenuFlyout { Target: FrameworkElement { DataContext: StartupEntry entry } } menu
+            || menu.Items is not [MenuFlyoutItem openLocation])
+            return;
+
+        openLocation.Command = ViewModel.Startup.OpenFileLocationCommand;
+        openLocation.CommandParameter = entry;
+    }
+
+    /// <summary>
+    /// Tells Narrator that a status line changed, so it reads the new text. Queued, so the bound text has
+    /// updated before Narrator reads it.
+    /// </summary>
+    private void AnnounceStatus(PropertyChangedEventArgs e, TextBlock line)
+    {
+        if (e.PropertyName != nameof(TrayAppsViewModel.StatusText))
+            return;
+
+        DispatcherQueue.TryEnqueue(() =>
+        {
+            if (line.Visibility == Visibility.Visible)
+            {
+                (FrameworkElementAutomationPeer.FromElement(line) ?? FrameworkElementAutomationPeer.CreatePeerForElement(line))
+                    ?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
+            }
+        });
+    }
 }

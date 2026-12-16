@@ -35,4 +35,21 @@ public sealed partial class TrayApp : ObservableObject
     /// <summary>Gets or sets whether the app is running.</summary>
     [ObservableProperty]
     public partial bool IsRunning { get; set; }
+
+    /// <summary>
+    /// Gets or sets the working set of the process that owns the icon, in bytes, as read by the last scan.
+    /// Null when it could not be read or the app is not running. Helper processes the app starts are not counted.
+    /// </summary>
+    [ObservableProperty]
+    public partial long? MemoryBytes { get; set; }
+
+    /// <summary>Returns the name, which is also what screen readers announce for the row.</summary>
+    public override string ToString() => Name;
+
+    partial void OnIsRunningChanged(bool value)
+    {
+        // A stopped app uses no memory; a started one is measured again on the next scan.
+        if (!value)
+            MemoryBytes = null;
+    }
 }

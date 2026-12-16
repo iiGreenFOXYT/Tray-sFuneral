@@ -12,6 +12,7 @@
             <converters:BoolToStatusTextConverter x:Key="BoolToStatusTextConverter" />
             <converters:BoolToEnabledTextConverter x:Key="BoolToEnabledTextConverter" />
             <converters:BoolToVisibilityConverter x:Key="BoolToVisibilityConverter" />
+            <converters:BytesToMemoryTextConverter x:Key="BytesToMemoryTextConverter" />
         </ResourceDictionary>
     </Application.Resources>
 </Application>

@@ -101,7 +101,19 @@ public sealed class WindowsProcessHost : IProcessHost
     }
 
     private static ProcessSnapshot Snapshot(Process process)
-        => new(process.Id, process.ProcessName, TryGetSessionId(process), NativeMethods.GetProcessPath(process.Id), TryGetStartTime(process));
+        => new(process.Id, process.ProcessName, TryGetSessionId(process), NativeMethods.GetProcessPath(process.Id), TryGetStartTime(process), TryGetMemory(process));
+
+    private static long? TryGetMemory(Process process)
+    {
+        try
+        {
+            return process.WorkingSet64;
+        }
+        catch (Exception ex) when (ex is Win32Exception or InvalidOperationException or NotSupportedException)
+        {
+            return null;
+        }
+    }
 
     private static int TryGetSessionId(Process process)
     {

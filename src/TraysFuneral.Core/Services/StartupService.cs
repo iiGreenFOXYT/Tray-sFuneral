@@ -1,7 +1,9 @@
 using System.Diagnostics;
+using System.Globalization;
 using System.Security;
 using TraysFuneral.Core.Abstractions;
 using TraysFuneral.Core.Models;
+using TraysFuneral.Core.Presentation;
 using TraysFuneral.Core.Safety;
 
 namespace TraysFuneral.Core.Services;
@@ -72,6 +74,8 @@ public sealed class StartupService(IStartupStore store, ProcessGuard guard, ILoc
         foreach (var value in store.ReadRunValues(scope))
         {
             var isProtected = guard.IsProtectedStartupTarget(value.Command);
+            var approval = store.ReadApproval(scope, ApprovalList.Run, value.Name);
+            var disabledAt = StartupApproval.DisabledAt(approval);
             entries.Add(new StartupEntry
             {
                 Name = value.Name,
@@ -79,8 +83,10 @@ public sealed class StartupService(IStartupStore store, ProcessGuard guard, ILoc
                 Command = value.Command,
                 Location = location,
                 CanChange = !isProtected && location == StartupLocation.UserRun,
-                Note = NoteFor(location, isProtected),
-                IsEnabled = StartupApproval.IsEnabled(store.ReadApproval(scope, ApprovalList.Run, value.Name)),
+                Note = NoteFor(location, isProtected, disabledAt),
+                FilePath = ProgramPath(value.Command),
+                DisabledAt = disabledAt,
+                IsEnabled = StartupApproval.IsEnabled(approval),
             });
         }
     }
@@ -97,7 +103,8 @@ public sealed class StartupService(IStartupStore store, ProcessGuard guard, ILoc
                 Command = value.Command,
                 Location = StartupLocation.LegacyDisabled,
                 CanChange = !isProtected,
-                Note = NoteFor(StartupLocation.LegacyDisabled, isProtected),
+                Note = NoteFor(StartupLocation.LegacyDisabled, isProtected, disabledAt: null),
+                FilePath = ProgramPath(value.Command),
                 IsEnabled = false,
             });
         }
@@ -109,6 +116,8 @@ public sealed class StartupService(IStartupStore store, ProcessGuard guard, ILoc
         {
             var name = Path.GetFileNameWithoutExtension(shortcut.FileName);
             var isProtected = ExclusionList.IsProtectedProcess(name);
+            var approval = store.ReadApproval(scope, ApprovalList.StartupFolder, shortcut.FileName);
+            var disabledAt = StartupApproval.DisabledAt(approval);
             entries.Add(new StartupEntry
             {
                 Name = name,
@@ -116,22 +125,38 @@ public sealed class StartupService(IStartupStore store, ProcessGuard guard, ILoc
                 Command = shortcut.FullPath,
                 Location = location,
                 CanChange = !isProtected && location == StartupLocation.UserFolder,
-                Note = NoteFor(location, isProtected),
-                IsEnabled = StartupApproval.IsEnabled(store.ReadApproval(scope, ApprovalList.StartupFolder, shortcut.FileName)),
+                Note = NoteFor(location, isProtected, disabledAt),
+                FilePath = WindowsPath.IsFullPath(shortcut.FullPath) ? shortcut.FullPath : null,
+                DisabledAt = disabledAt,
+                IsEnabled = StartupApproval.IsEnabled(approval),
             });
         }
     }
 
-    private string NoteFor(StartupLocation location, bool isProtected) => text.Get(isProtected
-        ? "LocationProtected"
-        : location switch
-        {
-            StartupLocation.UserRun => "LocationUserRun",
-            StartupLocation.MachineRun => "LocationMachineRun",
-            StartupLocation.UserFolder => "LocationUserFolder",
-            StartupLocation.CommonFolder => "LocationCommonFolder",
-            _ => "LocationLegacy",
-        });
+    private string NoteFor(StartupLocation location, bool isProtected, DateTime? disabledAt)
+    {
+        var place = text.Get(isProtected
+            ? "LocationProtected"
+            : location switch
+            {
+                StartupLocation.UserRun => "LocationUserRun",
+                StartupLocation.MachineRun => "LocationMachineRun",
+                StartupLocation.UserFolder => "LocationUserFolder",
+                StartupLocation.CommonFolder => "LocationCommonFolder",
+                _ => "LocationLegacy",
+            });
+
+        return disabledAt is { } disabled
+            ? text.Format("NoteDisabledOn", place, disabled.ToLocalTime().ToString("d", CultureInfo.CurrentCulture))
+            : place;
+    }
+
+    /// <summary>The program a startup command runs, with environment variables expanded, when it is a full path.</summary>
+    private static string? ProgramPath(string command)
+    {
+        var exe = StartupCommand.GetExecutable(Environment.ExpandEnvironmentVariables(command));
+        return WindowsPath.IsFullPath(exe) ? exe : null;
+    }
 
     private byte[] Encode(bool enabled) => StartupApproval.Encode(enabled, _time.GetUtcNow().UtcDateTime);
 

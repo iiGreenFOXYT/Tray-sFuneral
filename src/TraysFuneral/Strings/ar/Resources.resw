@@ -227,4 +227,73 @@
   <data name="EmptyStartup.Text" xml:space="preserve">
     <value>لا توجد تطبيقات بدء تشغيل.</value>
   </data>
+  <data name="TrayListView.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>تطبيقات منطقة الإعلامات</value>
+  </data>
+  <data name="StartupListView.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>تطبيقات بدء التشغيل</value>
+  </data>
+  <data name="TrayFilterBox.PlaceholderText" xml:space="preserve">
+    <value>ابحث في التطبيقات</value>
+  </data>
+  <data name="TrayFilterBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>البحث في تطبيقات منطقة الإعلامات</value>
+  </data>
+  <data name="StartupFilterBox.PlaceholderText" xml:space="preserve">
+    <value>ابحث في تطبيقات بدء التشغيل</value>
+  </data>
+  <data name="StartupFilterBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>البحث في تطبيقات بدء التشغيل</value>
+  </data>
+  <data name="TraySortBox.[using:Microsoft.UI.Xaml.Automation]AutomationProperties.Name" xml:space="preserve">
+    <value>الترتيب حسب</value>
+  </data>
+  <data name="TraySortBox.[using:Microsoft.UI.Xaml.Controls]ToolTipService.ToolTip" xml:space="preserve">
+    <value>الترتيب حسب</value>
+  </data>
+  <data name="SortTrayOrder.Content" xml:space="preserve">
+    <value>كما تظهر</value>
+  </data>
+  <data name="SortName.Content" xml:space="preserve">
+    <value>الاسم</value>
+  </data>
+  <data name="SortMemory.Content" xml:space="preserve">
+    <value>الذاكرة</value>
+  </data>
+  <data name="RowMenuRestart.Text" xml:space="preserve">
+    <value>إعادة التشغيل</value>
+  </data>
+  <data name="RowMenuOpenLocation.Text" xml:space="preserve">
+    <value>فتح موقع الملف</value>
+  </data>
+  <data name="MemoryMegabytes" xml:space="preserve">
+    <value>{0} ميغابايت</value>
+  </data>
+  <data name="MemoryGigabytes" xml:space="preserve">
+    <value>{0} غيغابايت</value>
+  </data>
+  <data name="NoteDisabledOn" xml:space="preserve">
+    <value>{0}. عُطّل في {1}</value>
+  </data>
+  <data name="StatusRestartedOne" xml:space="preserve">
+    <value>أُعيد تشغيل {0}</value>
+  </data>
+  <data name="StatusRestartNotStarted" xml:space="preserve">
+    <value>أُنهي {0} لكن تعذّر تشغيله من جديد</value>
+  </data>
+  <data name="StatusOpenLocationFailed" xml:space="preserve">
+    <value>تعذّر فتح المجلد الذي فيه {0}</value>
+  </data>
+  <data name="NoMatchesTray.Text" xml:space="preserve">
+    <value>لا توجد تطبيقات تطابق بحثك.</value>
+  </data>
+  <data name="NoMatchesStartup.Text" xml:space="preserve">
+    <value>لا توجد تطبيقات بدء تشغيل تطابق بحثك.</value>
+  </data>
+  <data name="FailedTray.Text" xml:space="preserve">
+    <value>تعذّرت قراءة منطقة الإعلامات. اختر «تحديث» أو اضغط F5 للمحاولة مرة أخرى.</value>
+  </data>
+  <data name="FailedStartup.Text" xml:space="preserve">
+    <value>تعذّرت قراءة قائمة بدء التشغيل. اختر «تحديث» أو اضغط F5 للمحاولة مرة أخرى.</value>
+  </data>
 </root>

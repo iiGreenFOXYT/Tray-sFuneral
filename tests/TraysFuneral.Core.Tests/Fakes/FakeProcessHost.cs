@@ -25,9 +25,9 @@ internal sealed class FakeProcessHost : IProcessHost
     public bool StartSucceeds { get; set; } = true;
 
     /// <summary>Adds a process in the user's session (1) running from Program Files.</summary>
-    public ProcessSnapshot Add(int pid, string name, int session = 1, string? path = null)
+    public ProcessSnapshot Add(int pid, string name, int session = 1, string? path = null, long? memory = null)
     {
-        var process = new ProcessSnapshot(pid, name, session, path ?? $@"C:\Program Files\{name}\{name}.exe", Started);
+        var process = new ProcessSnapshot(pid, name, session, path ?? $@"C:\Program Files\{name}\{name}.exe", Started, memory);
         Processes[pid] = process;
         return process;
     }

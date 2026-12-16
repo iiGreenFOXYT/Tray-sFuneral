@@ -43,8 +43,20 @@ public sealed partial class StartupEntry : ObservableObject
     /// <summary>Gets whether this app may enable or disable the entry. False for all-users entries and Windows components.</summary>
     public bool CanChange { get; init; }
 
-    /// <summary>Gets the localized line that says where the entry lives, or why it is read only.</summary>
+    /// <summary>Gets the localized line that says where the entry lives, or why it is read only, and when it was disabled.</summary>
     public required string Note { get; init; }
+
+    /// <summary>
+    /// Gets the file the entry starts: the program for registry entries, the shortcut for Startup folder entries.
+    /// Null when the command does not name a full path.
+    /// </summary>
+    public string? FilePath { get; init; }
+
+    /// <summary>
+    /// Gets when the entry was disabled, in UTC, as Windows recorded it in the StartupApproved value.
+    /// Null when it is enabled or Windows did not record a time.
+    /// </summary>
+    public DateTime? DisabledAt { get; init; }
 
     /// <summary>Gets or sets whether Windows starts this entry.</summary>
     [ObservableProperty]
@@ -53,4 +65,7 @@ public sealed partial class StartupEntry : ObservableObject
     /// <summary>Gets or sets whether the entry is selected in the list.</summary>
     [ObservableProperty]
     public partial bool IsSelected { get; set; }
+
+    /// <summary>Returns the name, which is also what screen readers announce for the row.</summary>
+    public override string ToString() => Name;
 }

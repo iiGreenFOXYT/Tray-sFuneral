@@ -83,17 +83,31 @@ public sealed partial class ShellViewModel : ObservableObject
         return true;
     }
 
-    /// <summary>Esc: goes back from the startup page, or closes the window.</summary>
+    /// <summary>Esc: clears the search box if it has text, otherwise goes back from the startup page or closes the window.</summary>
     /// <returns>False when a dialog has the keyboard, so Esc cancels the dialog instead.</returns>
     public bool HandleEscape()
     {
         if (_dialogs.IsOpen)
             return false;
 
+        if (ShowStartupPage ? Startup.ClearFilter() : Tray.ClearFilter())
+            return true;
+
         if (ShowStartupPage)
             ShowStartupPage = false;
         else
             CloseRequested?.Invoke(this, EventArgs.Empty);
+        return true;
+    }
+
+    /// <summary>F5: reloads the page that shows.</summary>
+    /// <returns>False when a dialog has the keyboard.</returns>
+    public bool HandleRefresh()
+    {
+        if (_dialogs.IsOpen)
+            return false;
+
+        RefreshCommand.Execute(null);
         return true;
     }
 
