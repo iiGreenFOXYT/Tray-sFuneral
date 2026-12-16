@@ -527,4 +527,19 @@
   <data name="StartupNoteUnavailable" xml:space="preserve">
     <value>لا يمكن لهذه النسخة أن تبدأ مع Windows.</value>
   </data>
+  <data name="MemoryDetail" xml:space="preserve">
+    <value>{0}، {1}</value>
+  </data>
+  <data name="ShowAllToggle.OnContent" xml:space="preserve">
+    <value>تشغيل</value>
+  </data>
+  <data name="ShowAllToggle.OffContent" xml:space="preserve">
+    <value>إيقاف</value>
+  </data>
+  <data name="StartupToggle.OnContent" xml:space="preserve">
+    <value>تشغيل</value>
+  </data>
+  <data name="StartupToggle.OffContent" xml:space="preserve">
+    <value>إيقاف</value>
+  </data>
 </root>

@@ -546,4 +546,19 @@
   <data name="StartupNoteUnavailable" xml:space="preserve">
     <value>This copy can't start with Windows.</value>
   </data>
+  <data name="MemoryDetail" xml:space="preserve">
+    <value>{0}, {1}</value>
+  </data>
+  <data name="ShowAllToggle.OnContent" xml:space="preserve">
+    <value>On</value>
+  </data>
+  <data name="ShowAllToggle.OffContent" xml:space="preserve">
+    <value>Off</value>
+  </data>
+  <data name="StartupToggle.OnContent" xml:space="preserve">
+    <value>On</value>
+  </data>
+  <data name="StartupToggle.OffContent" xml:space="preserve">
+    <value>Off</value>
+  </data>
 </root>

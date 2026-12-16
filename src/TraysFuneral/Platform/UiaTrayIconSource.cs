@@ -22,6 +22,7 @@ public sealed class UiaTrayIconSource : ITrayIconSource, ITrayIconInvoker
     internal const string AppIconId = "NotifyItemIcon";
     internal const string SystemIconId = "SystemTrayIcon";
     internal const string OverflowWindowClass = "TopLevelWindowForOverflowXamlIsland";
+    internal const string ChevronClass = "SystemTray.NormalButton";
 
     private const int NamePropertyId = 30005;           // UIA_NamePropertyId
     private const int AutomationIdPropertyId = 30011;   // UIA_AutomationIdPropertyId
@@ -83,13 +84,23 @@ public sealed class UiaTrayIconSource : ITrayIconSource, ITrayIconInvoker
         if (taskbar is null)
             return null;
 
+        // Windows 11 24H2 (build 26100, read by --tray-report in CI): the hidden icons button is the first taskbar button
+        // with the automation ID SystemTrayIcon and the class SystemTray.NormalButton; network, volume, clock and the
+        // rest use other classes (AccentButton, OmniButtonLeft, OmniButtonRight, ShowDesktopButton).
         var system = taskbar.FindAll(TreeScope.TreeScope_Descendants, automation.CreatePropertyCondition(AutomationIdPropertyId, SystemIconId));
+        IUIAutomationElement? normal = null;
         for (var i = 0; i < system.Length; i++)
         {
             var element = system.GetElement(i);
-            if (element.CurrentClassName?.Contains("Chevron", StringComparison.OrdinalIgnoreCase) == true || ChevronNames.Contains(element.CurrentName))
+            var className = element.CurrentClassName ?? "";
+            if (className.Contains("Chevron", StringComparison.OrdinalIgnoreCase) || ChevronNames.Contains(element.CurrentName))
                 return element;
+            if (normal is null && className == ChevronClass)
+                normal = element;
         }
+
+        if (normal is not null)
+            return normal;
 
         foreach (var chevronName in ChevronNames)
         {

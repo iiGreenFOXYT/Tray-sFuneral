@@ -31,8 +31,12 @@ The build is in `src\TraysFuneral\bin\<platform>\Release\` and runs without inst
 the x64 Debug version. Visual Studio 2022 or later with the "Windows application development" workload is only
 needed for Store packages ([docs/STORE.md](docs/STORE.md)).
 
-No Windows PC? Push to your fork and open a pull request: GitHub Actions builds both platforms, runs the tests and
-draws screenshots of the flyout ([docs/SCREENSHOTS.md](docs/SCREENSHOTS.md)).
+No Windows PC? Push to your fork and open a pull request: GitHub Actions builds both platforms, runs the tests, draws
+every screen of the flyout and writes a tray report from a real Windows 11 taskbar
+([docs/SCREENSHOTS.md](docs/SCREENSHOTS.md)).
+
+Working on tray detection or clicks? `TraysFuneral.exe --tray-report report.txt` writes what UI Automation and the
+registry show and what the app lists. It only reads, apart from opening the hidden icons flyout once.
 
 Warnings fail the build (`TreatWarningsAsErrors` in `Directory.Build.props`) and nullable reference types are on. Fix
 a warning rather than suppressing it.
@@ -56,6 +60,9 @@ a warning rather than suppressing it.
 - Startup changes write the StartupApproved values Task Manager uses. Never delete or move a Run value or a shortcut.
   All-users entries stay read only.
 - The app makes no network calls and its manifest asks for no network capability.
+- Nothing runs inside Explorer: no injected code, no reading another process's memory, no patched system files. Use
+  documented calls only (UI Automation, Shell_NotifyIconGetRect, SendInput, the registry values Settings uses).
+- "Show all icons" and every other setting it writes must be undone exactly when turned off.
 
 ## Add or change a string
 

@@ -112,5 +112,5 @@ public sealed partial class MemoryViewModel : ObservableObject
     }
 
     private string DetailFor(MemoryGroup group)
-        => MemoryFormat.Format(group.MemoryBytes, _text) + ", " + _text.Format(Plural.Key("ProcessCount", group.ProcessCount), group.ProcessCount);
+        => _text.Format("MemoryDetail", MemoryFormat.Format(group.MemoryBytes, _text), _text.Format(Plural.Key("ProcessCount", group.ProcessCount), group.ProcessCount));
 }

@@ -2,7 +2,7 @@
 
 ## Interface icons
 
-The icons inside the app (back, startup apps, refresh, end task, start) come from **Saqr Icons**
+The icons inside the app (the header, the rows, the pin and the eight quick tools) come from **Saqr Icons**
 (https://icons.saqrcorp.tech/, source https://github.com/SaqrCorp/icons.saqrtech.github.io).
 `scripts/sync-icons.mjs` copies their path data into `src/TraysFuneral/Icons/SaqrIcons.g.cs`, and the `SaqrIcon`
 control (`src/TraysFuneral/Icons/SaqrIcon.cs`) draws them with the set's stroke: 1.75 on a 24 by 24 grid, square
@@ -10,11 +10,23 @@ caps, mitred joins, in the text colour.
 
 | Name | Where |
 | --- | --- |
-| `arrow-left` | Back, on the startup page. Mirrored in Arabic |
-| `gauge` | Opens the startup page |
+| `arrow-left` | Back, on every page but the hub. Mirrored in Arabic |
+| `settings` | Opens the settings page |
 | `refresh-cw` | Refresh |
-| `circle-stop` | End task, on a running app's row |
-| `circle-play` | Start, on an ended app's row |
+| `circle-stop` | End task, on a running app's row and on the memory page |
+| `circle-play` | Start, on an ended or pinned app's row |
+| `pin` | Marks a pinned app |
+| `eye` | Quick tool: All icons |
+| `coffee` | Quick tool: Keep awake |
+| `volume-2` | Quick tool: Volume |
+| `scissors` | Quick tool: Screenshot (Snipping Tool) |
+| `clipboard` | Quick tool: Clipboard |
+| `activity` | Quick tool: Task Manager |
+| `gauge` | Quick tool: Startup |
+| `memory-stick` | Quick tool: Memory |
+
+The quick tools' icon names live in `ToolIcons` in `src/TraysFuneral.Core/ViewModels/TrayAppsViewModel.cs`; the XAML
+binds to them, and `SaqrIconsTests` reads both places.
 
 ### Source and version
 
@@ -44,7 +56,7 @@ As Saqr Icons asks for it:
 - Saqr Tech's changes to the artwork (1.75 stroke, square caps, mitred joins): CC BY 4.0,
   https://creativecommons.org/licenses/by/4.0/.
 - The Lucide artwork underneath: ISC, copyright (c) 2026 Lucide Icons and Contributors.
-- `arrow-left` is one of the Lucide icons derived from Feather: MIT, copyright (c) 2013-present Cole Bemis.
+- `activity`, `arrow-left`, `circle-play` (Feather's `play-circle`), `circle-stop` (`stop-circle`), `clipboard`, `coffee`, `eye`, `refresh-cw`, `scissors`, `settings` and `volume-2` are Lucide icons derived from Feather: MIT, copyright (c) 2013-present Cole Bemis.
 
 The full ISC and MIT texts are in [THIRD-PARTY-NOTICES.md](../THIRD-PARTY-NOTICES.md), which ships with the app, and
 in `LICENSE-LUCIDE` in the Saqr Icons repository.

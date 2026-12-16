@@ -37,8 +37,8 @@ CC BY 4.0 and ISC.
 - Saqr Tech's changes (stroke width, caps and joins): Creative Commons Attribution 4.0,
   https://creativecommons.org/licenses/by/4.0/
 - Lucide: ISC License, below.
-- `arrow-left`, which Lucide derives from Feather: MIT License, copyright (c) 2013-present Cole Bemis (text in the
-  MIT License section below).
+- The icons Lucide derives from Feather (`activity`, `arrow-left`, `circle-play` (Feather's `play-circle`), `circle-stop` (`stop-circle`), `clipboard`, `coffee`, `eye`, `refresh-cw`, `scissors`, `settings` and `volume-2`): MIT License, copyright (c) 2013-present Cole Bemis (text in
+  the MIT License section below).
 
 ```
 ISC License
@@ -60,7 +60,7 @@ OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 ## MIT License
 
-Applies to H.NotifyIcon, CommunityToolkit.Mvvm, Interop.UIAutomationClient, System.Drawing.Common, Microsoft.Win32.SystemEvents, System.Numerics.Tensors and the .NET runtime, with the copyright lines above, and to the Feather-derived `arrow-left` icon, copyright (c) 2013-present Cole Bemis.
+Applies to H.NotifyIcon, CommunityToolkit.Mvvm, Interop.UIAutomationClient, System.Drawing.Common, Microsoft.Win32.SystemEvents, System.Numerics.Tensors and the .NET runtime, with the copyright lines above, and to the Feather-derived icons listed under Saqr Icons, copyright (c) 2013-present Cole Bemis.
 
 ```
 Permission is hereby granted, free of charge, to any person obtaining a copy

@@ -65,11 +65,11 @@ public class MemoryServiceTests
         var viewModel = new MemoryViewModel(_service, dialogs, new FakeLocalizer(), new FakeShellService());
         await viewModel.RefreshCommand.ExecuteAsync(null);
 
-        Assert.Equal("MemoryMegabytes[700], ProcessCountTwo[2]", viewModel.Groups[0].Detail);
+        Assert.Equal("MemoryDetail[MemoryMegabytes[700],ProcessCountTwo[2]]", viewModel.Groups[0].Detail);
 
         await viewModel.EndGroupCommand.ExecuteAsync(viewModel.Groups[0]);
         Assert.Empty(_host.Killed);
-        Assert.Contains("Google Chrome (MemoryMegabytes[700], ProcessCountTwo[2])", Assert.Single(dialogs.Requests).Message);
+        Assert.Contains("Google Chrome (MemoryDetail[MemoryMegabytes[700],ProcessCountTwo[2]])", Assert.Single(dialogs.Requests).Message);
 
         dialogs.Answer = true;
         await viewModel.EndGroupCommand.ExecuteAsync(viewModel.Groups[0]);

@@ -57,9 +57,11 @@ The Store signs the package. You do not need a certificate to submit, and none s
 The manifest asks for two:
 
 - `runFullTrust`: standard for a desktop app.
-- `unvirtualizedResources`: needed by the startup manager. Without it, MSIX sends the app's registry writes to a private copy, so disabling a startup app would look done in the app but Windows would still start it. On Windows 11 the manifest limits this to the `Run`, `Run_TraysFuneralDisabled` and `Explorer\StartupApproved` keys; Windows 10 only supports turning it off for all of HKCU.
+- `unvirtualizedResources`: needed by the startup manager and by "Show all icons". Without it, MSIX sends the app's registry writes to a private copy, so disabling a startup app or showing an icon would look done in the app but Windows would not see it. On Windows 11 the manifest limits this to the `Run`, `Run_TraysFuneralDisabled`, `Explorer\StartupApproved` and `Control Panel\NotifyIconSettings` keys; Windows 10 only supports turning it off for all of HKCU (where "Show all icons" writes `Explorer\EnableAutoTray`).
 
-Partner Center asks why. Suggested text: "Tray's Funeral is a startup manager. It enables and disables the user's startup apps by writing the same HKCU StartupApproved values that Task Manager and Settings use. These writes must reach the real registry for Windows to honour them."
+Partner Center asks why. Suggested text: "Tray's Funeral manages startup apps and the notification area. It enables and disables the user's startup apps by writing the same HKCU StartupApproved values that Task Manager and Settings use, and its Show all icons switch writes the same HKCU NotifyIconSettings IsPromoted values that Settings, Taskbar writes. These writes must reach the real registry for Windows to honour them."
+
+The manifest also declares a startup task (`TraysFuneralStartup`, disabled by default) for the Start with Windows setting.
 
 ## 6. Before you submit
 

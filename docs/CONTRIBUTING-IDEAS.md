@@ -9,8 +9,8 @@ link back here. Each says where to start and how to know it is done. Every one k
 ### 1. Copy path on the row menu
 Add **Copy path** to the tray row menu and the startup row menu, putting the program path (or the startup command)
 on the clipboard.
-- Start: `OnTrayRowMenuOpening` and `OnStartupRowMenuOpening` in `src/TraysFuneral/Views/FlyoutPanel.xaml.cs`; the
-  menus in `FlyoutPanel.xaml`.
+- Start: `OnTrayListContextRequested` and `ShowLocationMenu` in `src/TraysFuneral/Views/FlyoutPanel.xaml.cs`; the
+  `TrayRowMenu` and `FileLocationMenu` resources in `FlyoutPanel.xaml`.
 - Add an `IClipboard` interface in `Core/Abstractions`, a command in each view model, a fake and a test.
 - Done when: both menus have the item, both strings exist in `en-US` and `ar`, and the tests pass.
 
@@ -23,8 +23,8 @@ the entry's second line.
 
 ### 3. Remember the sort order
 The tray page's sort box resets to tray order every time the flyout opens. Keep the user's choice.
-- Start: `TrayAppsViewModel.Order`. Add a small settings interface in Core; the Windows side can use
-  `ApplicationData` for the Store build and a file in `%LOCALAPPDATA%` for the unpackaged one.
+- Start: `TrayAppsViewModel.Order`, and `AppSettings` with `SettingsService`, which already save pins and the
+  shortcut.
 - Done when: the order survives closing the flyout and restarting the app, with tests for the view model.
 
 ### 4. Count what the search hides
@@ -38,18 +38,18 @@ The startup row's tooltip is the raw command line. Show the resolved file path o
 
 ## Medium
 
-### 6. Launch Tray's Funeral at sign-in
-A setting to start the app with Windows. The Store build needs a `StartupTask` in `Package.appxmanifest` and the
-`StartupTask` API; the unpackaged build needs a Run value for this user. Both must be off by default and easy to turn
-off again.
-- Start: a new `ISelfStartup` interface in Core with a fake; a small settings page or a toggle in the tray icon menu.
+### 6. Each app's own icon on its row
+The hub shows names only. Windows keeps a PNG of each icon in the `IconSnapshot` value of its NotifyIconSettings
+record; show it at 16 by 16 before the name, and fall back to the program's own icon.
+- Start: read `IconSnapshot` in `RegistryNotifyIconStore` (Platform), carry the bytes on `NotifyIconRecord` and
+  `TrayApp`, and draw them with a `BitmapImage` in the row template.
+- Done when: rows show icons in both themes, and nothing changes for an app without a snapshot.
 
-### 7. Group helper processes under their app
-Discord, Spotify and Teams run several processes; the app ends only the one that owns the icon, and memory counts only
-that one. Show the total for the process tree, and say so in the row.
-- Start: `IProcessHost`; Windows has no parent ID in `Process`, so this needs `NtQueryInformationProcess` or a
-  toolhelp snapshot in `Platform/NativeMethods.cs`.
-- Watch out: ending a tree must still pass `ProcessGuard` for every process in it.
+### 7. Volume sliders in the hub
+The Volume tile opens Windows' mixer. A slider per app with audio, inside the flyout, would save that trip.
+- Start: an `IAudioSessions` interface in Core; the Windows side uses Core Audio (`IAudioSessionManager2`), as
+  EarTrumpet does (MIT, so its approach may be read). Group sessions by program path like the memory page.
+- Watch out: keep it to the apps the hub already lists, and never change the system volume itself.
 
 ### 8. Copy the Windows App SDK notices into every build, not only release zips
 `release.yml` copies the licence and notice files of the .NET runtime and the Windows App SDK packages into each zip.
@@ -63,10 +63,11 @@ tag to the parity test. Open a Translation issue first so a second reader can ch
 ## Larger
 
 ### 10. Narrator walkthrough
-Go through both pages with Narrator and only the keyboard, in English and Arabic, and fix what is missing: reading
-order, names, the row menu from the keyboard (today it opens with Shift+F10 on a row's check box or button, not on the
-row itself). Write what you tested in the pull request.
+Go through every page with Narrator and only the keyboard, in English and Arabic, and fix what is missing: reading
+order, names, the quick tools' states, the row menus (Shift+F10 or the Menu key on a row). Write what you tested in
+the pull request.
 
 ### 11. UI Automation tests on Windows
 A test project that starts the app in screenshot mode and drives it with UI Automation on the `windows-2025` runner:
-type in the search box, open a row menu, press Esc.
+type in the search box, press Enter, open a row menu, press Esc. The Screenshots workflow already starts a test tray
+icon for `--tray-report`; a test could click it through the hub and check that the icon's window got the click.

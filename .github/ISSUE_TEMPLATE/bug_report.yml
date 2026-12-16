@@ -22,6 +22,13 @@ body:
         2. ...
     validations:
       required: true
+  - type: textarea
+    id: tray-report
+    attributes:
+      label: Tray report (when an app is missing or a click goes wrong)
+      description: |
+        Run `TraysFuneral.exe --tray-report report.txt` from the folder you installed it in and attach report.txt. It
+        lists the names of your tray icons and the programs behind them; remove anything you do not want to share.
   - type: input
     id: version
     attributes:
@@ -42,8 +49,10 @@ body:
     attributes:
       label: Which page
       options:
-        - Tray apps
+        - The hub (tray apps and quick tools)
+        - Memory use
         - Startup apps
+        - Settings or the keyboard shortcut
         - The tray icon or its menu
         - Somewhere else
   - type: dropdown
